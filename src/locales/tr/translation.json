@@ -2785,5 +2785,9 @@
   "Our note": "Notumuz",
   "Show past events": "Geçmiş etkinlikleri göster",
   "Note to the group (sent in the email)": "Gruba not (e-postada gönderilir)",
-  "Approve even though it goes over 100 people": "100 kişiyi aşsa da onayla"
+  "Approve even though it goes over 100 people": "100 kişiyi aşsa da onayla",
+  "Add to games I know?": "Bildiğin oyunlara ekleyelim mi?",
+  "Remove from games I know?": "Bildiğin oyunlardan çıkaralım mı?",
+  "{{game}} is not on your list of games you know. Shall we add it?": "{{game}} bildiğin oyunlar listende yok. Listene ekleyelim mi?",
+  "{{game}} is on your list of games you know. Shall we remove it?": "{{game}} bildiğin oyunlar listende görünüyor. Listenden çıkaralım mı?"
 }

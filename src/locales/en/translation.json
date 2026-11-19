@@ -2777,5 +2777,9 @@
   "Our note": "Our note",
   "Show past events": "Show past events",
   "Note to the group (sent in the email)": "Note to the group (sent in the email)",
-  "Approve even though it goes over 100 people": "Approve even though it goes over 100 people"
+  "Approve even though it goes over 100 people": "Approve even though it goes over 100 people",
+  "Add to games I know?": "Add to games I know?",
+  "Remove from games I know?": "Remove from games I know?",
+  "{{game}} is not on your list of games you know. Shall we add it?": "{{game}} is not on your list of games you know. Shall we add it?",
+  "{{game}} is on your list of games you know. Shall we remove it?": "{{game}} is on your list of games you know. Shall we remove it?"
 }
