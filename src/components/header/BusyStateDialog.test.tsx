@@ -27,6 +27,17 @@ describe("BusyStateDialog", () => {
     expect(onSelect).toHaveBeenCalledWith(BreakTypeEnum.TAKING_PAYMENT);
   });
 
+  it("sends only the first pick of a double tap", () => {
+    const onSelect = vi.fn();
+    render(<BusyStateDialog onSelect={onSelect} onCancel={vi.fn()} />);
+
+    const button = screen.getByText("I'm preparing an order");
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelect).toHaveBeenCalledWith(BreakTypeEnum.PREPARING_ORDER);
+  });
+
   it("offers the warehouse, no longer WC", () => {
     const onSelect = vi.fn();
     render(<BusyStateDialog onSelect={onSelect} onCancel={vi.fn()} />);
