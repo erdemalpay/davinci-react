@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BreakTypeEnum } from "../../types";
 
@@ -41,6 +41,13 @@ export function BusyStateDialog({
   const { t } = useTranslation();
   const [isOther, setIsOther] = useState(false);
   const [note, setNote] = useState("");
+  // A double tap fires twice before the dialog closes; only the first counts.
+  const picked = useRef(false);
+  const select: Props["onSelect"] = (...args) => {
+    if (picked.current) return;
+    picked.current = true;
+    onSelect(...args);
+  };
 
   const buttonClass =
     "w-full rounded-lg px-4 py-3 text-left font-medium transition-colors";
@@ -72,7 +79,7 @@ export function BusyStateDialog({
               ({ type, label }) => (
                 <button
                   key={type}
-                  onClick={() => onSelect(type)}
+                  onClick={() => select(type)}
                   className={`${buttonClass} bg-gray-100 text-gray-800 hover:bg-gray-200`}
                 >
                   {t(label)}
@@ -133,7 +140,7 @@ export function BusyStateDialog({
             />
             <button
               disabled={!note.trim()}
-              onClick={() => onSelect(BreakTypeEnum.OTHER, note.trim())}
+              onClick={() => select(BreakTypeEnum.OTHER, note.trim())}
               className={`${buttonClass} bg-red-600 text-center text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50`}
             >
               {t("Mark me busy")}
