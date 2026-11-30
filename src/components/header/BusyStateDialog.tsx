@@ -43,10 +43,10 @@ export function BusyStateDialog({
   const [note, setNote] = useState("");
   // A double tap fires twice before the dialog closes; only the first counts.
   const picked = useRef(false);
-  const select = (type: BreakTypeEnum, pickedNote?: string) => {
+  const select: Props["onSelect"] = (...args) => {
     if (picked.current) return;
     picked.current = true;
-    onSelect(type, pickedNote);
+    onSelect(...args);
   };
 
   const buttonClass =
