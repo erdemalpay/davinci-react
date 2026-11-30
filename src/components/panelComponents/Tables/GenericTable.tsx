@@ -371,17 +371,39 @@ const GenericTable = <T,>({
   const sortedRows = useMemo(() => {
     if (!sortConfig) return filteredRows;
     const { key, direction } = sortConfig;
+    const isEmpty = (v: unknown) =>
+      v === undefined || v === null || (typeof v === "string" && v.trim() === "");
+    const toNumber = (v: unknown) =>
+      typeof v === "number"
+        ? v
+        : typeof v === "boolean"
+        ? Number(v)
+        : v instanceof Date
+        ? v.getTime()
+        : typeof v === "string" && v.trim() !== ""
+        ? Number(v)
+        : NaN;
+    // Decide once per column: numeric only if every non-empty value is a number,
+    // otherwise compare as text with Turkish collation (numeric-aware).
+    const isNumericColumn = filteredRows.every((row) => {
+      const v = row[key];
+      return isEmpty(v) || !isNaN(toNumber(v));
+    });
+    const collator = new Intl.Collator("tr", {
+      numeric: true,
+      sensitivity: "base",
+    });
+    const dir = direction === "ascending" ? 1 : -1;
     return [...filteredRows].sort((a, b) => {
       const isSortable = (a["isSortable"] ?? true) && (b["isSortable"] ?? true);
       if (!isSortable) return 0;
-      const aNum = Number(a[key]);
-      const bNum = Number(b[key]);
-      const isNumeric = !isNaN(aNum) && !isNaN(bNum);
-      const valA = isNumeric ? aNum : String(a[key] ?? "").toLowerCase();
-      const valB = isNumeric ? bNum : String(b[key] ?? "").toLowerCase();
-      if (valA < valB) return direction === "ascending" ? -1 : 1;
-      if (valA > valB) return direction === "ascending" ? 1 : -1;
-      return 0;
+      const rawA = a[key];
+      const rawB = b[key];
+      const emptyA = isEmpty(rawA);
+      const emptyB = isEmpty(rawB);
+      if (emptyA || emptyB) return emptyA === emptyB ? 0 : emptyA ? 1 : -1;
+      if (isNumericColumn) return (toNumber(rawA) - toNumber(rawB)) * dir;
+      return collator.compare(String(rawA), String(rawB)) * dir;
     });
   }, [filteredRows, sortConfig]);
 
