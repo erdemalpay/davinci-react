@@ -1,6 +1,5 @@
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useGeneralContext } from "../../context/General.context";
 import { useUserContext } from "../../context/User.context";
 import {
   ActionEnum,
@@ -11,14 +10,8 @@ import {
 import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledCondition";
 import { getItem } from "../../utils/getItem";
 import { isActionDisabled } from "../../utils/permissions";
-import PreOrderShipmentModal, {
-  isShippableForShipment,
-} from "./PreOrderShipmentModal";
-
-type PreOrderGroupRow = { _id: number | string; orderIds?: number[] };
-
-const shipmentButtonClassName =
-  "px-2 bg-blue-500 hover:text-blue-500 hover:border-blue-500 sm:px-3 py-1 h-fit w-fit text-white hover:bg-white transition-transform border rounded-md cursor-pointer";
+import ButtonFilter from "../panelComponents/common/ButtonFilter";
+import PreOrderShipmentModal from "./PreOrderShipmentModal";
 
 type Props = {
   orders: Order[] | undefined;
@@ -26,8 +19,8 @@ type Props = {
   selectedItemIds: number[];
 };
 
-// "Shopify Pre Orders" tablosu için gönderim siparişi aksiyonları: satır başına
-// buton (tek sipariş) ve seçim modunda toplu buton. İkisi de aynı modalı açar.
+// "Shopify Pre Orders" tablosunun üstündeki gönderim butonu ve modalı. Sayfalamadan
+// bağımsız: filtredeki tüm siparişler kurala göre değerlendirilir.
 export const usePreOrderShipmentActions = ({
   orders,
   items,
@@ -36,12 +29,7 @@ export const usePreOrderShipmentActions = ({
   const { t } = useTranslation();
   const { user } = useUserContext();
   const disabledConditions = useGetDisabledConditions();
-  const { selectedRows, setSelectedRows, setIsSelectionActive } =
-    useGeneralContext();
-  const [isBulkShipmentOpen, setIsBulkShipmentOpen] = useState(false);
-  const [shipmentRowOrderIds, setShipmentRowOrderIds] = useState<
-    number[] | null
-  >(null);
+  const [isShipmentOpen, setIsShipmentOpen] = useState(false);
 
   const isShipmentDisabled = useMemo(
     () =>
@@ -55,81 +43,34 @@ export const usePreOrderShipmentActions = ({
       ),
     [disabledConditions, user]
   );
-  const ordersByIds = useCallback(
-    (ids: number[]) =>
-      (orders ?? []).filter((order) => ids.includes(order._id)),
-    [orders]
-  );
-  const actionName = t("Create Shipment Order");
 
-  const actions = useMemo(
-    () => [
-      {
-        name: actionName,
-        isButton: true,
-        buttonClassName: shipmentButtonClassName,
-        isDisabled: (row: PreOrderGroupRow) =>
-          row?._id === "total" ||
-          !ordersByIds(row?.orderIds ?? []).some(isShippableForShipment),
-        onClick: (row: PreOrderGroupRow) =>
-          setShipmentRowOrderIds(row?.orderIds ?? []),
-        isModal: false,
-        isPath: false,
-      },
-    ],
-    [actionName, ordersByIds]
+  const shipmentFilters = useMemo(
+    () =>
+      isShipmentDisabled
+        ? []
+        : [
+            {
+              isUpperSide: false,
+              node: (
+                <ButtonFilter
+                  buttonName={t("Create Shipment Orders")}
+                  onclick={() => setIsShipmentOpen(true)}
+                />
+              ),
+            },
+          ],
+    [isShipmentDisabled, t]
   );
 
-  const selectionActions = useMemo(
-    () => [
-      {
-        name: actionName,
-        isButton: true,
-        buttonClassName: `ml-auto ${shipmentButtonClassName}`,
-        isModal: true,
-        modal: isBulkShipmentOpen ? (
-          <PreOrderShipmentModal
-            isOpen={isBulkShipmentOpen}
-            close={() => setIsBulkShipmentOpen(false)}
-            orders={ordersByIds(
-              (selectedRows as PreOrderGroupRow[])
-                .filter((row) => row?._id !== "total")
-                .flatMap((row) => row?.orderIds ?? [])
-            )}
-            selectedItemIds={selectedItemIds}
-            items={items ?? []}
-            onDone={() => {
-              setSelectedRows([]);
-              setIsSelectionActive(false);
-            }}
-          />
-        ) : null,
-        isModalOpen: isBulkShipmentOpen,
-        setIsModal: setIsBulkShipmentOpen,
-        isPath: false,
-      },
-    ],
-    [
-      actionName,
-      isBulkShipmentOpen,
-      selectedRows,
-      selectedItemIds,
-      items,
-      ordersByIds,
-      setSelectedRows,
-      setIsSelectionActive,
-    ]
-  );
-
-  const rowShipmentModal = shipmentRowOrderIds ? (
+  const shipmentModal = isShipmentOpen ? (
     <PreOrderShipmentModal
       isOpen={true}
-      close={() => setShipmentRowOrderIds(null)}
-      orders={ordersByIds(shipmentRowOrderIds)}
+      close={() => setIsShipmentOpen(false)}
+      orders={orders ?? []}
       selectedItemIds={selectedItemIds}
       items={items ?? []}
     />
   ) : null;
 
-  return { isShipmentDisabled, actions, selectionActions, rowShipmentModal };
+  return { shipmentFilters, shipmentModal };
 };
