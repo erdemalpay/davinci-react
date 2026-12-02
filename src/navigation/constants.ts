@@ -20,6 +20,7 @@ import GameAssignments, {
 import Games, { GamesPageTabs } from "../pages/Games";
 import Integration, { IntegrationPageTabs } from "../pages/Integration";
 import Inventory, { InventoryPageTabs } from "../pages/Inventory";
+import GiftTracking from "../pages/GiftTracking";
 import LocationPage, { LocationPageTabs } from "../pages/Location";
 import Mail, { MailPageTabs } from "../pages/Mail";
 import PanelControl, { PanelControlPageTabs } from "../pages/PanelControl";
@@ -60,6 +61,7 @@ const UnmetExplanationRequests = lazyWithReload(
 );
 const Anomalies = lazyWithReload(() => import("../pages/Anomalies"));
 const OnlinePoints = lazyWithReload(() => import("../pages/OnlinePoints"));
+const GroupEvents = lazyWithReload(() => import("../pages/GroupEvents"));
 const StaffPerformance = lazyWithReload(
   () => import("../pages/StaffPerformance")
 );
@@ -177,6 +179,7 @@ export enum Routes {
   Expenses = "/expenses",
   Stocks = "/stocks",
   Inventory = "/inventory",
+  GiftTracking = "/gift-tracking",
   Comparision = "/comparision",
   Integration = "/integration",
   StockHistoriesReports = "/stock-histories-reports",
@@ -210,6 +213,7 @@ export enum Routes {
   StaffPerformance = "/staff-performance",
   Anomalies = "/anomalies",
   OnlinePoints = "/online-points",
+  GroupEvents = "/group-events",
   StaffStateSummary = "/staff-state-summary",
   PersonTimeline = "/person-timeline",
   TableTimeline = "/table-timeline",
@@ -250,6 +254,8 @@ export const allRoutes: {
   path?: string;
   isOnSidebar: boolean;
   exceptionalRoles?: number[];
+  // When the page has no permission record yet, start with this page's roles.
+  permissionsFrom?: string;
   link?: string;
   element?: ComponentType;
   tabs?: Tab[];
@@ -751,6 +757,12 @@ export const allRoutes: {
         tabs: InventoryPageTabs,
       },
       {
+        name: "Gift Tracking",
+        path: Routes.GiftTracking,
+        element: GiftTracking,
+        isOnSidebar: true,
+      },
+      {
         name: "Comparision",
         path: Routes.Comparision,
         element: Comparision,
@@ -871,7 +883,10 @@ export const allRoutes: {
     tabs: RetailerOrdersPageTabs,
   },
   {
-    name: "Consumers",
+    // Own permission record: sharing "Consumers" made the two pages overwrite
+    // each other's tabs, leaving the Consumers page blank.
+    name: "Shopify Customer Detail",
+    permissionsFrom: "Consumers",
     path: Routes.ShopifyCustomerDetail,
     element: ShopifyCustomerDetail,
     isOnSidebar: false,
@@ -1027,6 +1042,12 @@ export const allRoutes: {
     tabs: InventoryPageTabs,
   },
   {
+    name: "Gift Tracking",
+    path: Routes.GiftTracking,
+    element: GiftTracking,
+    isOnSidebar: false,
+  },
+  {
     name: "Consumers",
     path: Routes.Consumers,
     element: Consumer,
@@ -1141,6 +1162,12 @@ export const allRoutes: {
     name: "Activities",
     link: "https://docs.google.com/spreadsheets/d/13C_TCrb2gkFifWkYkCDyggyAA4RNDmk_aVrCXnZ2P6Q/edit",
     isOnSidebar: false,
+  },
+  {
+    name: "Group Events",
+    path: Routes.GroupEvents,
+    element: GroupEvents,
+    isOnSidebar: true,
   },
   {
     name: "Tournaments",

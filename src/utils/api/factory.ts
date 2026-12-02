@@ -79,7 +79,9 @@ export const Paths = {
   Tournaments: "/tournaments",
   EventQr: "/event-qr",
   EventCalendar: "/event-calendar",
+  GroupEvents: "/group-events",
   StaffLeave: "/staff-leave",
+  GiftTracking: "/gift-tracking",
 };
 
 interface Props<T> {

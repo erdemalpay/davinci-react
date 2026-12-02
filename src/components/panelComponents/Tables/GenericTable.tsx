@@ -175,6 +175,7 @@ const GenericTable = <T,>({
   const [showHeaderRightButton, setShowHeaderRightButton] = useState(false);
   const headerScrollRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const headerMenusRef = useRef<HTMLDivElement | null>(null);
   const [sortConfig, setSortConfig] = useState<{
     key: string;
     direction: "ascending" | "descending";
@@ -208,6 +209,18 @@ const GenericTable = <T,>({
       }));
     }
   }, [title, columns, setTableColumns, tableColumns]);
+
+  // Filtre menüsü, dışına tıklanınca kapanır
+  useEffect(() => {
+    if (!isFilterModalOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (!headerMenusRef.current?.contains(event.target as Node)) {
+        setIsFilterModalOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isFilterModalOpen]);
 
   useEffect(() => {
     if (sortConfigKey) {
@@ -358,17 +371,39 @@ const GenericTable = <T,>({
   const sortedRows = useMemo(() => {
     if (!sortConfig) return filteredRows;
     const { key, direction } = sortConfig;
+    const isEmpty = (v: unknown) =>
+      v === undefined || v === null || (typeof v === "string" && v.trim() === "");
+    const toNumber = (v: unknown) =>
+      typeof v === "number"
+        ? v
+        : typeof v === "boolean"
+        ? Number(v)
+        : v instanceof Date
+        ? v.getTime()
+        : typeof v === "string" && v.trim() !== ""
+        ? Number(v)
+        : NaN;
+    // Decide once per column: numeric only if every non-empty value is a number,
+    // otherwise compare as text with Turkish collation (numeric-aware).
+    const isNumericColumn = filteredRows.every((row) => {
+      const v = row[key];
+      return isEmpty(v) || !isNaN(toNumber(v));
+    });
+    const collator = new Intl.Collator("tr", {
+      numeric: true,
+      sensitivity: "base",
+    });
+    const dir = direction === "ascending" ? 1 : -1;
     return [...filteredRows].sort((a, b) => {
       const isSortable = (a["isSortable"] ?? true) && (b["isSortable"] ?? true);
       if (!isSortable) return 0;
-      const aNum = Number(a[key]);
-      const bNum = Number(b[key]);
-      const isNumeric = !isNaN(aNum) && !isNaN(bNum);
-      const valA = isNumeric ? aNum : String(a[key] ?? "").toLowerCase();
-      const valB = isNumeric ? bNum : String(b[key] ?? "").toLowerCase();
-      if (valA < valB) return direction === "ascending" ? -1 : 1;
-      if (valA > valB) return direction === "ascending" ? 1 : -1;
-      return 0;
+      const rawA = a[key];
+      const rawB = b[key];
+      const emptyA = isEmpty(rawA);
+      const emptyB = isEmpty(rawB);
+      if (emptyA || emptyB) return emptyA === emptyB ? 0 : emptyA ? 1 : -1;
+      if (isNumericColumn) return (toNumber(rawA) - toNumber(rawB)) * dir;
+      return collator.compare(String(rawA), String(rawB)) * dir;
     });
   }, [filteredRows, sortConfig]);
 
@@ -1025,7 +1060,9 @@ const GenericTable = <T,>({
         !filter.isDisabled && (
           <div
             key={index}
-            className="flex flex-row gap-2 justify-between items-center"
+            className={`${
+              filter.isInMobileMenu ? "hidden sm:flex" : "flex"
+            } flex-row gap-2 justify-between items-center`}
           >
             {filter.label && <H5 className="w-fit">{filter.label}</H5>}
             {filter.node}
@@ -1130,7 +1167,10 @@ const GenericTable = <T,>({
               isActionsActive &&
               selectedRows.length > 0 &&
               renderActionButtons({} as unknown as T, selectionActions)}
-            <div className="flex flex-row flex-wrap gap-2 sm:gap-4 relative items-center w-full sm:w-auto sm:ml-auto justify-end">
+            <div
+              ref={headerMenusRef}
+              className="flex flex-row flex-wrap gap-2 sm:gap-4 relative items-center w-full sm:w-auto sm:ml-auto justify-end"
+            >
               {!(selectionActions && isSelectionActive) && (
                 <>
                   {/* Alt filters (Total vs) */}
@@ -1157,7 +1197,10 @@ const GenericTable = <T,>({
                   )}
                   {/* Mobile Filter Button - dropdown style */}
                   {filters &&
-                    filters.some((f) => f.isUpperSide && !f.isDisabled) && (
+                    filters.some(
+                      (f) =>
+                        (f.isUpperSide || f.isInMobileMenu) && !f.isDisabled
+                    ) && (
                       <>
                         <Tooltip content={t("Filters")} placement="top">
                           <div
@@ -1174,7 +1217,9 @@ const GenericTable = <T,>({
                             {filters
                               .filter(
                                 (filter) =>
-                                  filter.isUpperSide && !filter.isDisabled
+                                  (filter.isUpperSide ||
+                                    filter.isInMobileMenu) &&
+                                  !filter.isDisabled
                               )
                               .map((filter, index) => (
                                 <div
