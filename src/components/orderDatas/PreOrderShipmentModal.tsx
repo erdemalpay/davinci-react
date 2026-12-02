@@ -1,19 +1,18 @@
+import { format } from "date-fns";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
-import { MenuItem, Order, OrderStatus } from "../../types";
+import { MenuItem, Order } from "../../types";
 import { usePreOrderShipmentMutation } from "../../utils/api/order/order";
 import { getItem } from "../../utils/getItem";
 import GenericAddEditPanel from "../panelComponents/FormElements/GenericAddEditPanel";
 import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
-
-// Backend selectShippableOrders ile aynı kural: kopyaya girebilir mi?
-export const isShippableForShipment = (order: Order) =>
-  Boolean(order.shopifyOrderId) &&
-  order.status !== OrderStatus.CANCELLED &&
-  !order.isShipped &&
-  !order.isShopifyPickUp &&
-  !order.preOrderShipmentShopifyOrderId;
+import { downloadShipmentList } from "./preOrderShipmentPdf";
+import {
+  buildShipmentPlan,
+  listPreOrderProducts,
+  ShipmentPreview,
+} from "./preOrderShipmentPreview";
 
 type Props = {
   isOpen: boolean;
@@ -21,70 +20,90 @@ type Props = {
   orders: Order[];
   selectedItemIds: number[];
   items: MenuItem[];
-  onDone?: () => void;
 };
 
-// Erdem gelen ürünleri seçiyordu: varsayılan seçim ürün filtresindekiler, filtre
-// boşsa ön sipariş kalemleri. Flash 10 gibi bekleyen diğer kalemler elle eklenir.
+// Tek soru "hangi ürün geldi?"; hangi siparişte ne gideceği kuraldan çıkar.
+// Oluştur'dan sonra liste Erdem'in çıktısındaki gibi PDF olarak indirilir.
 const PreOrderShipmentModal = ({
   isOpen,
   close,
   orders,
   selectedItemIds,
   items,
-  onDone,
 }: Props) => {
   const { t } = useTranslation();
   const { createPreOrderShipment } = usePreOrderShipmentMutation();
 
-  const candidates = useMemo(
-    () => orders.filter(isShippableForShipment),
-    [orders]
+  const products = useMemo(
+    () => listPreOrderProducts(orders, items),
+    [orders, items]
   );
-  const defaultOrderIds = useMemo(
+  // Ürün filtresinde gelen ürün seçiliyse hazır gelsin.
+  const defaultItemIds = useMemo(
     () =>
-      candidates
-        .filter((order) =>
-          selectedItemIds.length > 0
-            ? selectedItemIds.includes(order.item)
-            : order.isPreOrder
-        )
-        .map((order) => order._id),
-    [candidates, selectedItemIds]
+      products
+        .map((product) => product.itemId)
+        .filter((itemId) => selectedItemIds.includes(itemId)),
+    [products, selectedItemIds]
   );
-  const [form, setForm] = useState<{ orderIds: number[] }>({
-    orderIds: defaultOrderIds,
+  const [form, setForm] = useState<{ itemIds: number[] }>({
+    itemIds: defaultItemIds,
   });
+
+  const plan = useMemo(
+    () => buildShipmentPlan(orders, items, form.itemIds ?? [], new Date()),
+    [orders, items, form.itemIds]
+  );
 
   const inputs = useMemo(
     () => [
       {
         type: InputTypes.SELECT,
-        formKey: "orderIds",
-        label: t("Products"),
-        options: candidates.map((order) => ({
-          value: order._id,
-          label: `${order.shopifyOrderNumber ?? ""} · ${
-            getItem(order.item, items)?.name ?? ""
-          } x${order.quantity}`,
+        formKey: "itemIds",
+        label: t("Arrived Products"),
+        options: products.map((product) => ({
+          value: product.itemId,
+          label: `${product.name} (${product.count})`,
         })),
-        placeholder: t("Products"),
+        placeholder: t("Arrived Products"),
         required: true,
         isMultiple: true,
       },
     ],
-    [candidates, items, t]
+    [products, t]
   );
   const formKeys = useMemo(
-    () => [{ key: "orderIds", type: FormKeyTypeEnum.ARRAY }],
+    () => [{ key: "itemIds", type: FormKeyTypeEnum.ARRAY }],
     []
   );
 
-  const shopifyOrderCount = new Set(
-    candidates
-      .filter((order) => form.orderIds?.includes(order._id))
-      .map((order) => order.shopifyOrderId)
-  ).size;
+  const formatPreview = (preview: ShipmentPreview) =>
+    `#${preview.shopifyOrderNumber}: ${preview.sendNames.join(" + ")}${
+      preview.waitingNames.length > 0
+        ? ` (${t("Waiting")}: ${preview.waitingNames.join(", ")})`
+        : ""
+    }`;
+
+  const upperMessage = [
+    t("A 0 TL shipment order will be created for {{count}} Shopify orders.", {
+      count: plan.copies.length,
+    }),
+    ...plan.copies.map(formatPreview),
+    `${t("Open orders shipping under their own number")} (${
+      plan.ownNumber.length
+    })`,
+    ...plan.ownNumber.map(formatPreview),
+    `${t("Pick-up – customer will be notified")} (${
+      plan.pickupOrderNumbers.length
+    }): ${plan.pickupOrderNumbers.map((number) => `#${number}`).join(", ")}`,
+    `${t("Shipment orders already created")} (${plan.createdCopies.length})`,
+    ...plan.createdCopies.map(
+      (copy) =>
+        `#${copy.shopifyOrderNumber} → ${
+          copy.copyNumber
+        }: ${copy.sendNames.join(" + ")}`
+    ),
+  ];
 
   return (
     <GenericAddEditPanel
@@ -92,24 +111,45 @@ const PreOrderShipmentModal = ({
       close={close}
       inputs={inputs}
       formKeys={formKeys}
-      constantValues={{ orderIds: defaultOrderIds }}
+      constantValues={{ itemIds: defaultItemIds }}
       setForm={setForm}
-      upperMessage={[
-        t(
-          "A 0 TL shipment order will be created for {{count}} Shopify orders.",
-          { count: shopifyOrderCount }
-        ),
+      upperMessage={upperMessage}
+      // Pencere açık kalır: kopya numaraları listeye düşer, sonra indirilir.
+      isCreateCloseActive={false}
+      cancelButtonLabel="Close"
+      additionalButtons={[
+        {
+          label: t("Download List (PDF)"),
+          isInputRequirementCheck: true,
+          onClick: () => {
+            // Numarasız liste yazdırılmasın: önce kopyalar açılmalı.
+            if (plan.copies.length > 0) {
+              toast.error(t("Create the shipment orders first."));
+              return;
+            }
+            void downloadShipmentList(
+              plan,
+              (form.itemIds ?? []).map(
+                (itemId) => getItem(itemId, items)?.name ?? ""
+              ),
+              format(new Date(), "dd.MM.yyyy"),
+              t
+            );
+          },
+        },
       ]}
       submitItem={(item) => {
         void item;
       }}
       submitFunction={() => {
-        if (!form.orderIds?.length) {
-          toast.error(t("Please select at least one product."));
+        if (plan.copies.length === 0) {
+          toast.error(t("There is no shipment order to create."));
           return;
         }
+        // Sunucu kuralı yeniden uygular.
+        const orderIds = plan.copies.flatMap((preview) => preview.orderIds);
         createPreOrderShipment(
-          { orderIds: form.orderIds },
+          { orderIds },
           {
             onSuccess: (response) => {
               const created = response?.created?.length ?? 0;
@@ -127,12 +167,11 @@ const PreOrderShipmentModal = ({
               // Kopya açılıp panele bağlanamadıysa mesajda numarası var;
               // görülmezse tekrar denenip ikinci kopya açılabilir.
               response?.failed?.forEach((failure) => {
-                const orderNumber = candidates.find(
-                  (order) => order.shopifyOrderId === failure.shopifyOrderId
+                const orderNumber = plan.copies.find(
+                  (preview) => preview.shopifyOrderId === failure.shopifyOrderId
                 )?.shopifyOrderNumber;
-                toast.error(`${orderNumber ?? ""}: ${failure.message}`);
+                toast.error(`#${orderNumber ?? ""}: ${failure.message}`);
               });
-              onDone?.();
             },
           }
         );

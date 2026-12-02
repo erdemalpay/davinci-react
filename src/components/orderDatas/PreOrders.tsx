@@ -55,8 +55,11 @@ const PreOrders = () => {
         : [],
     [preOrderFilterPanelFormElements.item]
   );
-  const { isShipmentDisabled, actions, selectionActions, rowShipmentModal } =
-    usePreOrderShipmentActions({ orders, items, selectedItemIds });
+  const { shipmentFilters, shipmentModal } = usePreOrderShipmentActions({
+    orders,
+    items,
+    selectedItemIds,
+  });
 
   const rows = useMemo(() => {
     const filtered = orders?.filter((order) => {
@@ -253,9 +256,8 @@ const PreOrders = () => {
       { key: t("Amount"), isSortable: true, correspondingKey: "amount" },
       { key: t("Location"), isSortable: true, correspondingKey: "location" },
       { key: t("Shipped"), isSortable: false, className: "text-center" },
-      ...(isShipmentDisabled ? [] : [{ key: t("Actions"), isSortable: false }]),
     ],
-    [t, isShipmentDisabled]
+    [t]
   );
 
   const rowKeys = useMemo(
@@ -433,6 +435,7 @@ const PreOrders = () => {
           />
         ),
       },
+      ...shipmentFilters,
       {
         label: t("Show Unshipped Only"),
         isUpperSide: true,
@@ -468,6 +471,7 @@ const PreOrders = () => {
       preOrderFilterPanelFormElements,
       setPreOrderFilterPanelFormElements,
       initialPreOrderFilterPanelFormElements,
+      shipmentFilters,
     ]
   );
 
@@ -478,9 +482,7 @@ const PreOrders = () => {
         columns={columns}
         rowKeys={rowKeys as any}
         rows={rows as any}
-        isActionsActive={!isShipmentDisabled}
-        actions={actions}
-        selectionActions={isShipmentDisabled ? undefined : selectionActions}
+        isActionsActive={false}
         filterPanel={filterPanel}
         filters={filters}
         isCollapsible={true}
@@ -494,7 +496,7 @@ const PreOrders = () => {
           return row?.isFullyShipped ? "bg-green-50" : "bg-red-50";
         }}
       />
-      {rowShipmentModal}
+      {shipmentModal}
     </div>
   );
 };
