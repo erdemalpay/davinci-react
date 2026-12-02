@@ -63,6 +63,7 @@ export function CreateGameplayDialog({
     RoleEnum.GAMEMANAGER,
     RoleEnum.GAMEMASTER,
     RoleEnum.MANAGER,
+    RoleEnum.PUBLICRELATION,
   ];
   // Helper function to check if a specific mentor has an active visit
   const checkMentorHasActiveVisit = (mentorId: string | undefined) => {
