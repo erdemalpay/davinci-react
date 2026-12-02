@@ -828,6 +828,7 @@ export enum DisabledConditionEnum {
   ORDERDATAS_DISCOUNTBASEDSALES = "discountbasedsales",
   ORDERDATAS_COLLECTIONS = "collections",
   ORDERDATAS_SHOPIFYCOLLECTIONS = "shopifycollections",
+  ORDERDATAS_SHOPIFYPREORDERS = "shopifypreorders",
   ORDERDATAS_ORDERS = "orders",
   ORDERDATAS_SHOPIFYORDERS = "shopifyorders",
   ORDERDATAS_TRENDYOLORDERS = "trendyolorders",
@@ -874,6 +875,9 @@ export enum DisabledConditionEnum {
   ACCOUNTING_INVENTORYLOCATIONS = "inventorylocations",
   ACCOUNTING_STAFFLEAVETYPES = "staffleavetypes",
   INVENTORY_INVENTORY = "inventory",
+  ACCOUNTING_GIFTTAGS = "gifttags",
+  ACCOUNTING_GIFTRECIPIENTS = "giftrecipients",
+  GIFTTRACKING = "gifttracking",
   MENU = "menu",
   MENU_CATEGORIES = "menu_categories",
   ITEMPAGE = "itempage",
@@ -975,6 +979,7 @@ export enum ActionEnum {
   AUTO_PRINT = "auto_print",
   ADVANCED_VIEW = "advanced_view",
   ORDER_READY_CALL = "order_ready_call",
+  CREATE_SHIPMENT_ORDER = "create_shipment_order",
 }
 
 export type Membership = {
@@ -1294,6 +1299,8 @@ export type Order = {
   shopifyPickUpStockLocation?: number;
   isShopifyPickUp?: boolean;
   isShipped?: boolean;
+  preOrderShipmentShopifyOrderId?: string;
+  preOrderShipmentShopifyOrderNumber?: string;
   shopifyOrderNumber?: string;
   taxNumberCompanyName?: string;
   shopifyShippingAddress?: ShopifyAddress;
@@ -1701,6 +1708,7 @@ export enum RoleEnum {
   KITCHEN3,
   BARCHEF,
   COUNTER,
+  PUBLICRELATION,
 }
 
 export enum RoleNameEnum {
@@ -1806,6 +1814,8 @@ export enum AccountingPageTabEnum {
   ACTIONS,
   INVENTORYLOCATIONS,
   STAFFLEAVETYPES,
+  GIFTTAGS,
+  GIFTRECIPIENTS,
 }
 export enum CheclistPageTabEnum {
   CHECKARCHIVE,
@@ -3275,6 +3285,44 @@ export type InventoryLocation = {
   active: boolean;
 };
 
+export type GiftTag = {
+  _id: number;
+  name: string;
+  backgroundColor?: string;
+  active: boolean;
+};
+
+export type GiftRecipient = {
+  _id: number;
+  name: string;
+  tags: number[];
+  contactPerson?: string;
+  phone?: string;
+  address?: string;
+  instagramUrl?: string;
+  instagramFollowers?: number;
+  youtubeFollowers?: number;
+  isBlacklisted: boolean;
+};
+
+export type GiftItem = {
+  product: string;
+  quantity: number;
+};
+
+export type Gift = {
+  _id: number;
+  recipient: number;
+  date: string;
+  items: GiftItem[];
+  type: string;
+  shareStatus?: string;
+  engagement?: string;
+  orderReference?: string;
+  note?: string;
+  createdBy: string;
+};
+
 export type StaffLeaveType = {
   _id: number;
   name: string;
@@ -3357,4 +3405,6 @@ export interface EventCalendarSetting {
   items: EventCalendarItem[];
   // Afişte QR gösterilsin mi; eski kayıtlarda yoktur ve gösterilir
   hasQr?: boolean;
+  // Afişin arka planı (https adres); yoksa paketteki varsayılan resim
+  background?: string;
 }

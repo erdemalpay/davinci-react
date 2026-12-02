@@ -29,6 +29,7 @@ import GenericTable from "../panelComponents/Tables/GenericTable";
 import ButtonFilter from "../panelComponents/common/ButtonFilter";
 import SwitchButton from "../panelComponents/common/SwitchButton";
 import { InputTypes } from "../panelComponents/shared/types";
+import { usePreOrderShipmentActions } from "./usePreOrderShipmentActions";
 
 const PreOrders = () => {
   const { t } = useTranslation();
@@ -47,6 +48,18 @@ const PreOrders = () => {
     showUnshippedOnly,
     setShowUnshippedOnly,
   } = useOrderContext();
+  const selectedItemIds = useMemo(
+    () =>
+      Array.isArray(preOrderFilterPanelFormElements.item)
+        ? (preOrderFilterPanelFormElements.item as number[])
+        : [],
+    [preOrderFilterPanelFormElements.item]
+  );
+  const { shipmentFilters, shipmentModal } = usePreOrderShipmentActions({
+    orders,
+    items,
+    selectedItemIds,
+  });
 
   const rows = useMemo(() => {
     const filtered = orders?.filter((order) => {
@@ -117,6 +130,7 @@ const PreOrders = () => {
               { key: t("Product"), isSortable: false },
               { key: t("Quantity"), isSortable: false },
               { key: t("Amount"), isSortable: false },
+              { key: t("Shipment Order"), isSortable: false },
               {
                 key: t("Shipped"),
                 isSortable: false,
@@ -128,6 +142,8 @@ const PreOrders = () => {
               item: getItem(order?.item, items)?.name ?? "",
               quantity: order?.quantity ?? "",
               amount: order?.unitPrice * order?.quantity,
+              shipmentOrderNumber:
+                order?.preOrderShipmentShopifyOrderNumber ?? "",
               isShipped: order?.isShipped ?? false,
             })),
             collapsibleRowKeys: [
@@ -141,6 +157,7 @@ const PreOrders = () => {
                   </p>
                 ),
               },
+              { key: "shipmentOrderNumber" },
               {
                 key: "isShipped",
                 node: (row: any) => {
@@ -418,6 +435,7 @@ const PreOrders = () => {
           />
         ),
       },
+      ...shipmentFilters,
       {
         label: t("Show Unshipped Only"),
         isUpperSide: true,
@@ -453,6 +471,7 @@ const PreOrders = () => {
       preOrderFilterPanelFormElements,
       setPreOrderFilterPanelFormElements,
       initialPreOrderFilterPanelFormElements,
+      shipmentFilters,
     ]
   );
 
@@ -477,6 +496,7 @@ const PreOrders = () => {
           return row?.isFullyShipped ? "bg-green-50" : "bg-red-50";
         }}
       />
+      {shipmentModal}
     </div>
   );
 };

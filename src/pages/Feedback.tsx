@@ -32,6 +32,7 @@ const Feedback = () => {
         const istanbulTime = toZonedTime(feedback.createdAt, "Europe/Istanbul");
         return {
           ...feedback,
+          date: new Date(feedback.createdAt).getTime(),
           formattedDate: format(new Date(feedback.createdAt), "dd/MM/yyyy"),
           hour: format(istanbulTime, "HH:mm"),
           locationName: foundLocation ? foundLocation.name : "",
