@@ -2800,5 +2800,20 @@
   "Our note": "Notumuz",
   "Show past events": "Geçmiş etkinlikleri göster",
   "Note to the group (sent in the email)": "Gruba not (e-postada gönderilir)",
-  "Approve even though it goes over 100 people": "100 kişiyi aşsa da onayla"
+  "Approve even though it goes over 100 people": "100 kişiyi aşsa da onayla",
+  "Used only when there are no tiers below.": "Sadece aşağıda kademe yoksa kullanılır.",
+  "Tiers": "Kademeler",
+  "The rate depends on what the customer paid in the period below: orders after discounts and refunds, without shipping. The order being earned on counts too.": "Oran, müşterinin aşağıdaki süre içinde ödediği tutara göre belirlenir: indirim ve iadeler düşülmüş sipariş tutarı, kargo hariç. Puan kazandıran sipariş de bu tutara dahildir.",
+  "₺ and above": "₺ ve üstü",
+  "Add tier": "Kademe ekle",
+  "Tier period (days)": "Kademe süresi (gün)",
+  "Spending older than this no longer counts.": "Bundan eski alışverişler sayılmaz.",
+  "Excluded customer tag": "Hariç tutulan müşteri etiketi",
+  "Shopify customers with this tag (corporate) earn no points.": "Shopify'da bu etiketi olan müşteriler (kurumsal) puan kazanmaz.",
+  "Corporate customer: earns no online points.": "Kurumsal müşteri: online puan kazanmaz.",
+  "Tier rate": "Kademe oranı",
+  "Next tier": "Sonraki kademe",
+  "to go": "kaldı",
+  "Paid in the last {{days}} days": "Son {{days}} günde ödenen",
+  "Corporate (tag: {{tag}})": "Kurumsal (etiket: {{tag}})"
 }
