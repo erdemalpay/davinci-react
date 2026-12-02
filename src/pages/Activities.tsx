@@ -9,7 +9,9 @@ import MonthlyCafeActivities from "../components/activities/MonthlyCafeActivitie
 import { Header } from "../components/header/Header";
 import UnifiedTabPanel from "../components/panelComponents/TabPanel/UnifiedTabPanel";
 import { useGeneralContext } from "../context/General.context";
+import { useUserContext } from "../context/User.context";
 import { ActivitiesPageTabEnum } from "../types";
+import { useGetPanelControlPages } from "../utils/api/panelControl/page";
 import CafeActivity from "./CafeActivity";
 
 export const ActivitiesPageTabs = [
@@ -39,13 +41,29 @@ export const ActivitiesPageTabs = [
 export default function Activities() {
   const [activeTab, setActiveTab] = useState<number>(0);
   const { setCurrentPage, setSearchQuery } = useGeneralContext();
-
+  const currentPageId = "activities";
+  const pages = useGetPanelControlPages();
+  const { user } = useUserContext();
+  if (!user || (pages && pages?.length === 0)) return <></>;
+  const currentPageTabs = pages.find(
+    (page) => page._id === currentPageId
+  )?.tabs;
+  const tabs = ActivitiesPageTabs.map((tab) => {
+    return {
+      ...tab,
+      isDisabled: currentPageTabs
+        ?.find((item) => item.name === tab.label)
+        ?.permissionRoles?.includes(user.role._id)
+        ? false
+        : true,
+    };
+  });
   return (
     <>
       <Header showLocationSelector={false} />
       <div className="flex flex-col gap-2 mt-5">
         <UnifiedTabPanel
-          tabs={ActivitiesPageTabs}
+          tabs={tabs}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
           additionalOpenAction={() => {
