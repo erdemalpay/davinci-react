@@ -19,6 +19,8 @@ export type MarketplaceChannel<P = any> = {
   productStock: (product: P) => number;
   // Fiyat vermeyen kanalda (amazon: yalnızca FBA stoğu okunur) tanımlanmaz.
   productPrice?: (product: P) => number;
+  // Pazaryerinde pasif olan ürün stok karşılaştırmasında gösterilmez.
+  isProductActive?: (product: P) => boolean;
   // Eşleştirme sonucunda pazaryeri anahtarının geldiği alan.
   matchResultKey: "stockCode" | "idefixBarcode" | "amazonSku";
   orderNumberField:
