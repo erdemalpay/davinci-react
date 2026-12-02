@@ -41,6 +41,7 @@ type UnitPriceQuantity = {
 type OrderWithPaymentInfo = {
   item: number;
   itemName: string;
+  sku: string;
   unitPrice: number;
   paidQuantity: number;
   discount: number;
@@ -153,6 +154,7 @@ const GroupedProductSalesReport = () => {
           acc.push({
             item: order?.item,
             itemName: getItem(order?.item, items)?.name ?? "",
+            sku: getItem(order?.item, items)?.sku ?? "",
             unitPrice: order?.unitPrice,
             paidQuantity:
               order?.status !== OrderStatus.RETURNED
@@ -210,6 +212,7 @@ const GroupedProductSalesReport = () => {
       allRows.unshift({
         item: 0,
         itemName: t("Total"),
+        sku: "",
         isSortable: false,
         unitPrice: 0,
         paidQuantity: allRows.reduce((acc, item) => acc + item.paidQuantity, 0),
@@ -612,6 +615,7 @@ const GroupedProductSalesReport = () => {
           rowKeys={rowKeys}
           columns={columns}
           rows={rows}
+          searchRowKeys={[...rowKeys, { key: "sku" }]}
           filters={filters}
           filterPanel={filterPanel}
           title={t("Product Sales")}
