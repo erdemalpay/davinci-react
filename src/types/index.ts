@@ -1707,6 +1707,7 @@ export enum RoleEnum {
   KITCHEN3,
   BARCHEF,
   COUNTER,
+  PUBLICRELATION,
 }
 
 export enum RoleNameEnum {
