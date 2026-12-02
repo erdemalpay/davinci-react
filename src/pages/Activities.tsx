@@ -4,6 +4,7 @@ import {
   MdOutlineCalendarMonth,
   MdOutlineEditCalendar,
 } from "react-icons/md";
+import CafeActivityCalendar from "../components/activities/CafeActivityCalendar";
 import EventCalendarTab from "../components/activities/eventCalendar/EventCalendarTab";
 import MonthlyCafeActivities from "../components/activities/MonthlyCafeActivities";
 import { Header } from "../components/header/Header";
@@ -12,14 +13,13 @@ import { useGeneralContext } from "../context/General.context";
 import { useUserContext } from "../context/User.context";
 import { ActivitiesPageTabEnum } from "../types";
 import { useGetPanelControlPages } from "../utils/api/panelControl/page";
-import CafeActivity from "./CafeActivity";
 
 export const ActivitiesPageTabs = [
   {
     number: ActivitiesPageTabEnum.CAFE_ACTIVITIES,
     label: "Cafe Activities",
     icon: <MdEventNote className="text-lg font-thin" />,
-    content: <CafeActivity />,
+    content: <CafeActivityCalendar />,
     isDisabled: false,
   },
   {
