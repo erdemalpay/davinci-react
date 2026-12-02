@@ -14,9 +14,12 @@ const Settings = () => {
   const { updateUser } = useUserMutations();
   const { setRowsPerPage } = useGeneralContext();
   const user = useGetUser();
-  // Managers can ask for game master calls; it holds for the day only.
+  // Managers and public relations can ask for game master calls; it holds
+  // for the day only.
   const today = format(new Date(), "yyyy-MM-dd");
-  const isManager = !!user?.role && getRefId(user.role) === RoleEnum.MANAGER;
+  const roleId = user?.role && getRefId(user.role);
+  const canJoinGameAssignments =
+    roleId === RoleEnum.MANAGER || roleId === RoleEnum.PUBLICRELATION;
   const isInGameAssignmentsToday =
     user?.settings?.includeInGameAssignmentsDate === today;
   return (
@@ -95,7 +98,7 @@ const Settings = () => {
           });
         }}
       />
-      {isManager && (
+      {canJoinGameAssignments && (
         <TextInput
           type={InputTypes.CHECKBOX}
           value={isInGameAssignmentsToday}
