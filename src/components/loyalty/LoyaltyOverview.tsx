@@ -10,9 +10,14 @@ import {
 import StatCard from "../common/StatCard";
 import { formatLoyaltyDate } from "./loyaltyTableParts";
 
+type TierRow = { minSpend: string; rate: string };
+
 type SettingsForm = {
   isActive: boolean;
   earnRate: string;
+  tiers: TierRow[];
+  tierWindowDays: string;
+  excludedCustomerTag: string;
   couponValidityDays: string;
   minRedeemPoints: string;
 };
@@ -31,6 +36,12 @@ export default function LoyaltyOverview() {
     setForm({
       isActive: settings.isActive,
       earnRate: String(settings.earnRate),
+      tiers: (settings.tiers ?? []).map((tier) => ({
+        minSpend: String(tier.minSpend),
+        rate: String(tier.rate),
+      })),
+      tierWindowDays: String(settings.tierWindowDays ?? 180),
+      excludedCustomerTag: settings.excludedCustomerTag ?? "",
       couponValidityDays: String(settings.couponValidityDays),
       minRedeemPoints: String(settings.minRedeemPoints),
     });
@@ -43,8 +54,20 @@ export default function LoyaltyOverview() {
     (month[LoyaltyTransactionType.EARN_REVERSAL]?.points ?? 0);
   const monthRedeemed = -(month[LoyaltyTransactionType.REDEEM]?.points ?? 0);
 
+  const setTier = (index: number, field: keyof TierRow, value: string) =>
+    setForm((prev) =>
+      prev
+        ? {
+            ...prev,
+            tiers: prev.tiers.map((tier, i) =>
+              i === index ? { ...tier, [field]: value } : tier
+            ),
+          }
+        : prev
+    );
+
   const numberField = (
-    key: "earnRate" | "couponValidityDays" | "minRedeemPoints",
+    key: "earnRate" | "couponValidityDays" | "minRedeemPoints" | "tierWindowDays",
     label: string,
     hint: string,
     step: string
@@ -135,7 +158,7 @@ export default function LoyaltyOverview() {
             {numberField(
               "earnRate",
               t("Earn rate (%)"),
-              t("Of the order after discounts, without shipping. Applies to orders fulfilled from now on."),
+              t("Used only when there are no tiers below."),
               "0.1"
             )}
             {numberField(
@@ -151,6 +174,88 @@ export default function LoyaltyOverview() {
               "1"
             )}
           </div>
+          <div className="flex flex-col gap-3 border-t border-gray-100 pt-4">
+            <p className="font-medium text-gray-700">{t("Tiers")}</p>
+            <p className="text-xs text-gray-500">
+              {t(
+                "The rate depends on what the customer paid in the period below: orders after discounts and refunds, without shipping. The order being earned on counts too."
+              )}
+            </p>
+            {form.tiers.map((tier, index) => (
+              <div key={index} className="flex items-center gap-2">
+                <input
+                  type="number"
+                  min={0}
+                  step="1"
+                  className="border border-gray-300 rounded px-3 py-2 w-40"
+                  value={tier.minSpend}
+                  onChange={(e) => setTier(index, "minSpend", e.target.value)}
+                />
+                <span className="text-sm text-gray-500">{t("₺ and above")}</span>
+                <input
+                  type="number"
+                  min={0}
+                  step="0.1"
+                  className="border border-gray-300 rounded px-3 py-2 w-24"
+                  value={tier.rate}
+                  onChange={(e) => setTier(index, "rate", e.target.value)}
+                />
+                <span className="text-sm text-gray-500">%</span>
+                <button
+                  type="button"
+                  className="text-red-500 text-sm px-2"
+                  onClick={() =>
+                    setForm((prev) =>
+                      prev
+                        ? { ...prev, tiers: prev.tiers.filter((_, i) => i !== index) }
+                        : prev
+                    )
+                  }
+                >
+                  {t("Remove")}
+                </button>
+              </div>
+            ))}
+            <div>
+              <button
+                type="button"
+                className="text-blue-600 text-sm"
+                onClick={() =>
+                  setForm((prev) =>
+                    prev
+                      ? { ...prev, tiers: [...prev.tiers, { minSpend: "", rate: "" }] }
+                      : prev
+                  )
+                }
+              >
+                + {t("Add tier")}
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {numberField(
+                "tierWindowDays",
+                t("Tier period (days)"),
+                t("Spending older than this no longer counts."),
+                "1"
+              )}
+              <label className="flex flex-col gap-1">
+                <span className="text-sm text-gray-700">{t("Excluded customer tag")}</span>
+                <input
+                  type="text"
+                  className="border border-gray-300 rounded px-3 py-2"
+                  value={form.excludedCustomerTag}
+                  onChange={(e) =>
+                    setForm((prev) =>
+                      prev ? { ...prev, excludedCustomerTag: e.target.value } : prev
+                    )
+                  }
+                />
+                <span className="text-xs text-gray-400">
+                  {t("Shopify customers with this tag (corporate) earn no points.")}
+                </span>
+              </label>
+            </div>
+          </div>
           <div>
             <button
               type="button"
@@ -160,6 +265,14 @@ export default function LoyaltyOverview() {
                 updateSettings({
                   isActive: form.isActive,
                   earnRate: Number(form.earnRate),
+                  tiers: form.tiers
+                    .filter((tier) => tier.minSpend !== "" && tier.rate !== "")
+                    .map((tier) => ({
+                      minSpend: Number(tier.minSpend),
+                      rate: Number(tier.rate),
+                    })),
+                  tierWindowDays: Number(form.tierWindowDays),
+                  excludedCustomerTag: form.excludedCustomerTag.trim(),
                   couponValidityDays: Number(form.couponValidityDays),
                   minRedeemPoints: Number(form.minRedeemPoints),
                 })

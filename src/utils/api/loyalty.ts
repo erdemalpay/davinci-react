@@ -23,10 +23,17 @@ export enum LoyaltyCouponStatus {
   RETURNED = "RETURNED",
 }
 
+export type LoyaltyTier = { minSpend: number; rate: number };
+
 export type LoyaltySettings = {
   _id: string;
   isActive: boolean;
   earnRate: number;
+  // Rate by what the customer paid in the last tierWindowDays; empty = flat earnRate.
+  tiers: LoyaltyTier[];
+  tierWindowDays: number;
+  // Shopify customer tag that keeps corporate buyers out of the program.
+  excludedCustomerTag: string;
   couponValidityDays: number;
   minRedeemPoints: number;
   updatedBy?: string;
@@ -205,6 +212,43 @@ export function useAdjustLoyaltyPointsMutation(shopifyCustomerId?: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [baseUrl] });
       toast.success(t("Points updated"));
+    },
+    onError: (err) =>
+      toast.error(t(getApiErrorMessage(err, "An unexpected error occurred"))),
+  });
+}
+
+export type LoyaltyStanding = {
+  isCorporate: boolean;
+  tag: string;
+  spend: number;
+  rate: number;
+  windowDays: number;
+  tiers: LoyaltyTier[];
+  next: { minSpend: number; rate: number; remaining: number } | null;
+};
+
+export function useGetLoyaltyStanding(shopifyCustomerId?: string) {
+  return useGet<LoyaltyStanding>(
+    `${baseUrl}/customers/${shopifyCustomerId}/standing`,
+    [baseUrl, "standing", shopifyCustomerId],
+    true,
+    { enabled: !!shopifyCustomerId }
+  );
+}
+
+export function useSetCorporateMutation(shopifyCustomerId?: string) {
+  const queryClient = useQueryClient();
+  const { t } = useTranslation();
+  return useMutation({
+    mutationFn: (isCorporate: boolean) =>
+      patch<{ isCorporate: boolean }, LoyaltyStanding>({
+        path: `${baseUrl}/customers/${shopifyCustomerId}/corporate`,
+        payload: { isCorporate },
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [baseUrl] });
+      toast.success(t("Saved"));
     },
     onError: (err) =>
       toast.error(t(getApiErrorMessage(err, "An unexpected error occurred"))),
