@@ -15,7 +15,9 @@ import {
   useGetAccountStocks,
   useStockTransferMutation,
 } from "../../utils/api/account/stock";
+import { useGetAccountVendors } from "../../utils/api/account/vendor";
 import { useGetStockLocations } from "../../utils/api/location";
+import { useGetCategories } from "../../utils/api/menu/category";
 import { useGetMenuItems } from "../../utils/api/menu/menu-item";
 import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledCondition";
 import { getItem } from "../../utils/getItem";
@@ -28,8 +30,10 @@ import { ColumnType, FormKeyTypeEnum, InputTypes } from "../panelComponents/shar
 const GameStockLocation = () => {
   const { t } = useTranslation();
   const stocks = useGetAccountStocks();
+  const categories=useGetCategories()
   const { user } = useUserContext();
   const products = useGetAccountProducts();
+  const vendors = useGetAccountVendors();
   const items = useGetMenuItems();
   const [rowToAction, setRowToAction] = useState<any>();
   const [isStockTransferModalOpen, setIsStockTransferModalOpen] =
@@ -95,6 +99,21 @@ const GameStockLocation = () => {
       ) {
         return acc;
       }
+      if (
+        filtershowGameStockLocationFiltersPanelFormElements?.vendor &&
+        !foundProduct?.vendor?.includes(
+          filtershowGameStockLocationFiltersPanelFormElements?.vendor
+        )
+      ) {
+        return acc;
+      }
+      if(filtershowGameStockLocationFiltersPanelFormElements?.category?.length ){
+        const foundMenuItems=items.filter((item)=>filtershowGameStockLocationFiltersPanelFormElements?.category?.includes(item?.category))
+        const foundMenuMatchedProducts=foundMenuItems.map((item)=>item?.matchedProduct)
+        if(!foundMenuMatchedProducts.includes(stock?.product)){
+          return acc
+        }
+      }
 
       if (!acc[productName]) {
         acc[productName] = {
@@ -156,6 +175,29 @@ const GameStockLocation = () => {
         placeholder: t("Product"),
         required: true,
         isMultiple: true,
+      },  {
+        type: InputTypes.SELECT,
+        formKey: "category",
+        label: t("Category"),
+        options: categories?.filter((category) => [25,26,27,34].includes(category._id))
+          ?.map((category) => ({
+            value: category._id,
+            label: category.name,
+          })),
+        placeholder: t("Category"),
+        required: true,
+        isMultiple: true,
+      },
+      {
+        type: InputTypes.SELECT,
+        formKey: "vendor",
+        label: t("Vendor"),
+        options: vendors.map((vendor) => ({
+          value: vendor._id,
+          label: vendor.name,
+        })),
+        placeholder: t("Vendor"),
+        required: true,
       },
       {
         type: InputTypes.SELECT,
@@ -225,7 +267,7 @@ const GameStockLocation = () => {
         required: false,
       },
     ],
-    [products, t]
+    [products, t,categories, vendors]
   );
 
   const inputs = useMemo(

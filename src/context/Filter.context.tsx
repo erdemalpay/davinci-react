@@ -334,6 +334,8 @@ const FilterContext = createContext<FilterContextType>({
   setShowGameStockLocationFilters: () => {},
   filtershowGameStockLocationFiltersPanelFormElements: {
     product: [],
+    category: [],
+    vendor: "",
     isDaVinciGame: "",
     bahceliMin: "",
     bahceliMax: "",
@@ -873,6 +875,8 @@ export const FilterContextProvider = ({ children }: PropsWithChildren) => {
     setFiltershowGameStockLocationFiltersPanelFormElements,
   ] = useState<FormElementsState>({
     product: [],
+    category: [],
+    vendor: "",
     isDaVinciGame: "",
     bahceliMin: "",
     bahceliMax: "",

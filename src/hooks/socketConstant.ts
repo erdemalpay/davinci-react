@@ -78,13 +78,6 @@ export const socketEventListeners: SocketEventType[] = [
     invalidateKeys: [`${Paths.Gameplays}`],
   },
   {
-    event: "stockChanged",
-    invalidateKeys: [
-      `${Paths.Accounting}/stocks`,
-      `${Paths.Accounting}/stocks/query`,
-    ],
-  },
-  {
     event: "gameChanged",
     invalidateKeys: [`${Paths.Games}`, `${Paths.Games}/minimal`],
   },
@@ -334,6 +327,10 @@ export const socketEventListeners: SocketEventType[] = [
     invalidateKeys: [`${Paths.Shopify}/product`, `${Paths.Accounting}/stocks`],
   },
   {
+    event: "shopifyProductPriceChanged",
+    invalidateKeys: [`${Paths.Shopify}/product`],
+  },
+  {
     event: "backInStockChanged",
     invalidateKeys: ["/back-in-stock/query", "back-in-stock"],
   },
@@ -369,5 +366,13 @@ export const socketEventListeners: SocketEventType[] = [
   {
     event: "staffLeaveChanged",
     invalidateKeys: [`${Paths.StaffLeave}`, `${Paths.StaffLeave}/types`],
+  },
+  {
+    event: "giftTrackingChanged",
+    invalidateKeys: [
+      `${Paths.GiftTracking}/tags`,
+      `${Paths.GiftTracking}/recipients`,
+      `${Paths.GiftTracking}/gifts`,
+    ],
   },
 ];
