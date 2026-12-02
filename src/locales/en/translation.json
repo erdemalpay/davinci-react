@@ -2792,5 +2792,20 @@
   "Add to games I know?": "Add to games I know?",
   "Remove from games I know?": "Remove from games I know?",
   "{{game}} is not on your list of games you know. Shall we add it?": "{{game}} is not on your list of games you know. Shall we add it?",
-  "{{game}} is on your list of games you know. Shall we remove it?": "{{game}} is on your list of games you know. Shall we remove it?"
+  "{{game}} is on your list of games you know. Shall we remove it?": "{{game}} is on your list of games you know. Shall we remove it?",
+  "Used only when there are no tiers below.": "Used only when there are no tiers below.",
+  "Tiers": "Tiers",
+  "The rate depends on what the customer paid in the period below: orders after discounts and refunds, without shipping. The order being earned on counts too.": "The rate depends on what the customer paid in the period below: orders after discounts and refunds, without shipping. The order being earned on counts too.",
+  "₺ and above": "₺ and above",
+  "Add tier": "Add tier",
+  "Tier period (days)": "Tier period (days)",
+  "Spending older than this no longer counts.": "Spending older than this no longer counts.",
+  "Excluded customer tag": "Excluded customer tag",
+  "Shopify customers with this tag (corporate) earn no points.": "Shopify customers with this tag (corporate) earn no points.",
+  "Corporate customer: earns no online points.": "Corporate customer: earns no online points.",
+  "Tier rate": "Tier rate",
+  "Next tier": "Next tier",
+  "to go": "to go",
+  "Paid in the last {{days}} days": "Paid in the last {{days}} days",
+  "Corporate (tag: {{tag}})": "Corporate (tag: {{tag}})"
 }

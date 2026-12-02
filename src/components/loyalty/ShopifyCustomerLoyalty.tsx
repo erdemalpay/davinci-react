@@ -6,6 +6,8 @@ import {
   LoyaltyTransaction,
   useAdjustLoyaltyPointsMutation,
   useGetLoyaltyAccountDetail,
+  useGetLoyaltyStanding,
+  useSetCorporateMutation,
 } from "../../utils/api/loyalty";
 import StatCard from "../common/StatCard";
 import GenericTable from "../panelComponents/Tables/GenericTable";
@@ -25,6 +27,9 @@ export default function ShopifyCustomerLoyalty({ customer }: Props) {
   const customerId = customer?.id.split("/").pop();
   const detail = useGetLoyaltyAccountDetail(customerId);
   const { mutate: adjust, isPending } = useAdjustLoyaltyPointsMutation(customerId);
+  const standing = useGetLoyaltyStanding(customerId);
+  const { mutate: setCorporate, isPending: isCorporatePending } =
+    useSetCorporateMutation(customerId);
   const [change, setChange] = useState("");
   const [note, setNote] = useState("");
 
@@ -92,6 +97,42 @@ export default function ShopifyCustomerLoyalty({ customer }: Props) {
         <StatCard variant="large" label={t("Total Earned")} value={account?.totalEarned ?? 0} />
         <StatCard variant="large" label={t("Turned into Coupons")} value={account?.totalRedeemed ?? 0} />
       </div>
+
+      {standing && (
+        <div className="border border-gray-200 rounded-md p-4 bg-white flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+          <div className="text-sm text-gray-700 flex flex-col gap-1">
+            {standing.isCorporate ? (
+              <p className="font-medium text-red-600">
+                {t("Corporate customer: earns no online points.")}
+              </p>
+            ) : (
+              <p>
+                {t("Tier rate")}: <b>%{standing.rate}</b>
+                {standing.next && (
+                  <span className="text-gray-500">
+                    {" "}
+                    · {t("Next tier")}: %{standing.next.rate} (
+                    {standing.next.remaining.toLocaleString("tr-TR")} ₺ {t("to go")})
+                  </span>
+                )}
+              </p>
+            )}
+            <p className="text-gray-500">
+              {t("Paid in the last {{days}} days", { days: standing.windowDays })}:{" "}
+              {standing.spend.toLocaleString("tr-TR")} ₺
+            </p>
+          </div>
+          <label className="flex items-center gap-2 text-sm text-gray-700">
+            <input
+              type="checkbox"
+              checked={standing.isCorporate}
+              disabled={isCorporatePending}
+              onChange={(e) => setCorporate(e.target.checked)}
+            />
+            {t("Corporate (tag: {{tag}})", { tag: standing.tag || "kurumsal" })}
+          </label>
+        </div>
+      )}
 
       <div className="border border-gray-200 rounded-md p-4 bg-white flex flex-col gap-3">
         <p className="font-medium text-gray-700">{t("Add or remove points")}</p>

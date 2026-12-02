@@ -2800,5 +2800,20 @@
   "Add to games I know?": "Bildiğin oyunlara ekleyelim mi?",
   "Remove from games I know?": "Bildiğin oyunlardan çıkaralım mı?",
   "{{game}} is not on your list of games you know. Shall we add it?": "{{game}} bildiğin oyunlar listende yok. Listene ekleyelim mi?",
-  "{{game}} is on your list of games you know. Shall we remove it?": "{{game}} bildiğin oyunlar listende görünüyor. Listenden çıkaralım mı?"
+  "{{game}} is on your list of games you know. Shall we remove it?": "{{game}} bildiğin oyunlar listende görünüyor. Listenden çıkaralım mı?",
+  "Used only when there are no tiers below.": "Sadece aşağıda kademe yoksa kullanılır.",
+  "Tiers": "Kademeler",
+  "The rate depends on what the customer paid in the period below: orders after discounts and refunds, without shipping. The order being earned on counts too.": "Oran, müşterinin aşağıdaki süre içinde ödediği tutara göre belirlenir: indirim ve iadeler düşülmüş sipariş tutarı, kargo hariç. Puan kazandıran sipariş de bu tutara dahildir.",
+  "₺ and above": "₺ ve üstü",
+  "Add tier": "Kademe ekle",
+  "Tier period (days)": "Kademe süresi (gün)",
+  "Spending older than this no longer counts.": "Bundan eski alışverişler sayılmaz.",
+  "Excluded customer tag": "Hariç tutulan müşteri etiketi",
+  "Shopify customers with this tag (corporate) earn no points.": "Shopify'da bu etiketi olan müşteriler (kurumsal) puan kazanmaz.",
+  "Corporate customer: earns no online points.": "Kurumsal müşteri: online puan kazanmaz.",
+  "Tier rate": "Kademe oranı",
+  "Next tier": "Sonraki kademe",
+  "to go": "kaldı",
+  "Paid in the last {{days}} days": "Son {{days}} günde ödenen",
+  "Corporate (tag: {{tag}})": "Kurumsal (etiket: {{tag}})"
 }
