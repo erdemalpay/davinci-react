@@ -7,11 +7,14 @@ import { useGeneralContext } from "../../context/General.context";
 import { useUserContext } from "../../context/User.context";
 import {
   ActionEnum,
+  commonDateOptions,
+  DateRangeKey,
   DisabledConditionEnum,
   FormElementsState,
   Gift,
 } from "../../types";
 import { useGetAllAccountProducts } from "../../utils/api/account/product";
+import { dateRanges } from "../../utils/api/dateRanges";
 import {
   useGetGiftRecipients,
   useGetGiftTags,
@@ -304,12 +307,35 @@ const Gifts = () => {
           required: false,
         },
         {
+          type: InputTypes.SELECT,
+          formKey: "date",
+          label: t("Date"),
+          placeholder: t("Date"),
+          options: commonDateOptions.map((option) => ({
+            value: option.value,
+            label: t(option.label),
+          })),
+          required: false,
+          additionalOnChange: ({
+            value,
+          }: {
+            value: string;
+            label: string;
+          }) => {
+            const dateRange = dateRanges[value as DateRangeKey];
+            if (dateRange) {
+              setFilterForm({ ...filterForm, ...dateRange() });
+            }
+          },
+        },
+        {
           type: InputTypes.DATE,
           formKey: "after",
           label: t("Start Date"),
           placeholder: t("Start Date"),
           required: false,
           isDatePicker: true,
+          invalidateKeys: [{ key: "date", defaultValue: "" }],
         },
         {
           type: InputTypes.DATE,
@@ -318,6 +344,7 @@ const Gifts = () => {
           placeholder: t("End Date"),
           required: false,
           isDatePicker: true,
+          invalidateKeys: [{ key: "date", defaultValue: "" }],
         },
       ],
       formElements: filterForm,
