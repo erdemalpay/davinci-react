@@ -3054,6 +3054,7 @@ export enum NotificationEventType {
   SHOPIFYORDER = "SHOPIFYORDER",
   CONCURRENTBREAK = "CONCURRENTBREAK",
   GROUPEVENTREQUEST = "GROUPEVENTREQUEST",
+  ONLINEORDERREQUEST = "ONLINEORDERREQUEST",
 }
 export const notificationEventsOptions = [
   {
@@ -3139,6 +3140,10 @@ export const notificationEventsOptions = [
   {
     value: NotificationEventType.GROUPEVENTREQUEST,
     label: "Group Event Request",
+  },
+  {
+    value: NotificationEventType.ONLINEORDERREQUEST,
+    label: "Online Order Cancel / Return",
   },
 ];
 
