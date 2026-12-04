@@ -1166,6 +1166,7 @@
   "ReleaseNotesOutro": "Kapanış metni",
   "ReleaseNotesOutroPlaceholder": "Maddelerden sonra gösterilir; madde listesine dahil değildir.",
   "ReleaseNotesPublish": "Yayınla",
+  "ReleaseNotesApprovalInfo": "Bu not henüz yayınlanmadı. Yayınlayınca tüm personele gösterilecek.",
   "ReleaseNotesWhatsNew": "Neler değişti?",
   "ReleaseNotesNoItems": "Bu sürümde liste bulunmuyor.",
   "ReleaseNotesGotIt": "Tamam",

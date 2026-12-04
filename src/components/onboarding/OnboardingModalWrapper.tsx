@@ -4,6 +4,7 @@ import { useGetReleaseNotes } from "../../utils/api/panelControl/releaseNote";
 import { useGetUser } from "../../utils/api/user";
 import { getSeenReleaseIds } from "../../utils/onboardingStorage";
 import { OnboardingModal } from "./OnboardingModal";
+import { ReleaseNoteApproval } from "./ReleaseNoteApproval";
 
 export function OnboardingModalWrapper() {
   const user = useGetUser();
@@ -27,7 +28,9 @@ export function OnboardingModalWrapper() {
     })
     .sort((a, b) => a._id - b._id);
 
-  if (dismissed || unseenReleases.length === 0) return null;
+  if (dismissed || unseenReleases.length === 0) {
+    return <ReleaseNoteApproval releases={allReleases} />;
+  }
 
   return (
     <OnboardingModal
