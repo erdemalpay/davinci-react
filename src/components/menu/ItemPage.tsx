@@ -1,6 +1,6 @@
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { IoIosArrowForward } from "react-icons/io";
+import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 import { RiDeleteBinLine } from "react-icons/ri";
 import { toast } from "react-toastify";
 import { useGeneralContext } from "../../context/General.context";
@@ -186,6 +186,14 @@ const ItemPage = () => {
         key={componentKey + "itemPage"}
         className="w-[95%] mx-auto mt-6 flex flex-row  items-center gap-3 __className_a182b8"
       >
+        <button
+          type="button"
+          onClick={() => setSelectedMenuItem(null)}
+          className="flex flex-row items-center gap-1 px-3 py-1 mr-2 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-100"
+        >
+          <IoIosArrowBack />
+          {t("Back")}
+        </button>
         {pageNavigations.map((navigation, index) => (
           <div
             key={index}
@@ -212,7 +220,7 @@ const ItemPage = () => {
             <img
               src={selectedMenuItem?.imageUrl}
               alt={selectedMenuItem.name}
-              className="sm:w-[90%] h-96 sm:h-[30rem] rounded-md "
+              className="sm:w-[90%] h-96 sm:h-[30rem] rounded-md object-contain"
             />
             <div className="flex flex-row gap-2 flex-wrap">
               {foundItem?.productImages?.map((image) => (
