@@ -5,12 +5,7 @@ import { FiEdit } from "react-icons/fi";
 import { HiOutlineTrash } from "react-icons/hi2";
 import { MdOutlineNewReleases } from "react-icons/md";
 import { useUserContext } from "../../context/User.context";
-import {
-  ActionEnum,
-  DisabledConditionEnum,
-  ReleaseNote,
-  ReleaseNoteItem,
-} from "../../types";
+import { ActionEnum, DisabledConditionEnum, ReleaseNote } from "../../types";
 import { UpdatePayload } from "../../utils/api";
 import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledCondition";
 import {
@@ -19,6 +14,7 @@ import {
 } from "../../utils/api/panelControl/releaseNote";
 import { getItem } from "../../utils/getItem";
 import { isActionDisabled } from "../../utils/permissions";
+import { parseItemsText, serializeItems } from "../../utils/releaseNoteItems";
 import { ConfirmationDialog } from "../common/ConfirmationDialog";
 import GenericAddEditPanel from "../panelComponents/FormElements/GenericAddEditPanel";
 import GenericTable from "../panelComponents/Tables/GenericTable";
@@ -31,34 +27,6 @@ export type ReleaseNoteFormValues = {
   itemsText: string;
   isPublished: boolean;
 };
-
-const ITEMS_SEPARATOR = "\n";
-const TITLE_DESC_SEP = " | ";
-
-function parseItemsText(text: string): ReleaseNoteItem[] {
-  if (!text || typeof text !== "string") return [];
-  return text
-    .split(ITEMS_SEPARATOR)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => {
-      const idx = line.indexOf(TITLE_DESC_SEP);
-      if (idx === -1) return { title: line, description: "" };
-      return {
-        title: line.slice(0, idx).trim(),
-        description: line.slice(idx + TITLE_DESC_SEP.length).trim(),
-      };
-    });
-}
-
-function serializeItems(items: ReleaseNoteItem[]): string {
-  if (!items?.length) return "";
-  return items
-    .map((i) =>
-      i.description ? `${i.title}${TITLE_DESC_SEP}${i.description}` : i.title
-    )
-    .join(ITEMS_SEPARATOR);
-}
 
 const ReleaseNotesTab = () => {
   const { t } = useTranslation();

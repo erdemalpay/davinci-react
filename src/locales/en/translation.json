@@ -1158,6 +1158,7 @@
   "ReleaseNotesOutro": "Outro text",
   "ReleaseNotesOutroPlaceholder": "Shown after items; not part of the bullet list.",
   "ReleaseNotesPublish": "Publish",
+  "ReleaseNotesApprovalInfo": "This note is not published yet. Once published, it is shown to all staff.",
   "ReleaseNotesWhatsNew": "What's new?",
   "ReleaseNotesNoItems": "No items in this release.",
   "ReleaseNotesGotIt": "Got it",
