@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Header } from "../components/header/Header";
 import CategoryTable from "../components/menu/CategoryTable";
 import ClosedItems from "../components/menu/ClosedItems";
@@ -28,6 +28,9 @@ export default function Menu() {
   const { selectedMenuItem } = useGeneralContext();
   const popularItems = useGetPopularItems();
   const [isCategoryTabChanged, setIsCategoryTabChanged] = useState<boolean>();
+  // Coming back from an item page remounts the tab panel; keep the search
+  // and page the user had instead of resetting them.
+  const wasItemPageOpen = useRef(false);
   const [tabs, setTabs] = useState<Tab[]>([]);
   const categories = useGetAllCategories();
   const {
@@ -167,6 +170,7 @@ export default function Menu() {
     categories,
   ]);
   if (selectedMenuItem) {
+    wasItemPageOpen.current = true;
     return <ItemPage />;
   }
   return (
@@ -177,7 +181,9 @@ export default function Menu() {
         activeTab={menuActiveTab}
         setActiveTab={setMenuActiveTab}
         additionalOpenAction={() => {
-          if (!isCategoryTabChanged) {
+          if (wasItemPageOpen.current) {
+            wasItemPageOpen.current = false;
+          } else if (!isCategoryTabChanged) {
             resetGeneralContext();
           }
           setIsCategoryTabChanged(false);
