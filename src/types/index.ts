@@ -686,6 +686,10 @@ export type ButtonCall = {
   assignedHour?: string;
   declinedBy?: string[];
   explainerUnavailable?: boolean;
+  // The bar's order ready call: the ready orders it is for (at most 4
+  // tables waiting per person) and whether they go upstairs.
+  orders?: number[];
+  upstairs?: boolean;
   // Every assignment, decline and take-over (panel endpoints only).
   assignmentHistory?: AssignmentHistoryItem[];
 };

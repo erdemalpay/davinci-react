@@ -27,6 +27,8 @@ interface UpdateButtonCallPayload {
   tableName: string;
   hour: string;
   type?: string;
+  // Closes this very call (the bar's order ready calls share table 44).
+  id?: string;
 }
 
 const baseUrl = `${Paths.ButtonCalls}`;
@@ -99,6 +101,7 @@ export function finishButtonCall({
   tableName,
   hour,
   type,
+  id,
 }: UpdateButtonCallPayload): Promise<ButtonCall> {
   return post<UpdateButtonCallPayload, ButtonCall>({
     path: `${Paths.ButtonCalls}/close-from-panel`,
@@ -107,6 +110,7 @@ export function finishButtonCall({
       tableName: tableName,
       hour: hour,
       type: type,
+      ...(id && { id }),
     },
   });
 }
