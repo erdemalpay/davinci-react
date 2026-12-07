@@ -236,6 +236,7 @@ export function ActiveVisitList({
     const userOutsideOperation = isUserOutsideOperation(visit.user);
     const userChef = isUserChef(visit.user);
     const userActive = isUserActive(visit.user);
+    const userUpstairsDuty = visit.user === upstairsDutyUser;
 
     if (userActive) {
       if (
@@ -244,7 +245,8 @@ export function ActiveVisitList({
         !userMiddleman &&
         !userOutsideOperation
       ) {
-        return userChef ? 1 : 2;
+        // The free upstairs duty right after the other free people.
+        return userChef ? 1 : userUpstairsDuty ? 2.5 : 2;
       }
       if (userInGameplayTime) return 3;
       if (userBreak) return 4;
@@ -409,16 +411,19 @@ export function ActiveVisitList({
                 </span>
               );
             }
-            if (isUpstairsDuty) {
-              return (
-                <span className="flex items-center gap-1">
-                  <MdStairs className="text-sm" />
-                  {userName}
-                </span>
-              );
-            }
             return userName;
           };
+
+          // The upstairs duty goes on while explaining a game or on a
+          // break, so its icon stays next to any other state.
+          const chipValue = isUpstairsDuty ? (
+            <span className="flex items-center gap-1">
+              <MdStairs className="text-sm" />
+              {getChipValue()}
+            </span>
+          ) : (
+            getChipValue()
+          );
 
           const getChipBackgroundColor = () => {
             if (userGameplayTime) {
@@ -433,6 +438,8 @@ export function ActiveVisitList({
               return "#DC2626";
             } else if (userChef) {
               return "#9333EA";
+            } else if (isUpstairsDuty) {
+              return "#4F46E5";
             } else return "#288809";
           };
 
@@ -474,7 +481,7 @@ export function ActiveVisitList({
                 }
               >
                 <Chip
-                  value={getChipValue()}
+                  value={chipValue}
                   style={{
                     backgroundColor: isUserActive(visit.user)
                       ? getChipBackgroundColor()
