@@ -1,4 +1,6 @@
 {
+  "Upstairs": "Üst kat",
+  "Downstairs": "Alt kat",
   "Username": "Kullanıcı Adı",
   "Password": "Şifre",
   "Username or password is invalid": "Kullanıcı adı veya şifre geçersiz",

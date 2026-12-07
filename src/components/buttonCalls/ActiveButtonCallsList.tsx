@@ -125,12 +125,7 @@ export function ActiveButtonCallsList() {
     }
   }
 
-  function handleChipClose(buttonCallId: string, buttonCallType: string) {
-    const buttonCall = buttonCalls?.find(
-      (buttonCallItem) =>
-        buttonCallItem.tableName == buttonCallId &&
-        buttonCallItem.type == buttonCallType
-    );
+  function handleChipClose(buttonCall: ButtonCall) {
     const now = new Date();
     const formattedTime = now.toLocaleTimeString("tr-TR", { hour12: false });
 
@@ -140,6 +135,7 @@ export function ActiveButtonCallsList() {
         tableName: buttonCall.tableName,
         hour: formattedTime,
         type: buttonCall.type,
+        id: buttonCall._id,
       });
   }
 
@@ -151,7 +147,7 @@ export function ActiveButtonCallsList() {
         const newTimes: { [key: string]: string } = {};
         activeButtonCalls.forEach((buttonCall) => {
           const diffInSeconds = getElapsedSeconds(buttonCall.startHour);
-          const uniqueKey = `${buttonCall.tableName}-${buttonCall.type}`;
+          const uniqueKey = String(buttonCall._id);
           newTimes[uniqueKey] = formatTimeAgo(diffInSeconds);
         });
         return newTimes;
@@ -216,7 +212,7 @@ export function ActiveButtonCallsList() {
 
         <div className="flex flex-wrap gap-1 sm:gap-1.5">
           {calls.map((buttonCall) => {
-            const uniqueKey = `${buttonCall.tableName}-${buttonCall.type}`;
+            const uniqueKey = String(buttonCall._id);
             const isGmCall =
               buttonCall.type === ButtonCallTypeEnum.GAMEMASTERCALL;
             // Game master and service calls are assigned to a person.
@@ -266,6 +262,14 @@ export function ActiveButtonCallsList() {
                 <span className="text-[10px] sm:text-xs font-semibold whitespace-nowrap">
                   {buttonCall.tableName}
                 </span>
+
+                {/* 44: hangi kata */}
+                {buttonCall.type === ButtonCallTypeEnum.ORDERREADYCALL &&
+                  buttonCall.upstairs !== undefined && (
+                    <span className="text-[9px] sm:text-[10px] font-semibold whitespace-nowrap">
+                      {t(buttonCall.upstairs ? "Upstairs" : "Downstairs")}
+                    </span>
+                  )}
 
                 {/* Süre */}
                 <span className="text-[9px] sm:text-[10px] font-mono opacity-90 whitespace-nowrap">
@@ -346,10 +350,7 @@ export function ActiveButtonCallsList() {
               )}
               <button
                 onClick={() => {
-                  handleChipClose(
-                    callForActions.tableName,
-                    callForActions.type
-                  );
+                  handleChipClose(callForActions);
                   setCallForActions(null);
                 }}
                 className="w-full rounded-lg bg-gray-100 px-4 py-3 font-medium text-gray-800 hover:bg-gray-200"
@@ -371,7 +372,7 @@ export function ActiveButtonCallsList() {
         <DeclineCallDialog
           tableName={callToDecline.tableName}
           onHandled={() => {
-            handleChipClose(callToDecline.tableName, callToDecline.type);
+            handleChipClose(callToDecline);
             setCallToDecline(null);
           }}
           canNotKnowGame={

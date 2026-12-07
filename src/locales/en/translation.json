@@ -1,4 +1,6 @@
 {
+  "Upstairs": "Upstairs",
+  "Downstairs": "Downstairs",
   "Username": "Username",
   "Password": "Password",
   "Username or password is invalid": "Username or password is invalid",
