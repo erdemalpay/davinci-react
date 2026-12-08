@@ -2845,5 +2845,8 @@
   "Assignments I verify": "Kontrol ettiğim atamalar",
   "GameAssignmentVerifyRequested": "{{assignedToName}}, {{title}} oyununu öğrendiğini işaretledi. Kontrol edip onaylaman bekleniyor.",
   "GameAssignmentDueReminder": "{{title}} oyun atamanın bitmesine {{daysRemaining}} gün kaldı.",
-  "GameAssignmentOverdue": "{{title}} oyun ataması ({{assignedTo}}) gecikti."
+  "GameAssignmentOverdue": "{{title}} oyun ataması ({{assignedTo}}) gecikti.",
+  "Turn into points": "Puana çevir",
+  "Coupon turned back into points": "Kupon puana çevrildi",
+  "Coupon {{code}} will be deleted and {{value}} points given back to the customer.": "{{code}} kuponu silinecek ve müşteriye {{value}} puan geri verilecek."
 }
