@@ -2825,5 +2825,10 @@
   "Next tier": "Next tier",
   "to go": "to go",
   "Paid in the last {{days}} days": "Paid in the last {{days}} days",
-  "B2B (tag: {{tag}})": "B2B (tag: {{tag}})"
+  "B2B (tag: {{tag}})": "B2B (tag: {{tag}})",
+  "Monthly Shift Overview": "Monthly Shift Overview",
+  "Full Time": "Full Time",
+  "Part Time": "Part Time",
+  "Previous": "Previous",
+  "Next": "Next"
 }

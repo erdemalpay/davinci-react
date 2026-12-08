@@ -5,6 +5,7 @@ import {
   MdChangeCircle,
   MdOutlineAdminPanelSettings,
   MdOutlineCalendarMonth,
+  MdOutlineCalendarViewMonth,
   MdOutlineEventNote,
   MdOutlinePerson,
   MdOutlineSchedule,
@@ -15,6 +16,7 @@ import UnifiedTabPanel from "../components/panelComponents/TabPanel/UnifiedTabPa
 import AllVisits from "../components/visits/AllVisits";
 import ChangeRequestManagement from "../components/visits/ChangeRequestManagement";
 import DailyVisit from "../components/visits/DailyVisit";
+import MonthlyShiftOverview from "../components/visits/MonthlyShiftOverview";
 import ShiftChange from "../components/visits/ShiftChange";
 import Shifts from "../components/visits/Shifts";
 import ShiftsCalendar from "../components/visits/ShiftsCalendar";
@@ -69,6 +71,13 @@ export const VisitPageTabs = [
     label: "ShiftsCalendar",
     icon: <MdOutlineCalendarMonth className="text-lg font-thin" />,
     content: <ShiftsCalendar />,
+    isDisabled: false,
+  },
+  {
+    number: VisitPageTabEnum.MONTHLYSHIFTOVERVIEW,
+    label: "Monthly Shift Overview",
+    icon: <MdOutlineCalendarViewMonth className="text-lg font-thin" />,
+    content: <MonthlyShiftOverview />,
     isDisabled: false,
   },
   {
