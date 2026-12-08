@@ -2833,5 +2833,17 @@
   "Next tier": "Sonraki kademe",
   "to go": "kaldı",
   "Paid in the last {{days}} days": "Son {{days}} günde ödenen",
-  "B2B (tag: {{tag}})": "B2B (etiket: {{tag}})"
+  "B2B (tag: {{tag}})": "B2B (etiket: {{tag}})",
+  "Monthly Shift Overview": "Aylık Çalışma Görünümü",
+  "Full Time": "Tam Zamanlı",
+  "Part Time": "Yarı Zamanlı",
+  "Previous": "Önceki",
+  "Next": "Sonraki",
+  "Verifier": "Kontrol Eden",
+  "Verify automatically when learned": "Öğrenilince otomatik onaylansın",
+  "Automatic": "Otomatik",
+  "Assignments I verify": "Kontrol ettiğim atamalar",
+  "GameAssignmentVerifyRequested": "{{assignedToName}}, {{title}} oyununu öğrendiğini işaretledi. Kontrol edip onaylaman bekleniyor.",
+  "GameAssignmentDueReminder": "{{title}} oyun atamanın bitmesine {{daysRemaining}} gün kaldı.",
+  "GameAssignmentOverdue": "{{title}} oyun ataması ({{assignedTo}}) gecikti."
 }

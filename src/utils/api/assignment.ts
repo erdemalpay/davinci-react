@@ -54,6 +54,8 @@ export interface Assignment {
   learnedAt?: Date | string | null;
   verifiedAt?: Date | string | null;
   verifiedBy?: string | null;
+  verifier?: string | null;
+  autoVerify?: boolean;
 }
 
 export interface CreateAssignmentDto {
@@ -67,6 +69,8 @@ export interface CreateAssignmentDto {
   status?: AssignmentStatusEnum;
   priority?: AssignmentPriorityEnum;
   payload?: Record<string, unknown>;
+  verifier?: string | null;
+  autoVerify?: boolean;
 }
 
 export interface CreateGameAssignmentDto {
@@ -78,6 +82,8 @@ export interface CreateGameAssignmentDto {
   dueDate?: Date | string;
   priority?: AssignmentPriorityEnum;
   payload?: Record<string, unknown>;
+  verifier?: string;
+  autoVerify?: boolean;
 }
 
 export type UpdateAssignmentDto = Partial<CreateAssignmentDto>;
@@ -89,6 +95,7 @@ export interface AssignmentQueryDto {
   priority?: AssignmentPriorityEnum | AssignmentPriorityEnum[];
   assignedBy?: string;
   assignedTo?: string;
+  verifier?: string;
   subjectEntityType?: string;
   subjectEntityId?: string;
   subjectId?: string | number | Array<string | number>;

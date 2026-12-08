@@ -54,6 +54,8 @@ const AssignGame = () => {
     dueDate?: string;
     assignUsers?: string[];
     priority?: AssignmentPriorityEnum;
+    verifier?: string;
+    autoVerify?: boolean;
   }>({
     dueDate: "",
     assignUsers: [],
@@ -148,6 +150,36 @@ const AssignGame = () => {
       },
       {
         type: InputTypes.SELECT,
+        formKey: "verifier",
+        label: t("Verifier"),
+        options: users
+          ?.filter(
+            (user) =>
+              [RoleEnum.GAMEMASTER, RoleEnum.GAMEMANAGER].includes(
+                user.role._id as RoleEnum
+              ) &&
+              !user._id.startsWith("test_") &&
+              user.userGames?.some(
+                (userGameObject) => userGameObject.game === rowToAction?._id
+              )
+          )
+          .map((user) => ({
+            value: user._id,
+            label: user.name,
+          })),
+        placeholder: t("Verifier"),
+        required: false,
+      },
+      {
+        type: InputTypes.CHECKBOX,
+        formKey: "autoVerify",
+        label: t("Verify automatically when learned"),
+        placeholder: t("Verify automatically when learned"),
+        required: false,
+        isTopFlexRow: true,
+      },
+      {
+        type: InputTypes.SELECT,
         formKey: "priority",
         label: t("Priority"),
         options: [
@@ -176,6 +208,8 @@ const AssignGame = () => {
       { key: "dueDate", type: FormKeyTypeEnum.DATE },
       { key: "assignUsers", type: FormKeyTypeEnum.ARRAY },
       { key: "priority", type: FormKeyTypeEnum.STRING },
+      { key: "verifier", type: FormKeyTypeEnum.STRING },
+      { key: "autoVerify", type: FormKeyTypeEnum.BOOLEAN },
     ],
     []
   );
@@ -348,6 +382,10 @@ const AssignGame = () => {
                   (formDataRef.current.priority as AssignmentPriorityEnum) ||
                   AssignmentPriorityEnum.MEDIUM,
                 title: rowToAction.name,
+                ...(formDataRef.current.verifier
+                  ? { verifier: formDataRef.current.verifier }
+                  : {}),
+                ...(formDataRef.current.autoVerify ? { autoVerify: true } : {}),
               });
             }}
             setForm={(item) => {
@@ -355,6 +393,8 @@ const AssignGame = () => {
                 dueDate?: string;
                 assignUsers?: string[];
                 priority?: AssignmentPriorityEnum;
+                verifier?: string;
+                autoVerify?: boolean;
               };
             }}
             constantValues={{
