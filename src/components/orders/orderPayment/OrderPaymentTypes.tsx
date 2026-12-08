@@ -284,36 +284,40 @@ const OrderPaymentTypes = ({
         {filteredPaymentTypes?.map((paymentType) => (
           <div
             key={paymentType?._id}
-            onClick={() => {
-              if (isMutating) {
-                return;
-              }
-              // all items are paid
-              if (isTableItemsPaid) {
-                toast.error(t("There is no order to pay"));
-                return;
-              }
-              // if payment amount is empty
-              if (
-                temporaryOrders?.length === 0 &&
-                (paymentAmount === "" || paymentAmount === "0")
-              ) {
-                toast.error(
-                  t("Please enter the amount or select order to pay")
-                );
-                return;
-              }
+            onClick={debounce(
+              () => {
+                if (isMutating) {
+                  return;
+                }
+                // all items are paid
+                if (isTableItemsPaid) {
+                  toast.error(t("There is no order to pay"));
+                  return;
+                }
+                // if payment amount is empty
+                if (
+                  temporaryOrders?.length === 0 &&
+                  (paymentAmount === "" || paymentAmount === "0")
+                ) {
+                  toast.error(
+                    t("Please enter the amount or select order to pay")
+                  );
+                  return;
+                }
 
-              // Check if this is a point payment method
-              if (paymentType?.isPointPayment) {
-                setSelectedPaymentMethod(paymentType);
-                setIsPointModalOpen(true);
-                return;
-              }
+                // Check if this is a point payment method
+                if (paymentType?.isPointPayment) {
+                  setSelectedPaymentMethod(paymentType);
+                  setIsPointModalOpen(true);
+                  return;
+                }
 
-              // Regular payment flow
-              handlePayment(paymentType);
-            }}
+                // Regular payment flow
+                handlePayment(paymentType);
+              },
+              1000,
+              { leading: true, trailing: false }
+            )}
             className="max-h-24 flex flex-col justify-center items-center border border-gray-200 p-2 rounded-md cursor-pointer hover:bg-gray-100 gap-2"
           >
             <img
