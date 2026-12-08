@@ -1,6 +1,7 @@
 import { Input } from "@material-tailwind/react";
 import { UseMutateFunction } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { GenericButton } from "../common/GenericButton";
 import { Game } from "../../types";
 import { useGetGameDetails } from "../../utils/api/game";
@@ -9,11 +10,14 @@ export function AddGameDialog({
   isOpen,
   close,
   createGame,
+  onManualAdd,
 }: {
   isOpen: boolean;
   close: () => void;
   createGame: UseMutateFunction<Game, unknown, Partial<Game>>;
+  onManualAdd: () => void;
 }) {
+  const { t } = useTranslation();
   const [gameId, setGameId] = useState<number>();
 
   const { gameDetails } = useGetGameDetails(gameId || 0);
@@ -50,6 +54,19 @@ export function AddGameDialog({
               value={gameDetails?.name}
               readOnly
             />
+            <div className="flex flex-row items-center gap-2 text-sm text-gray-600">
+              <span>{t("Not on BGG?")}</span>
+              <GenericButton
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  close();
+                  onManualAdd();
+                }}
+              >
+                {t("Add manually")}
+              </GenericButton>
+            </div>
           </div>
           <div className="ml-auto flex flex-row gap-4">
             <GenericButton

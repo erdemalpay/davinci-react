@@ -39,8 +39,13 @@ export function useGameMutations() {
   } = useMutationApi<Game>({
     baseQuery: Paths.Games,
   });
+  // BGG'de kaydı olmayan oyunlar; _id'yi backend verir
+  const { createItem: createManualGame } = useMutationApi<Game>({
+    baseQuery: `${Paths.Games}/manual`,
+    queryKey: [Paths.Games],
+  });
 
-  return { deleteGame, updateGame, createGame };
+  return { deleteGame, updateGame, createGame, createManualGame };
 }
 
 function updateRequestedGameRequest({
