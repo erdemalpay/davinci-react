@@ -2817,11 +2817,11 @@
   "Tier period (days)": "Kademe süresi (gün)",
   "Spending older than this no longer counts.": "Bundan eski alışverişler sayılmaz.",
   "Excluded customer tag": "Hariç tutulan müşteri etiketi",
-  "Shopify customers with this tag (corporate) earn no points.": "Shopify'da bu etiketi olan müşteriler (kurumsal) puan kazanmaz.",
-  "Corporate customer: earns no online points.": "Kurumsal müşteri: online puan kazanmaz.",
+  "Shopify customers with this tag (B2B) earn no points.": "Shopify'da bu etiketi olan müşteriler (B2B) puan kazanmaz.",
+  "B2B customer: earns no online points.": "B2B müşteri: online puan kazanmaz.",
   "Tier rate": "Kademe oranı",
   "Next tier": "Sonraki kademe",
   "to go": "kaldı",
   "Paid in the last {{days}} days": "Son {{days}} günde ödenen",
-  "Corporate (tag: {{tag}})": "Kurumsal (etiket: {{tag}})"
+  "B2B (tag: {{tag}})": "B2B (etiket: {{tag}})"
 }

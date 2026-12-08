@@ -2809,11 +2809,11 @@
   "Tier period (days)": "Tier period (days)",
   "Spending older than this no longer counts.": "Spending older than this no longer counts.",
   "Excluded customer tag": "Excluded customer tag",
-  "Shopify customers with this tag (corporate) earn no points.": "Shopify customers with this tag (corporate) earn no points.",
-  "Corporate customer: earns no online points.": "Corporate customer: earns no online points.",
+  "Shopify customers with this tag (B2B) earn no points.": "Shopify customers with this tag (B2B) earn no points.",
+  "B2B customer: earns no online points.": "B2B customer: earns no online points.",
   "Tier rate": "Tier rate",
   "Next tier": "Next tier",
   "to go": "to go",
   "Paid in the last {{days}} days": "Paid in the last {{days}} days",
-  "Corporate (tag: {{tag}})": "Corporate (tag: {{tag}})"
+  "B2B (tag: {{tag}})": "B2B (tag: {{tag}})"
 }

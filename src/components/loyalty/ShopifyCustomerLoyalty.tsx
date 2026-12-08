@@ -103,7 +103,7 @@ export default function ShopifyCustomerLoyalty({ customer }: Props) {
           <div className="text-sm text-gray-700 flex flex-col gap-1">
             {standing.isCorporate ? (
               <p className="font-medium text-red-600">
-                {t("Corporate customer: earns no online points.")}
+                {t("B2B customer: earns no online points.")}
               </p>
             ) : (
               <p>
@@ -129,7 +129,7 @@ export default function ShopifyCustomerLoyalty({ customer }: Props) {
               disabled={isCorporatePending}
               onChange={(e) => setCorporate(e.target.checked)}
             />
-            {t("Corporate (tag: {{tag}})", { tag: standing.tag || "kurumsal" })}
+            {t("B2B (tag: {{tag}})", { tag: standing.tag || "b2b" })}
           </label>
         </div>
       )}
