@@ -23,16 +23,33 @@ import ButtonFilter from "../panelComponents/common/ButtonFilter";
 
 const FALLBACK_COLOR = "#6B7280";
 
-type DayPerson = { userId: string; start: number; isPartTime: boolean };
+type DayPerson = {
+  userId: string;
+  start: number;
+  isPartTime: boolean;
+  // "14:10–00:10" for each shift the person has that day, shown on hover
+  hours: string[];
+};
 
 const toMinutes = (hour: string) => {
   const [h, m] = hour.split(":").map(Number);
   return (h || 0) * 60 + (m || 0);
 };
 
+// Defined full-time shifts are 9-10 hours, part-time ones 4-6.
+const PART_TIME_MAX_MINUTES = 7 * 60;
+
+// For a shift with no definition (deleted or changed since): shorter than
+// 7 hours counts as part-time. An end before the start is past midnight.
+const isShortShift = (start: string, end?: string) => {
+  if (!end) return false;
+  const length = (toMinutes(end) - toMinutes(start) + 24 * 60) % (24 * 60);
+  return length > 0 && length < PART_TIME_MAX_MINUTES;
+};
+
 // The whole month on one screen: each day lists who works, in the order they
-// arrive, without hours. People on a part-time shift (the location's shift
-// definition says so) are shown as outlined names.
+// arrive, without hours (hover shows them). People on a part-time shift (by
+// the location's shift definition, else by length) are shown as outlined names.
 export default function MonthlyShiftOverview() {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith("tr") ? tr : enUS;
@@ -55,13 +72,14 @@ export default function MonthlyShiftOverview() {
     [users]
   );
 
-  // Shift start+end -> part-time, from the location's shift definitions.
-  const partTimeSlots = useMemo(() => {
+  // Shift start+end -> part-time or not, from the location's shift definitions.
+  const definedSlots = useMemo(() => {
     const location = locations.find((l) => l._id === locationId);
-    return new Set(
-      (location?.shifts ?? [])
-        .filter((s) => s.type === LocationShiftType.PARTTIME)
-        .map((s) => `${s.shift}-${s.shiftEndHour ?? ""}`)
+    return new Map(
+      (location?.shifts ?? []).map((s) => [
+        `${s.shift}-${s.shiftEndHour ?? ""}`,
+        s.type === LocationShiftType.PARTTIME,
+      ])
     );
   }, [locations, locationId]);
 
@@ -73,14 +91,18 @@ export default function MonthlyShiftOverview() {
       const byUser = new Map<string, DayPerson>();
       for (const slot of record.shifts ?? []) {
         const start = toMinutes(slot.shift);
-        const isPartTime = partTimeSlots.has(
-          `${slot.shift}-${slot.shiftEndHour ?? ""}`
-        );
+        const isPartTime =
+          definedSlots.get(`${slot.shift}-${slot.shiftEndHour ?? ""}`) ??
+          isShortShift(slot.shift, slot.shiftEndHour);
+        const hours = slot.shiftEndHour
+          ? `${slot.shift}–${slot.shiftEndHour}`
+          : slot.shift;
         for (const userId of slot.user ?? []) {
           const prev = byUser.get(userId);
           if (!prev) {
-            byUser.set(userId, { userId, start, isPartTime });
+            byUser.set(userId, { userId, start, isPartTime, hours: [hours] });
           } else {
+            prev.hours.push(hours);
             // A full-time slot on the same day makes it a full-time day.
             prev.isPartTime = prev.isPartTime && isPartTime;
             prev.start = Math.min(prev.start, start);
@@ -100,7 +122,7 @@ export default function MonthlyShiftOverview() {
       result.set(record.day, people);
     }
     return result;
-  }, [shifts, userMap, locationId, partTimeSlots]);
+  }, [shifts, userMap, locationId, definedSlots]);
 
   const days: Date[] = [];
   for (let d = gridStart; d <= gridEnd; d = addDays(d, 1)) days.push(d);
@@ -196,7 +218,7 @@ export default function MonthlyShiftOverview() {
                           ? { borderColor: color, color }
                           : { backgroundColor: color }
                       }
-                      title={user.name}
+                      title={`${user.name} · ${person.hours.join(", ")}`}
                     >
                       {user.name}
                     </span>
