@@ -2852,5 +2852,10 @@
   "Out of stock since at least this many days": "Out of stock since at least this many days",
   "The table chose to keep waiting": "The table chose to keep waiting",
   "The table saw the message": "The table saw the message",
-  "The table hasn't seen the message yet": "The table hasn't seen the message yet"
+  "The table hasn't seen the message yet": "The table hasn't seen the message yet",
+  "This short code is used by {{game}}": "This short code is used by {{game}}",
+  "All box labels of this game must be reprinted after the change": "All box labels of this game must be reprinted after the change",
+  "Without expansion": "Without expansion",
+  "Short code is already used by another game": "Short code is already used by another game",
+  "Short code must be 2-5 letters or digits": "Short code must be 2-5 letters or digits"
 }

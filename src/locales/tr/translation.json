@@ -2860,5 +2860,10 @@
   "Out of stock since at least this many days": "Stok geçmişinde tükenme anı yok; en az bu kadar gündür stoksuz",
   "The table chose to keep waiting": "Masa beklemeye devam etmeyi seçti",
   "The table saw the message": "Masa mesajı gördü",
-  "The table hasn't seen the message yet": "Masa mesajı henüz görmedi"
+  "The table hasn't seen the message yet": "Masa mesajı henüz görmedi",
+  "This short code is used by {{game}}": "Bu kısaltma {{game}} oyununda kullanılıyor",
+  "All box labels of this game must be reprinted after the change": "Değişiklikten sonra bu oyunun bütün kutu etiketleri yeniden basılmalı",
+  "Without expansion": "Ek paketsiz",
+  "Short code is already used by another game": "Bu kısaltma başka bir oyunda kullanılıyor",
+  "Short code must be 2-5 letters or digits": "Kısaltma 2-5 harf ya da rakam olmalı"
 }
