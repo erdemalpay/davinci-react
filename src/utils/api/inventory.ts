@@ -80,7 +80,13 @@ function useInventoryAction<TPayload, TResult = unknown>(
 
 export const useAddInventoryBoxesMutation = () =>
   useInventoryAction<
-    { game: number; location: number; quantity: number; shortCode?: string },
+    {
+      game: number;
+      location: number;
+      quantity: number;
+      shortCode?: string;
+      hasExpansion?: boolean;
+    },
     string[]
   >(`${baseUrl}/boxes`);
 export const useMoveInventoryBoxesMutation = () =>
