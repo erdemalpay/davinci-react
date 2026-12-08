@@ -95,10 +95,13 @@ export default function UserView() {
           <GameAssignmentActions userId={user._id} />
         </div>
       ),
-      isDisabled: !(
-        user?.role._id === RoleEnum.GAMEMANAGER ||
-        user?.role._id === RoleEnum.GAMEMASTER
-      ),
+      // Only managers assign games.
+      isDisabled:
+        viewer?.role._id !== RoleEnum.MANAGER ||
+        !(
+          user?.role._id === RoleEnum.GAMEMANAGER ||
+          user?.role._id === RoleEnum.GAMEMASTER
+        ),
     },
     {
       number: 4,
