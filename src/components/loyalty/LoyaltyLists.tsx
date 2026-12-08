@@ -20,6 +20,7 @@ import {
 import GenericTable from "../panelComponents/Tables/GenericTable";
 import {
   CouponStatusBadge,
+  ReturnCouponCell,
   formatLoyaltyDate,
   PointChange,
   TransactionDetailCell,
@@ -213,6 +214,7 @@ export function LoyaltyCoupons() {
       { key: t("Status"), isSortable: false },
       { key: t("Expires"), isSortable: false },
       { key: t("Order"), isSortable: false },
+      { key: "", isSortable: false },
     ],
     [t]
   );
@@ -225,6 +227,7 @@ export function LoyaltyCoupons() {
       { key: "status", node: (row: LoyaltyCoupon) => <CouponStatusBadge row={row} /> },
       { key: "expiresAt", node: (row: LoyaltyCoupon) => formatLoyaltyDate(row.expiresAt) },
       { key: "usedOrderName", node: (row: LoyaltyCoupon) => row.usedOrderName ?? "-" },
+      { key: "_id", node: (row: LoyaltyCoupon) => <ReturnCouponCell row={row} /> },
     ],
     []
   );
