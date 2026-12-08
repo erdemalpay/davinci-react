@@ -83,7 +83,12 @@ export const socketEventListeners: SocketEventType[] = [
   },
   {
     event: "gameChanged",
-    invalidateKeys: [`${Paths.Games}`, `${Paths.Games}/minimal`],
+    // Toplu sayım ve kutu listeleri de oyun listesinden beslenir
+    invalidateKeys: [
+      `${Paths.Games}`,
+      `${Paths.Games}/minimal`,
+      `${Paths.Inventory}`,
+    ],
   },
   {
     event: "pageChanged",
