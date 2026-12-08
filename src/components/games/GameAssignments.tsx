@@ -44,6 +44,7 @@ type AssignmentRow = Assignment & {
   formattedCreatedAt?: string;
   formattedCompletedDate?: string;
   verifiedByName?: string;
+  verifierName?: string;
   formattedLearnedAt?: string;
 };
 
@@ -175,6 +176,12 @@ const GameAssignments = () => {
                     : String(assignment.completedAt)
                 )
               : "",
+            verifierName: assignment.verifier
+              ? users?.find((userItem) => userItem._id === assignment.verifier)
+                  ?.name ?? String(assignment.verifier)
+              : assignment.autoVerify
+              ? t("Automatic")
+              : "",
             verifiedByName: assignment.verifiedBy
               ? users?.find(
                   (userItem) => userItem._id === assignment.verifiedBy
@@ -205,7 +212,7 @@ const GameAssignments = () => {
             getAssignmentStatusSortPriority(secondAssignment.status)
         ) ?? []
     );
-  }, [assignmentsPayload, users]);
+  }, [assignmentsPayload, users, t]);
 
   const columns = useMemo(
     () => [
@@ -251,6 +258,11 @@ const GameAssignments = () => {
         correspondingKey: "formattedLearnedAt",
       },
       {
+        key: t("Verifier"),
+        isSortable: true,
+        correspondingKey: "verifierName",
+      },
+      {
         key: t("Verified By"),
         isSortable: true,
         correspondingKey: "verifiedByName",
@@ -282,6 +294,7 @@ const GameAssignments = () => {
       { key: "formattedDueDate", className: "min-w-28 pr-2" },
       { key: "formattedCompletedDate", className: "min-w-28 pr-2" },
       { key: "formattedLearnedAt", className: "min-w-28 pr-2" },
+      { key: "verifierName", className: "min-w-32 pr-2" },
       { key: "verifiedByName", className: "min-w-32 pr-2" },
     ],
     [games, t]
@@ -338,8 +351,39 @@ const GameAssignments = () => {
         placeholder: t("Priority"),
         required: false,
       },
+      {
+        type: InputTypes.SELECT,
+        formKey: "verifier",
+        label: t("Verifier"),
+        options: users
+          ?.filter(
+            (currentUser) =>
+              [RoleEnum.GAMEMASTER, RoleEnum.GAMEMANAGER].includes(
+                currentUser.role._id as RoleEnum
+              ) &&
+              (!rowToAction?.subject?.entityId ||
+                currentUser.userGames?.some(
+                  (userGame) =>
+                    userGame.game === Number(rowToAction.subject?.entityId)
+                ))
+          )
+          ?.map((currentUser) => ({
+            value: currentUser._id,
+            label: currentUser.name,
+          })),
+        placeholder: t("Verifier"),
+        required: false,
+      },
+      {
+        type: InputTypes.CHECKBOX,
+        formKey: "autoVerify",
+        label: t("Verify automatically when learned"),
+        placeholder: t("Verify automatically when learned"),
+        required: false,
+        isTopFlexRow: true,
+      },
     ],
-    [t, users]
+    [t, users, rowToAction]
   );
 
   const editFormKeys = useMemo(
@@ -347,6 +391,8 @@ const GameAssignments = () => {
       { key: "assignedTo", type: FormKeyTypeEnum.STRING },
       { key: "dueDate", type: FormKeyTypeEnum.DATE },
       { key: "priority", type: FormKeyTypeEnum.STRING },
+      { key: "verifier", type: FormKeyTypeEnum.STRING },
+      { key: "autoVerify", type: FormKeyTypeEnum.BOOLEAN },
     ],
     []
   );
@@ -422,6 +468,8 @@ const GameAssignments = () => {
                   ? formatDateInTurkey(new Date(rowToAction.dueDate))
                   : "",
                 priority: rowToAction.priority,
+                verifier: rowToAction.verifier ?? "",
+                autoVerify: !!rowToAction.autoVerify,
               },
             }}
           />

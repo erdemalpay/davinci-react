@@ -2838,5 +2838,12 @@
   "Full Time": "Tam Zamanlı",
   "Part Time": "Yarı Zamanlı",
   "Previous": "Önceki",
-  "Next": "Sonraki"
+  "Next": "Sonraki",
+  "Verifier": "Kontrol Eden",
+  "Verify automatically when learned": "Öğrenilince otomatik onaylansın",
+  "Automatic": "Otomatik",
+  "Assignments I verify": "Kontrol ettiğim atamalar",
+  "GameAssignmentVerifyRequested": "{{assignedToName}}, {{title}} oyununu öğrendiğini işaretledi. Kontrol edip onaylaman bekleniyor.",
+  "GameAssignmentDueReminder": "{{title}} oyun atamanın bitmesine {{daysRemaining}} gün kaldı.",
+  "GameAssignmentOverdue": "{{title}} oyun ataması ({{assignedTo}}) gecikti."
 }
