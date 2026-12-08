@@ -15,15 +15,15 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IoChevronBack, IoChevronForward } from "react-icons/io5";
 import { useLocationContext } from "../../context/Location.context";
-import { WorkType } from "../../types";
+import { LocationShiftType } from "../../types";
 import { useGetStoreLocations } from "../../utils/api/location";
 import { useGetShifts } from "../../utils/api/shift";
-import { useGetUsers } from "../../utils/api/user";
+import { useGetUsersMinimal } from "../../utils/api/user";
 import ButtonFilter from "../panelComponents/common/ButtonFilter";
 
 const FALLBACK_COLOR = "#6B7280";
 
-type DayPerson = { userId: string; start: number };
+type DayPerson = { userId: string; start: number; isPartTime: boolean };
 
 const toMinutes = (hour: string) => {
   const [h, m] = hour.split(":").map(Number);
@@ -31,7 +31,8 @@ const toMinutes = (hour: string) => {
 };
 
 // The whole month on one screen: each day lists who works, in the order they
-// arrive, without hours. Part-timers are shown as outlined names.
+// arrive, without hours. People on a part-time shift (the location's shift
+// definition says so) are shown as outlined names.
 export default function MonthlyShiftOverview() {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith("tr") ? tr : enUS;
@@ -39,7 +40,7 @@ export default function MonthlyShiftOverview() {
   const { selectedLocationId: globalLocationId } = useLocationContext();
   const locations = useGetStoreLocations();
   const [locationId, setLocationId] = useState<number>(globalLocationId);
-  const users = useGetUsers();
+  const users = useGetUsersMinimal();
 
   const gridStart = startOfWeek(month, { weekStartsOn: 1 });
   const gridEnd = endOfWeek(endOfMonth(month), { weekStartsOn: 1 });
@@ -54,23 +55,39 @@ export default function MonthlyShiftOverview() {
     [users]
   );
 
+  // Shift start+end -> part-time, from the location's shift definitions.
+  const partTimeSlots = useMemo(() => {
+    const location = locations.find((l) => l._id === locationId);
+    return new Set(
+      (location?.shifts ?? [])
+        .filter((s) => s.type === LocationShiftType.PARTTIME)
+        .map((s) => `${s.shift}-${s.shiftEndHour ?? ""}`)
+    );
+  }, [locations, locationId]);
+
   // day -> people sorted by their earliest start that day
   const peopleByDay = useMemo(() => {
     const result = new Map<string, DayPerson[]>();
     for (const record of shifts ?? []) {
       if ((record.location ?? -1) !== locationId) continue;
-      const earliest = new Map<string, number>();
+      const byUser = new Map<string, DayPerson>();
       for (const slot of record.shifts ?? []) {
         const start = toMinutes(slot.shift);
+        const isPartTime = partTimeSlots.has(
+          `${slot.shift}-${slot.shiftEndHour ?? ""}`
+        );
         for (const userId of slot.user ?? []) {
-          const prev = earliest.get(userId);
-          if (prev === undefined || start < prev) earliest.set(userId, start);
+          const prev = byUser.get(userId);
+          if (!prev) {
+            byUser.set(userId, { userId, start, isPartTime });
+          } else {
+            // A full-time slot on the same day makes it a full-time day.
+            prev.isPartTime = prev.isPartTime && isPartTime;
+            prev.start = Math.min(prev.start, start);
+          }
         }
       }
-      const people = Array.from(earliest, ([userId, start]) => ({
-        userId,
-        start,
-      }))
+      const people = Array.from(byUser.values())
         .filter((p) => userMap.has(p.userId))
         .sort(
           (a, b) =>
@@ -83,7 +100,7 @@ export default function MonthlyShiftOverview() {
       result.set(record.day, people);
     }
     return result;
-  }, [shifts, userMap, locationId]);
+  }, [shifts, userMap, locationId, partTimeSlots]);
 
   const days: Date[] = [];
   for (let d = gridStart; d <= gridEnd; d = addDays(d, 1)) days.push(d);
@@ -164,7 +181,7 @@ export default function MonthlyShiftOverview() {
                   const user = userMap.get(person.userId);
                   if (!user) return null;
                   const color = user.role?.color || FALLBACK_COLOR;
-                  const isPartTime = user.workType === WorkType.PARTTIME;
+                  const isPartTime = person.isPartTime;
                   // a thin gap marks where a later arrival group starts
                   const newGroup =
                     idx > 0 && people[idx - 1].start !== person.start;
