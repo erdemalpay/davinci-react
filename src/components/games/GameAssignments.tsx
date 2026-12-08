@@ -75,6 +75,13 @@ const initialFilters: FormElementsState = {
   ...dateRanges.thisYear(),
 };
 
+function refId(value: unknown) {
+  if (typeof value === "object" && value) {
+    return String((value as { _id: string })._id);
+  }
+  return value ? String(value) : undefined;
+}
+
 const GameAssignments = () => {
   const { t } = useTranslation();
   const { user } = useUserContext();
@@ -93,6 +100,12 @@ const GameAssignments = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [rowToAction, setRowToAction] = useState<AssignmentRow>();
+  // Only managers create, edit or cancel assignments. GMs see the list and can
+  // tick their own "learned" box or verify the assignments they were given.
+  const isManager = user?.role?._id === RoleEnum.MANAGER;
+  const canVerifyAll = [RoleEnum.MANAGER, RoleEnum.GAMEMANAGER].includes(
+    user?.role?._id as RoleEnum
+  );
   const { searchQuery } = useGeneralContext();
   const queryFilters = useMemo<AssignmentQueryDto>(
     () => ({
@@ -407,7 +420,10 @@ const GameAssignments = () => {
               type="checkbox"
               className="w-4 h-4 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
               checked={!!row.learnedAt}
-              disabled={!!row.verifiedAt}
+              disabled={
+                !!row.verifiedAt ||
+                !(canVerifyAll || refId(row.assignedTo) === user?._id)
+              }
               onChange={(event) => {
                 completeGameLearningTask({
                   assignmentId: row._id,
@@ -426,7 +442,14 @@ const GameAssignments = () => {
               type="checkbox"
               className="w-4 h-4 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
               checked={!!row.verifiedAt}
-              disabled={!row.learnedAt}
+              disabled={
+                !row.learnedAt ||
+                !(
+                  canVerifyAll ||
+                  (refId(row.verifier) === user?._id &&
+                    refId(row.assignedTo) !== user?._id)
+                )
+              }
               onChange={(event) => {
                 verifyGameLearningTask({
                   assignmentId: row._id,
@@ -500,9 +523,15 @@ const GameAssignments = () => {
           />
         ) : null,
       },
-    ],
+    ].filter(
+      (action) =>
+        isManager || ![t("Edit"), t("Delete")].includes(action.name)
+    ),
     [
       t,
+      isManager,
+      canVerifyAll,
+      user?._id,
       rowToAction,
       isEditModalOpen,
       editInputs,
