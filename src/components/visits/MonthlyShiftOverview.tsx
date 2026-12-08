@@ -15,23 +15,41 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IoChevronBack, IoChevronForward } from "react-icons/io5";
 import { useLocationContext } from "../../context/Location.context";
-import { WorkType } from "../../types";
+import { LocationShiftType } from "../../types";
 import { useGetStoreLocations } from "../../utils/api/location";
 import { useGetShifts } from "../../utils/api/shift";
-import { useGetUsers } from "../../utils/api/user";
+import { useGetUsersMinimal } from "../../utils/api/user";
 import ButtonFilter from "../panelComponents/common/ButtonFilter";
 
 const FALLBACK_COLOR = "#6B7280";
 
-type DayPerson = { userId: string; start: number };
+type DayPerson = {
+  userId: string;
+  start: number;
+  isPartTime: boolean;
+  // "14:10–00:10" for each shift the person has that day, shown on hover
+  hours: string[];
+};
 
 const toMinutes = (hour: string) => {
   const [h, m] = hour.split(":").map(Number);
   return (h || 0) * 60 + (m || 0);
 };
 
+// Defined full-time shifts are 9-10 hours, part-time ones 4-6.
+const PART_TIME_MAX_MINUTES = 7 * 60;
+
+// For a shift with no definition (deleted or changed since): shorter than
+// 7 hours counts as part-time. An end before the start is past midnight.
+const isShortShift = (start: string, end?: string) => {
+  if (!end) return false;
+  const length = (toMinutes(end) - toMinutes(start) + 24 * 60) % (24 * 60);
+  return length > 0 && length < PART_TIME_MAX_MINUTES;
+};
+
 // The whole month on one screen: each day lists who works, in the order they
-// arrive, without hours. Part-timers are shown as outlined names.
+// arrive, without hours (hover shows them). People on a part-time shift (by
+// the location's shift definition, else by length) are shown as outlined names.
 export default function MonthlyShiftOverview() {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith("tr") ? tr : enUS;
@@ -39,7 +57,7 @@ export default function MonthlyShiftOverview() {
   const { selectedLocationId: globalLocationId } = useLocationContext();
   const locations = useGetStoreLocations();
   const [locationId, setLocationId] = useState<number>(globalLocationId);
-  const users = useGetUsers();
+  const users = useGetUsersMinimal();
 
   const gridStart = startOfWeek(month, { weekStartsOn: 1 });
   const gridEnd = endOfWeek(endOfMonth(month), { weekStartsOn: 1 });
@@ -54,23 +72,44 @@ export default function MonthlyShiftOverview() {
     [users]
   );
 
+  // Shift start+end -> part-time or not, from the location's shift definitions.
+  const definedSlots = useMemo(() => {
+    const location = locations.find((l) => l._id === locationId);
+    return new Map(
+      (location?.shifts ?? []).map((s) => [
+        `${s.shift}-${s.shiftEndHour ?? ""}`,
+        s.type === LocationShiftType.PARTTIME,
+      ])
+    );
+  }, [locations, locationId]);
+
   // day -> people sorted by their earliest start that day
   const peopleByDay = useMemo(() => {
     const result = new Map<string, DayPerson[]>();
     for (const record of shifts ?? []) {
       if ((record.location ?? -1) !== locationId) continue;
-      const earliest = new Map<string, number>();
+      const byUser = new Map<string, DayPerson>();
       for (const slot of record.shifts ?? []) {
         const start = toMinutes(slot.shift);
+        const isPartTime =
+          definedSlots.get(`${slot.shift}-${slot.shiftEndHour ?? ""}`) ??
+          isShortShift(slot.shift, slot.shiftEndHour);
+        const hours = slot.shiftEndHour
+          ? `${slot.shift}–${slot.shiftEndHour}`
+          : slot.shift;
         for (const userId of slot.user ?? []) {
-          const prev = earliest.get(userId);
-          if (prev === undefined || start < prev) earliest.set(userId, start);
+          const prev = byUser.get(userId);
+          if (!prev) {
+            byUser.set(userId, { userId, start, isPartTime, hours: [hours] });
+          } else {
+            prev.hours.push(hours);
+            // A full-time slot on the same day makes it a full-time day.
+            prev.isPartTime = prev.isPartTime && isPartTime;
+            prev.start = Math.min(prev.start, start);
+          }
         }
       }
-      const people = Array.from(earliest, ([userId, start]) => ({
-        userId,
-        start,
-      }))
+      const people = Array.from(byUser.values())
         .filter((p) => userMap.has(p.userId))
         .sort(
           (a, b) =>
@@ -83,7 +122,7 @@ export default function MonthlyShiftOverview() {
       result.set(record.day, people);
     }
     return result;
-  }, [shifts, userMap, locationId]);
+  }, [shifts, userMap, locationId, definedSlots]);
 
   const days: Date[] = [];
   for (let d = gridStart; d <= gridEnd; d = addDays(d, 1)) days.push(d);
@@ -164,7 +203,7 @@ export default function MonthlyShiftOverview() {
                   const user = userMap.get(person.userId);
                   if (!user) return null;
                   const color = user.role?.color || FALLBACK_COLOR;
-                  const isPartTime = user.workType === WorkType.PARTTIME;
+                  const isPartTime = person.isPartTime;
                   // a thin gap marks where a later arrival group starts
                   const newGroup =
                     idx > 0 && people[idx - 1].start !== person.start;
@@ -179,7 +218,7 @@ export default function MonthlyShiftOverview() {
                           ? { borderColor: color, color }
                           : { backgroundColor: color }
                       }
-                      title={user.name}
+                      title={`${user.name} · ${person.hours.join(", ")}`}
                     >
                       {user.name}
                     </span>

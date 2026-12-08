@@ -7,6 +7,7 @@ import UnifiedTabPanel from "../components/panelComponents/TabPanel/UnifiedTabPa
 import { useGeneralContext } from "../context/General.context";
 import { useUserContext } from "../context/User.context";
 import { GamesPageTabEnum } from "../types";
+import { useGetPanelControlPages } from "../utils/api/panelControl/page";
 
 export const GameAssignmentsPageTabs = [
   {
@@ -29,12 +30,23 @@ export default function GameAssignmentsPage() {
   const [activeTab, setActiveTab] = useState<number>(0);
   const { setCurrentPage, setSearchQuery } = useGeneralContext();
   const { user } = useUserContext();
+  const pages = useGetPanelControlPages();
 
-  if (!user) return <></>;
+  if (!user || pages.length === 0) return <></>;
 
-  const tabs = GameAssignmentsPageTabs.map((tab) => ({
-    ...tab,
-  }));
+  // Tab visibility comes from the panel-control page (e.g. Assign Game is Manager-only).
+  const currentPageTabs = pages.find(
+    (page) => page._id === "game_assignments"
+  )?.tabs;
+  const tabs = GameAssignmentsPageTabs.map((tab) => {
+    const foundTab = currentPageTabs?.find((item) => item.name === tab.label);
+    return {
+      ...tab,
+      isDisabled: foundTab
+        ? !foundTab.permissionRoles?.includes(user.role._id)
+        : false,
+    };
+  });
 
   return (
     <>

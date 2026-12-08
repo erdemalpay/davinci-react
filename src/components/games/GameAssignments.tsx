@@ -44,6 +44,7 @@ type AssignmentRow = Assignment & {
   formattedCreatedAt?: string;
   formattedCompletedDate?: string;
   verifiedByName?: string;
+  verifierName?: string;
   formattedLearnedAt?: string;
 };
 
@@ -74,6 +75,13 @@ const initialFilters: FormElementsState = {
   ...dateRanges.thisYear(),
 };
 
+function refId(value: unknown) {
+  if (typeof value === "object" && value) {
+    return String((value as { _id: string })._id);
+  }
+  return value ? String(value) : undefined;
+}
+
 const GameAssignments = () => {
   const { t } = useTranslation();
   const { user } = useUserContext();
@@ -92,6 +100,12 @@ const GameAssignments = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [rowToAction, setRowToAction] = useState<AssignmentRow>();
+  // Only managers create, edit or cancel assignments. GMs see the list and can
+  // tick their own "learned" box or verify the assignments they were given.
+  const isManager = user?.role?._id === RoleEnum.MANAGER;
+  const canVerifyAll = [RoleEnum.MANAGER, RoleEnum.GAMEMANAGER].includes(
+    user?.role?._id as RoleEnum
+  );
   const { searchQuery } = useGeneralContext();
   const queryFilters = useMemo<AssignmentQueryDto>(
     () => ({
@@ -175,6 +189,12 @@ const GameAssignments = () => {
                     : String(assignment.completedAt)
                 )
               : "",
+            verifierName: assignment.verifier
+              ? users?.find((userItem) => userItem._id === assignment.verifier)
+                  ?.name ?? String(assignment.verifier)
+              : assignment.autoVerify
+              ? t("Automatic")
+              : "",
             verifiedByName: assignment.verifiedBy
               ? users?.find(
                   (userItem) => userItem._id === assignment.verifiedBy
@@ -205,7 +225,7 @@ const GameAssignments = () => {
             getAssignmentStatusSortPriority(secondAssignment.status)
         ) ?? []
     );
-  }, [assignmentsPayload, users]);
+  }, [assignmentsPayload, users, t]);
 
   const columns = useMemo(
     () => [
@@ -251,6 +271,11 @@ const GameAssignments = () => {
         correspondingKey: "formattedLearnedAt",
       },
       {
+        key: t("Verifier"),
+        isSortable: true,
+        correspondingKey: "verifierName",
+      },
+      {
         key: t("Verified By"),
         isSortable: true,
         correspondingKey: "verifiedByName",
@@ -282,6 +307,7 @@ const GameAssignments = () => {
       { key: "formattedDueDate", className: "min-w-28 pr-2" },
       { key: "formattedCompletedDate", className: "min-w-28 pr-2" },
       { key: "formattedLearnedAt", className: "min-w-28 pr-2" },
+      { key: "verifierName", className: "min-w-32 pr-2" },
       { key: "verifiedByName", className: "min-w-32 pr-2" },
     ],
     [games, t]
@@ -338,8 +364,39 @@ const GameAssignments = () => {
         placeholder: t("Priority"),
         required: false,
       },
+      {
+        type: InputTypes.SELECT,
+        formKey: "verifier",
+        label: t("Verifier"),
+        options: users
+          ?.filter(
+            (currentUser) =>
+              [RoleEnum.GAMEMASTER, RoleEnum.GAMEMANAGER].includes(
+                currentUser.role._id as RoleEnum
+              ) &&
+              (!rowToAction?.subject?.entityId ||
+                currentUser.userGames?.some(
+                  (userGame) =>
+                    userGame.game === Number(rowToAction.subject?.entityId)
+                ))
+          )
+          ?.map((currentUser) => ({
+            value: currentUser._id,
+            label: currentUser.name,
+          })),
+        placeholder: t("Verifier"),
+        required: false,
+      },
+      {
+        type: InputTypes.CHECKBOX,
+        formKey: "autoVerify",
+        label: t("Verify automatically when learned"),
+        placeholder: t("Verify automatically when learned"),
+        required: false,
+        isTopFlexRow: true,
+      },
     ],
-    [t, users]
+    [t, users, rowToAction]
   );
 
   const editFormKeys = useMemo(
@@ -347,6 +404,8 @@ const GameAssignments = () => {
       { key: "assignedTo", type: FormKeyTypeEnum.STRING },
       { key: "dueDate", type: FormKeyTypeEnum.DATE },
       { key: "priority", type: FormKeyTypeEnum.STRING },
+      { key: "verifier", type: FormKeyTypeEnum.STRING },
+      { key: "autoVerify", type: FormKeyTypeEnum.BOOLEAN },
     ],
     []
   );
@@ -361,7 +420,10 @@ const GameAssignments = () => {
               type="checkbox"
               className="w-4 h-4 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
               checked={!!row.learnedAt}
-              disabled={!!row.verifiedAt}
+              disabled={
+                !!row.verifiedAt ||
+                !(canVerifyAll || refId(row.assignedTo) === user?._id)
+              }
               onChange={(event) => {
                 completeGameLearningTask({
                   assignmentId: row._id,
@@ -380,7 +442,14 @@ const GameAssignments = () => {
               type="checkbox"
               className="w-4 h-4 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
               checked={!!row.verifiedAt}
-              disabled={!row.learnedAt}
+              disabled={
+                !row.learnedAt ||
+                !(
+                  canVerifyAll ||
+                  (refId(row.verifier) === user?._id &&
+                    refId(row.assignedTo) !== user?._id)
+                )
+              }
               onChange={(event) => {
                 verifyGameLearningTask({
                   assignmentId: row._id,
@@ -422,6 +491,8 @@ const GameAssignments = () => {
                   ? formatDateInTurkey(new Date(rowToAction.dueDate))
                   : "",
                 priority: rowToAction.priority,
+                verifier: rowToAction.verifier ?? "",
+                autoVerify: !!rowToAction.autoVerify,
               },
             }}
           />
@@ -452,9 +523,15 @@ const GameAssignments = () => {
           />
         ) : null,
       },
-    ],
+    ].filter(
+      (action) =>
+        isManager || ![t("Edit"), t("Delete")].includes(action.name)
+    ),
     [
       t,
+      isManager,
+      canVerifyAll,
+      user?._id,
       rowToAction,
       isEditModalOpen,
       editInputs,

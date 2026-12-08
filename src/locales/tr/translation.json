@@ -120,7 +120,7 @@
   "Learned": "Öğrendim",
   "Verified": "Kontrol Ettim",
   "Learned Date": "Öğrenme Tarihi",
-  "Verified By": "Kontrol Eden",
+  "Verified By": "Onaylayan",
   "Game Assignment Verified": "Oyun Ataması Kontrol Edildi",
   "Assignment is not marked as learned yet": "Atama henüz öğrenildi olarak işaretlenmedi",
   "Verified assignment cannot be reverted": "Kontrol edilmiş atama geri alınamaz",
@@ -2841,5 +2841,12 @@
   "Next": "Sonraki",
   "Turn into points": "Puana çevir",
   "Coupon turned back into points": "Kupon puana çevrildi",
-  "Coupon {{code}} will be deleted and {{value}} points given back to the customer.": "{{code}} kuponu silinecek ve müşteriye {{value}} puan geri verilecek."
+  "Coupon {{code}} will be deleted and {{value}} points given back to the customer.": "{{code}} kuponu silinecek ve müşteriye {{value}} puan geri verilecek.",
+  "Verifier": "Kontrol Edecek",
+  "Verify automatically when learned": "Öğrenilince otomatik onaylansın",
+  "Automatic": "Otomatik",
+  "Assignments I verify": "Kontrol ettiğim atamalar",
+  "GameAssignmentVerifyRequested": "{{assignedToName}}, {{title}} oyununu öğrendiğini işaretledi. Kontrol edip onaylaman bekleniyor.",
+  "GameAssignmentDueReminder": "{{title}} oyun atamanın bitmesine {{daysRemaining}} gün kaldı.",
+  "GameAssignmentOverdue": "{{title}} oyun ataması ({{assignedTo}}) gecikti."
 }
