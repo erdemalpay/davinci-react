@@ -1,5 +1,5 @@
 import { Dialog, Transition } from "@headlessui/react";
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { HiCheckCircle } from "react-icons/hi2";
 import { MdOutlineNewReleases } from "react-icons/md";
@@ -11,9 +11,14 @@ import { GenericButton } from "../common/GenericButton";
 type OnboardingModalProps = {
   releases: ReleaseNote[];
   onClose: () => void;
+  footer?: ReactNode; // verilirse varsayılan "Tamam" butonunun yerine çizilir
 };
 
-export function OnboardingModal({ releases, onClose }: OnboardingModalProps) {
+export function OnboardingModal({
+  releases,
+  onClose,
+  footer,
+}: OnboardingModalProps) {
   const { t } = useTranslation();
   const user = useGetUser();
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -146,15 +151,17 @@ export function OnboardingModal({ releases, onClose }: OnboardingModalProps) {
                       ))}
                     </div>
                   )}
-                  <GenericButton
-                    onClick={handleNext}
-                    variant="primary"
-                    size="lg"
-                    fullWidth
-                    className="rounded-xl font-semibold shadow-lg shadow-indigo-500/25 transition hover:shadow-indigo-500/30"
-                  >
-                    {isLast ? t("ReleaseNotesGotIt") : t("ReleaseNotesNext")}
-                  </GenericButton>
+                  {footer ?? (
+                    <GenericButton
+                      onClick={handleNext}
+                      variant="primary"
+                      size="lg"
+                      fullWidth
+                      className="rounded-xl font-semibold shadow-lg shadow-indigo-500/25 transition hover:shadow-indigo-500/30"
+                    >
+                      {isLast ? t("ReleaseNotesGotIt") : t("ReleaseNotesNext")}
+                    </GenericButton>
+                  )}
                 </div>
               </div>
             </Dialog.Panel>
