@@ -175,7 +175,7 @@ const UserGameAssignments = ({ userId }: Props) => {
     ]
   );
 
-  if (!isAllowedRole) return <></>;
+  if (!isAllowedRole || user?.role?._id !== RoleEnum.MANAGER) return <></>;
 
   return (
     <div className="w-[95%] mx-auto">
