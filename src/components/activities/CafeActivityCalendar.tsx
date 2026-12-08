@@ -11,8 +11,14 @@ import {
 import { enUS, tr } from "date-fns/locale";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "react-toastify";
 import { useUserContext } from "../../context/User.context";
-import { ActionEnum, CafeActivity, DisabledConditionEnum } from "../../types";
+import {
+  ActionEnum,
+  CafeActivity,
+  DisabledConditionEnum,
+  FormElementsState,
+} from "../../types";
 import { UpdatePayload } from "../../utils/api";
 import {
   useCafeActivityMutations,
@@ -27,6 +33,7 @@ import { MonthlyBody, MonthlyDay } from "../calendar/MonthlyBody";
 import { MonthlyCalendar, MonthlyNav } from "../calendar/MonthlyCalendar";
 import { ConfirmationDialog } from "../common/ConfirmationDialog";
 import { GenericButton } from "../common/GenericButton";
+import { MultiDateInput } from "../common/MultiDateInput";
 import GenericAddEditPanel from "../panelComponents/FormElements/GenericAddEditPanel";
 import SwitchButton from "../panelComponents/common/SwitchButton";
 import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
@@ -131,6 +138,36 @@ export default function CafeActivityCalendar() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [addForm, setAddForm] = useState<FormElementsState>({});
+  const [repeatDates, setRepeatDates] = useState<string[]>([]);
+
+  const repeatCheckboxInput = useMemo(
+    () => ({
+      type: InputTypes.CHECKBOX,
+      formKey: "repeat",
+      label: t("Repeat on multiple dates"),
+      placeholder: t("Repeat on multiple dates"),
+      required: false,
+      isTopFlexRow: true,
+    }),
+    [t]
+  );
+
+  const addInputs = useMemo(
+    () =>
+      addForm.repeat
+        ? [
+            ...inputs.filter((input) => input.formKey !== "date"),
+            repeatCheckboxInput,
+          ]
+        : [...inputs, repeatCheckboxInput],
+    [inputs, addForm.repeat, repeatCheckboxInput]
+  );
+
+  const addFormKeys = useMemo(
+    () => [...formKeys, { key: "repeat", type: FormKeyTypeEnum.BOOLEAN }],
+    [formKeys]
+  );
 
   // include the leading/trailing days of the adjacent months that show up
   // as shaded overflow cells on the calendar grid (week starts on Monday)
@@ -173,6 +210,12 @@ export default function CafeActivityCalendar() {
     `${t("Complimentary")}: ${cafeActivity.complimentary ?? ""}`,
     `${t("Contact")}: ${cafeActivity.contact}`,
   ];
+
+  const closeAddModal = () => {
+    setIsAddModalOpen(false);
+    setAddForm({});
+    setRepeatDates([]);
+  };
 
   return (
     <div className="__className_a182b8 w-[95%] mx-auto">
@@ -250,13 +293,40 @@ export default function CafeActivityCalendar() {
       {isAddModalOpen && (
         <GenericAddEditPanel
           isOpen={isAddModalOpen}
-          close={() => setIsAddModalOpen(false)}
-          inputs={inputs}
-          formKeys={formKeys}
+          close={closeAddModal}
+          inputs={addInputs}
+          formKeys={addFormKeys}
+          setForm={setAddForm}
           constantValues={{ isCompleted: false }}
-          submitItem={(item) =>
-            createCafeActivity(item as Partial<CafeActivity>)
+          anotherPanel={
+            addForm.repeat ? (
+              <MultiDateInput
+                selectedDates={repeatDates}
+                onChange={setRepeatDates}
+              />
+            ) : undefined
           }
+          anotherPanelTopClassName={
+            addForm.repeat
+              ? "flex flex-col gap-2 p-4 w-full sm:w-11/12 md:w-3/4 lg:w-1/2 xl:w-2/5 max-w-full"
+              : undefined
+          }
+          submitItem={(item) => {
+            const { repeat, ...rest } = item as Partial<CafeActivity> & {
+              repeat?: boolean;
+            };
+            if (repeat) {
+              if (repeatDates.length === 0) {
+                toast.error(t("Pick at least one date"));
+                return;
+              }
+              repeatDates.forEach((date) =>
+                createCafeActivity({ ...rest, date })
+              );
+            } else {
+              createCafeActivity(rest);
+            }
+          }}
           generalClassName="overflow-visible "
           topClassName="flex flex-col gap-2 "
         />

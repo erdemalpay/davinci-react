@@ -26,6 +26,7 @@ export const useRegistrationLabels = () => {
   const sourceLabels: Record<RegistrationSource, string> = {
     [RegistrationSource.QR]: "QR",
     [RegistrationSource.SOCIAL]: t("Social Media"),
+    [RegistrationSource.INSTAGRAM]: t("Instagram Profile"),
     [RegistrationSource.OTHER]: t("Unknown"),
   };
   // Görevlinin WhatsApp/telefonla aramasının sonucu

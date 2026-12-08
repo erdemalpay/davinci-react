@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import EventCalendarPoster from "../components/activities/eventCalendar/EventCalendarPoster";
 import PublicFormCard, {
   PublicFormLoading,
@@ -16,6 +17,12 @@ const buttonClass =
 // Kasadaki QR'ın açtığı sayfa: etkinlik takvimi afişi + kaydı açık turnuvalar + panelden tanımlanan ek buton
 const Events = () => {
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
+  // Instagram profil linkine kendisi utm_source=ig ekler; parametresiz gelen kasadaki/afişteki QR'dır
+  const source =
+    searchParams.get("utm_source") === "ig"
+      ? RegistrationSource.INSTAGRAM
+      : RegistrationSource.QR;
   const tournaments = useGetOpenTournaments();
   const extraButton = useGetPublicEventQrButton();
   const calendar = useGetPublicEventCalendar();
@@ -38,7 +45,7 @@ const Events = () => {
         {tournaments.map((tournament) => (
           <a
             key={tournament._id}
-            href={registrationUrl(tournament.slug, RegistrationSource.QR)}
+            href={registrationUrl(tournament.slug, source)}
             className={buttonClass}
           >
             {tournament.name}

@@ -70,7 +70,7 @@ const GiftRecipientPanel = ({ isOpen, close, recipient }: Props) => {
         formKey: "instagramUrl",
         label: t("Instagram"),
         placeholder: t("Instagram"),
-        helperText: t("Must start with https://"),
+        helperText: t("Username or profile link"),
         required: false,
       },
       {
