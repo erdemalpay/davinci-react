@@ -2838,5 +2838,8 @@
   "Full Time": "Tam Zamanlı",
   "Part Time": "Yarı Zamanlı",
   "Previous": "Önceki",
-  "Next": "Sonraki"
+  "Next": "Sonraki",
+  "Turn into points": "Puana çevir",
+  "Coupon turned back into points": "Kupon puana çevrildi",
+  "Coupon {{code}} will be deleted and {{value}} points given back to the customer.": "{{code}} kuponu silinecek ve müşteriye {{value}} puan geri verilecek."
 }
