@@ -251,7 +251,7 @@ export default function LoyaltyOverview() {
                   }
                 />
                 <span className="text-xs text-gray-400">
-                  {t("Shopify customers with this tag (corporate) earn no points.")}
+                  {t("Shopify customers with this tag (B2B) earn no points.")}
                 </span>
               </label>
             </div>
