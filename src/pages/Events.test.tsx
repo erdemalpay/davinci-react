@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Events from "./Events";
 
@@ -25,6 +26,14 @@ vi.mock("../components/activities/eventCalendar/EventCalendarPoster", () => ({
   default: () => <div data-testid="poster" />,
 }));
 
+// Sayfa kaydın kaynağını kendi adresindeki parametrelerden okur
+const renderEvents = (url = "/events") =>
+  render(
+    <MemoryRouter initialEntries={[url]}>
+      <Events />
+    </MemoryRouter>
+  );
+
 describe("Events", () => {
   beforeEach(() => {
     mockTournaments.mockReturnValue([]);
@@ -36,10 +45,20 @@ describe("Events", () => {
     mockTournaments.mockReturnValue([
       { _id: 1, name: "Kale Kombo", date: "2026-11-15", slug: "kale" },
     ]);
-    render(<Events />);
+    renderEvents();
     const link = screen.getAllByRole("link")[0];
     expect(link.getAttribute("href")).toBe(
       `${window.location.origin}/tournament/kale?source=qr`
+    );
+  });
+
+  it("marks registrations from the Instagram profile link", () => {
+    mockTournaments.mockReturnValue([
+      { _id: 1, name: "Kale Kombo", date: "2026-11-15", slug: "kale" },
+    ]);
+    renderEvents("/events?utm_source=ig&utm_medium=social");
+    expect(screen.getAllByRole("link")[0].getAttribute("href")).toBe(
+      `${window.location.origin}/tournament/kale?source=instagram`
     );
   });
 
@@ -48,24 +67,24 @@ describe("Events", () => {
       title: "Tasarım Günü",
       url: "https://example.com/kayit",
     });
-    render(<Events />);
+    renderEvents();
     expect(
       screen.getByRole("link", { name: "Tasarım Günü" }).getAttribute("href")
     ).toBe("https://example.com/kayit");
   });
 
   it("shows only the welcome text when nothing is open", () => {
-    render(<Events />);
+    renderEvents();
     expect(screen.queryByRole("link")).toBeNull();
     expect(screen.getByText("Choose the event you want to join")).toBeTruthy();
   });
 
   it("shows the calendar poster only when a calendar is saved", () => {
-    const { unmount } = render(<Events />);
+    const { unmount } = renderEvents();
     expect(screen.queryByTestId("poster")).toBeNull();
     unmount();
     mockCalendar.mockReturnValue({ title: "KASIM", items: [] });
-    render(<Events />);
+    renderEvents();
     expect(screen.getByTestId("poster")).toBeTruthy();
   });
 
@@ -74,7 +93,7 @@ describe("Events", () => {
     ["the calendar", mockCalendar],
   ])("waits for %s before showing the page", (_name, mock) => {
     mock.mockReturnValue(undefined);
-    render(<Events />);
+    renderEvents();
     expect(screen.queryByText("Choose the event you want to join")).toBeNull();
   });
 });

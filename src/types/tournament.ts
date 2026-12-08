@@ -31,6 +31,7 @@ export enum MatchStage {
 export enum RegistrationSource {
   QR = "qr",
   SOCIAL = "social",
+  INSTAGRAM = "instagram",
   OTHER = "other",
 }
 
