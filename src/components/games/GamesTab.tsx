@@ -21,13 +21,20 @@ import { useGameMutations, useGetGames } from "../../utils/api/game";
 import { useGetStoreLocations } from "../../utils/api/location";
 import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledCondition";
 import { getItem } from "../../utils/getItem";
+import { NameInput } from "../../utils/panelInputs";
 
 const formKeys = [{ key: "name", type: FormKeyTypeEnum.STRING }];
+const manualGameFormKeys = [
+  { key: "name", type: FormKeyTypeEnum.STRING },
+  { key: "image", type: FormKeyTypeEnum.STRING },
+  { key: "expansion", type: FormKeyTypeEnum.BOOLEAN },
+];
 
 const GamesTab = () => {
   const { t } = useTranslation();
   const games = useGetGames();
-  const { updateGame, deleteGame, createGame } = useGameMutations();
+  const { updateGame, deleteGame, createGame, createManualGame } =
+    useGameMutations();
   const { user } = useUserContext();
   const locations = useGetStoreLocations();
   const { isGameEnableEdit, setIsGameEnableEdit } = useFilterContext();
@@ -35,6 +42,7 @@ const GamesTab = () => {
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isAddGameDialogOpen, setIsAddGameDialogOpen] = useState(false);
+  const [isManualAddOpen, setIsManualAddOpen] = useState(false);
   const [rowToAction, setRowToAction] = useState<Game>();
   const [
     isCloseAllConfirmationDialogOpen,
@@ -255,6 +263,7 @@ const GamesTab = () => {
           isOpen={isAddGameDialogOpen}
           close={() => setIsAddGameDialogOpen(false)}
           createGame={createGame}
+          onManualAdd={() => setIsManualAddOpen(true)}
         />
       ),
       isModalOpen: isAddGameDialogOpen,
@@ -264,6 +273,28 @@ const GamesTab = () => {
       className: "bg-blue-500 hover:text-blue-500 hover:border-blue-500",
     }),
     [t, gamesPageDisabledCondition, user, isAddGameDialogOpen, createGame]
+  );
+
+  const manualGameInputs = useMemo(
+    () => [
+      NameInput({ t }),
+      {
+        type: InputTypes.IMAGE,
+        formKey: "image",
+        label: t("Image"),
+        required: false,
+        folderName: "games",
+      },
+      {
+        type: InputTypes.CHECKBOX,
+        formKey: "expansion",
+        label: t("Expansion"),
+        placeholder: t("Expansion"),
+        required: false,
+        isTopFlexRow: true,
+      },
+    ],
+    [t]
   );
 
   return (
@@ -278,6 +309,17 @@ const GamesTab = () => {
         title={t("Games")}
         addButton={addButton}
       />
+      {isManualAddOpen && (
+        <GenericAddEditPanel
+          isOpen={isManualAddOpen}
+          close={() => setIsManualAddOpen(false)}
+          inputs={manualGameInputs}
+          formKeys={manualGameFormKeys}
+          folderName="games"
+          submitItem={(item) => createManualGame(item as Partial<Game>)}
+          topClassName="flex flex-col gap-2 "
+        />
+      )}
     </div>
   );
 };
