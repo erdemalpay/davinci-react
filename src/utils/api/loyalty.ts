@@ -218,6 +218,25 @@ export function useAdjustLoyaltyPointsMutation(shopifyCustomerId?: string) {
   });
 }
 
+// Manager only: deletes the unused coupon's Shopify code and gives its points back.
+export function useReturnLoyaltyCouponMutation() {
+  const queryClient = useQueryClient();
+  const { t } = useTranslation();
+  return useMutation({
+    mutationFn: (couponId: number) =>
+      post<Record<string, never>, unknown>({
+        path: `${baseUrl}/coupons/${couponId}/return`,
+        payload: {},
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [baseUrl] });
+      toast.success(t("Coupon turned back into points"));
+    },
+    onError: (err) =>
+      toast.error(t(getApiErrorMessage(err, "An unexpected error occurred"))),
+  });
+}
+
 export type LoyaltyStanding = {
   isCorporate: boolean;
   tag: string;

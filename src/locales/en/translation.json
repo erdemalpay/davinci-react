@@ -2837,5 +2837,8 @@
   "Assignments I verify": "Assignments I verify",
   "GameAssignmentVerifyRequested": "{{assignedToName}} marked {{title}} as learned. Please check and verify it.",
   "GameAssignmentDueReminder": "Your game assignment {{title}} is due in {{daysRemaining}} day(s).",
-  "GameAssignmentOverdue": "Game assignment {{title}} ({{assignedTo}}) is overdue."
+  "GameAssignmentOverdue": "Game assignment {{title}} ({{assignedTo}}) is overdue.",
+  "Turn into points": "Turn into points",
+  "Coupon turned back into points": "Coupon turned back into points",
+  "Coupon {{code}} will be deleted and {{value}} points given back to the customer.": "Coupon {{code}} will be deleted and {{value}} points given back to the customer."
 }

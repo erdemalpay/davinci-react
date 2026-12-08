@@ -13,6 +13,7 @@ import StatCard from "../common/StatCard";
 import GenericTable from "../panelComponents/Tables/GenericTable";
 import {
   CouponStatusBadge,
+  ReturnCouponCell,
   formatLoyaltyDate,
   PointChange,
   TransactionDetailCell,
@@ -73,6 +74,7 @@ export default function ShopifyCustomerLoyalty({ customer }: Props) {
       { key: t("Created At"), isSortable: false },
       { key: t("Expires"), isSortable: false },
       { key: t("Order"), isSortable: false },
+      { key: "", isSortable: false },
     ],
     [t]
   );
@@ -84,6 +86,7 @@ export default function ShopifyCustomerLoyalty({ customer }: Props) {
       { key: "createdAt", node: (row: LoyaltyCoupon) => formatLoyaltyDate(row.createdAt) },
       { key: "expiresAt", node: (row: LoyaltyCoupon) => formatLoyaltyDate(row.expiresAt) },
       { key: "usedOrderName", node: (row: LoyaltyCoupon) => row.usedOrderName ?? "-" },
+      { key: "_id", node: (row: LoyaltyCoupon) => <ReturnCouponCell row={row} /> },
     ],
     []
   );
