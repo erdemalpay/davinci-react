@@ -88,10 +88,13 @@ const InventoryBoxes = () => {
           ],
           collapsibleRows: group.boxes.map((box) => ({
             _id: box._id,
+            code: box.hasExpansion
+              ? `${box._id} (${t("With expansion")})`
+              : box._id,
             locationName:
               getItem(box.location, locations)?.name ?? box.location,
           })),
-          collapsibleRowKeys: [{ key: "_id" }, { key: "locationName" }],
+          collapsibleRowKeys: [{ key: "code" }, { key: "locationName" }],
         },
       }));
   }, [boxes, games, locations, criteria, isEnableEdit, t]);

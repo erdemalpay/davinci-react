@@ -3364,6 +3364,7 @@ export type InventoryBox = {
   location: number;
   source: "CONSUMPTION" | "MANUAL";
   stockHistory?: number;
+  hasExpansion?: boolean;
   active: boolean;
   createdAt: string;
 };
@@ -3386,6 +3387,8 @@ export type InventoryGame = {
   _id: number;
   name: string;
   shortCode?: string;
+  // Yalnızca kısaltması olmayan oyunda gelir.
+  suggestedCode?: string;
 };
 
 export type InventoryLinkableGame = InventoryGame & { product: string };

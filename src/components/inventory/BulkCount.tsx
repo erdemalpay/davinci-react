@@ -11,6 +11,31 @@ import SelectInput from "../panelComponents/FormElements/SelectInput";
 import TextInput from "../panelComponents/FormElements/TextInput";
 import GenericTable from "../panelComponents/Tables/GenericTable";
 
+const quantityInput = (
+  gameId: number,
+  value: number,
+  onChange: (value: number) => void
+) => (
+  <div className="flex text-center justify-center">
+    <TextInput
+      key={gameId}
+      type="number"
+      value={value}
+      label=""
+      placeholder=""
+      inputWidth="w-32 md:w-40"
+      isDebounce={true}
+      isOnClearActive={true}
+      isNumberButtonsActive={true}
+      isTopFlexRow={false}
+      minNumber={0}
+      isMinNumber={true}
+      className="w-20 h-10 text-center bg-transparent"
+      onChange={(next) => onChange(Number(next) || 0)}
+    />
+  </div>
+);
+
 // Kafedeki açık oyunların toplu başlangıç sayımı: adet girilen her oyun için
 // kutu açılır ve seçilen envanter lokasyonuna yazılır. Satış stoğuna dokunmaz.
 const BulkCount = () => {
@@ -20,6 +45,9 @@ const BulkCount = () => {
   const { mutateAsync: addBoxes } = useAddInventoryBoxesMutation();
   const [location, setLocation] = useState<number>();
   const [quantities, setQuantities] = useState<Record<number, number>>({});
+  const [expansionQuantities, setExpansionQuantities] = useState<
+    Record<number, number>
+  >({});
   const [shortCodes, setShortCodes] = useState<Record<number, string>>({});
   const [failedGames, setFailedGames] = useState<number[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -46,6 +74,11 @@ const BulkCount = () => {
       { key: t("Game"), isSortable: true },
       { key: t("Game short code"), isSortable: false },
       { key: t("Quantity"), isSortable: false, className: "mx-auto" },
+      {
+        key: t("With expansion quantity"),
+        isSortable: false,
+        className: "mx-auto",
+      },
     ],
     [t]
   );
@@ -67,7 +100,7 @@ const BulkCount = () => {
             <TextInput
               key={row._id}
               type="text"
-              value={shortCodes[row._id] ?? ""}
+              value={shortCodes[row._id] ?? row.suggestedCode ?? ""}
               label=""
               placeholder={t("Game short code")}
               inputWidth="w-28"
@@ -83,34 +116,20 @@ const BulkCount = () => {
       },
       {
         key: "quantity",
-        node: (row: (typeof rows)[number]) => (
-          <div className="flex text-center justify-center">
-            <TextInput
-              key={row._id}
-              type="number"
-              value={quantities[row._id] ?? 0}
-              label=""
-              placeholder=""
-              inputWidth="w-32 md:w-40"
-              isDebounce={true}
-              isOnClearActive={true}
-              isNumberButtonsActive={true}
-              isTopFlexRow={false}
-              minNumber={0}
-              isMinNumber={true}
-              className="w-20 h-10 text-center bg-transparent"
-              onChange={(value) =>
-                setQuantities((prev) => ({
-                  ...prev,
-                  [row._id]: Number(value) || 0,
-                }))
-              }
-            />
-          </div>
-        ),
+        node: (row: (typeof rows)[number]) =>
+          quantityInput(row._id, quantities[row._id] ?? 0, (value) =>
+            setQuantities((prev) => ({ ...prev, [row._id]: value }))
+          ),
+      },
+      {
+        key: "expansionQuantity",
+        node: (row: (typeof rows)[number]) =>
+          quantityInput(row._id, expansionQuantities[row._id] ?? 0, (value) =>
+            setExpansionQuantities((prev) => ({ ...prev, [row._id]: value }))
+          ),
       },
     ],
-    [t, quantities, shortCodes]
+    [t, quantities, expansionQuantities, shortCodes]
   );
 
   const submit = async () => {
@@ -118,30 +137,38 @@ const BulkCount = () => {
       toast.error(t("Select an inventory location first"));
       return;
     }
-    const entries = games.filter((game) => (quantities[game._id] ?? 0) > 0);
-    const missingCode = entries.filter(
-      (game) => !game.shortCode && !shortCodes[game._id]?.trim()
+    // Önce normal, sonra ek paketli kutular açılır.
+    const entries = games.flatMap((game) =>
+      [
+        { game, hasExpansion: false, quantity: quantities[game._id] ?? 0 },
+        {
+          game,
+          hasExpansion: true,
+          quantity: expansionQuantities[game._id] ?? 0,
+        },
+      ].filter((entry) => entry.quantity > 0)
     );
-    if (missingCode.length) {
-      setFailedGames(missingCode.map((game) => game._id));
-      toast.error(t("Enter a short code for the games marked in red"));
-      return;
-    }
     setIsSubmitting(true);
     const failed: number[] = [];
     let created = 0;
-    for (const game of entries) {
+    for (const { game, hasExpansion, quantity } of entries) {
       try {
         const ids = await addBoxes({
           game: game._id,
           location,
-          quantity: quantities[game._id],
+          quantity,
+          hasExpansion,
           ...(game.shortCode
             ? {}
-            : { shortCode: shortCodes[game._id].trim().toUpperCase() }),
+            : {
+                shortCode: (
+                  shortCodes[game._id]?.trim() || game.suggestedCode
+                )?.toUpperCase(),
+              }),
         });
         created += ids.length;
-        setQuantities((prev) => ({ ...prev, [game._id]: 0 }));
+        const reset = hasExpansion ? setExpansionQuantities : setQuantities;
+        reset((prev) => ({ ...prev, [game._id]: 0 }));
       } catch {
         failed.push(game._id);
       }
