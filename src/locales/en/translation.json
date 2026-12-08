@@ -2825,5 +2825,10 @@
   "Next tier": "Next tier",
   "to go": "to go",
   "Paid in the last {{days}} days": "Paid in the last {{days}} days",
-  "B2B (tag: {{tag}})": "B2B (tag: {{tag}})"
+  "B2B (tag: {{tag}})": "B2B (tag: {{tag}})",
+  "This short code is used by {{game}}": "This short code is used by {{game}}",
+  "All box labels of this game must be reprinted after the change": "All box labels of this game must be reprinted after the change",
+  "Without expansion": "Without expansion",
+  "Short code is already used by another game": "Short code is already used by another game",
+  "Short code must be 2-5 letters or digits": "Short code must be 2-5 letters or digits"
 }

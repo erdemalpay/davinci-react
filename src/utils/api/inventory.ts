@@ -24,6 +24,21 @@ export function useInventoryLocationMutations() {
   });
   return { updateInventoryLocation, createInventoryLocation };
 }
+export function useUpdateInventoryBoxMutation() {
+  const { updateItem: updateInventoryBox } = useMutationApi<InventoryBox>({
+    baseQuery: `${baseUrl}/boxes`,
+    queryKey: [baseUrl, "boxes"],
+  });
+  return updateInventoryBox;
+}
+// Kısaltma değişince oyunun kutuları yeniden adlanır; liste socket ile tazelenir.
+export function useUpdateInventoryGameMutation() {
+  const { updateItem: updateInventoryGame } = useMutationApi<InventoryGame>({
+    baseQuery: `${baseUrl}/games`,
+    queryKey: [baseUrl, "games"],
+  });
+  return updateInventoryGame;
+}
 export function useGetInventoryLocations() {
   return useGetList<InventoryLocation>(`${baseUrl}/locations`, [
     baseUrl,

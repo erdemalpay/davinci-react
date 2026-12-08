@@ -3369,7 +3369,12 @@ export type InventoryBox = {
   createdAt: string;
 };
 
-export type InventoryMovementType = "CREATE" | "MOVE" | "DEACTIVATE" | "CANCEL";
+export type InventoryMovementType =
+  | "CREATE"
+  | "MOVE"
+  | "DEACTIVATE"
+  | "CANCEL"
+  | "UPDATE";
 
 export type InventoryMovement = {
   _id: number;
@@ -3379,6 +3384,10 @@ export type InventoryMovement = {
   fromLocation?: number;
   toLocation?: number;
   note?: string;
+  // UPDATE: kısaltma değiştiyse kutunun eski kodu
+  fromBox?: string;
+  // UPDATE: ek paketli işaretinin yeni değeri
+  hasExpansion?: boolean;
   user: string;
   createdAt: string;
 };

@@ -1,7 +1,7 @@
 import { format } from "date-fns";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { InventoryMovementType } from "../../types";
+import { InventoryMovement, InventoryMovementType } from "../../types";
 import { useGetGames } from "../../utils/api/game";
 import {
   useGetInventoryLocations,
@@ -27,7 +27,20 @@ const InventoryMovements = () => {
       MOVE: t("Moved"),
       DEACTIVATE: t("Removed"),
       CANCEL: t("Cancelled"),
+      UPDATE: t("Updated"),
     }),
+    [t]
+  );
+
+  // Düzenleme kaydında not yerine ne değiştiği gösterilir.
+  const updateDetail = useCallback(
+    (movement: InventoryMovement) => {
+      if (movement.type !== "UPDATE") return undefined;
+      if (movement.fromBox) return `${movement.fromBox} → ${movement.box}`;
+      return movement.hasExpansion
+        ? t("With expansion")
+        : t("Without expansion");
+    },
     [t]
   );
 
@@ -74,8 +87,18 @@ const InventoryMovements = () => {
         fromName: locationName(movement.fromLocation),
         toName: locationName(movement.toLocation),
         userName: getItem(movement.user, users)?.name ?? "",
+        note: updateDetail(movement) ?? movement.note,
       }));
-  }, [movements, games, locations, users, typeLabels, criteria, type]);
+  }, [
+    movements,
+    games,
+    locations,
+    users,
+    typeLabels,
+    updateDetail,
+    criteria,
+    type,
+  ]);
 
   const columns = useMemo(
     () => [
