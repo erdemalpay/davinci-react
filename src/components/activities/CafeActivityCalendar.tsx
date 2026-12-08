@@ -306,7 +306,11 @@ export default function CafeActivityCalendar() {
               />
             ) : undefined
           }
-          anotherPanelTopClassName="flex flex-col gap-2 p-4"
+          anotherPanelTopClassName={
+            addForm.repeat
+              ? "flex flex-col gap-2 p-4 w-full sm:w-11/12 md:w-3/4 lg:w-1/2 xl:w-2/5 max-w-full"
+              : undefined
+          }
           submitItem={(item) => {
             const { repeat, ...rest } = item as Partial<CafeActivity> & {
               repeat?: boolean;
