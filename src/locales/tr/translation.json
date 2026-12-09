@@ -2848,5 +2848,9 @@
   "Assignments I verify": "Kontrol ettiğim atamalar",
   "GameAssignmentVerifyRequested": "{{assignedToName}}, {{title}} oyununu öğrendiğini işaretledi. Kontrol edip onaylaman bekleniyor.",
   "GameAssignmentDueReminder": "{{title}} oyun atamanın bitmesine {{daysRemaining}} gün kaldı.",
-  "GameAssignmentOverdue": "{{title}} oyun ataması ({{assignedTo}}) gecikti."
+  "GameAssignmentOverdue": "{{title}} oyun ataması ({{assignedTo}}) gecikti.",
+  "Sync with Shopify": "Shopify ile senkronla",
+  "Order is already in sync with Shopify": "Sipariş Shopify ile zaten uyumlu",
+  "Synced with Shopify: {{cancelled}} cancelled, {{added}} added": "Shopify ile senkronlandı: {{cancelled}} iptal, {{added}} eklendi",
+  "Collection amount ({{panelAmount}}) differs from Shopify net payment ({{shopifyNetPayment}})": "Tahsilat tutarı ({{panelAmount}}) Shopify net ödemesinden ({{shopifyNetPayment}}) farklı"
 }
