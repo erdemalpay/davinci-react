@@ -2845,5 +2845,8 @@
   "Sync with Shopify": "Sync with Shopify",
   "Order is already in sync with Shopify": "Order is already in sync with Shopify",
   "Synced with Shopify: {{cancelled}} cancelled, {{added}} added": "Synced with Shopify: {{cancelled}} cancelled, {{added}} added",
-  "Collection amount ({{panelAmount}}) differs from Shopify net payment ({{shopifyNetPayment}})": "Collection amount ({{panelAmount}}) differs from Shopify net payment ({{shopifyNetPayment}})"
+  "Collection amount ({{panelAmount}}) differs from Shopify net payment ({{shopifyNetPayment}})": "Collection amount ({{panelAmount}}) differs from Shopify net payment ({{shopifyNetPayment}})",
+  "Product Sales (Neotroy)": "Product Sales (Neotroy)",
+  "Neotroy Game": "Neotroy Game",
+  "Neotroy Games": "Neotroy Games"
 }

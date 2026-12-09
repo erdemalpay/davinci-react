@@ -2853,5 +2853,8 @@
   "Sync with Shopify": "Shopify ile senkronla",
   "Order is already in sync with Shopify": "Sipariş Shopify ile zaten uyumlu",
   "Synced with Shopify: {{cancelled}} cancelled, {{added}} added": "Shopify ile senkronlandı: {{cancelled}} iptal, {{added}} eklendi",
-  "Collection amount ({{panelAmount}}) differs from Shopify net payment ({{shopifyNetPayment}})": "Tahsilat tutarı ({{panelAmount}}) Shopify net ödemesinden ({{shopifyNetPayment}}) farklı"
+  "Collection amount ({{panelAmount}}) differs from Shopify net payment ({{shopifyNetPayment}})": "Tahsilat tutarı ({{panelAmount}}) Shopify net ödemesinden ({{shopifyNetPayment}}) farklı",
+  "Product Sales (Neotroy)": "Ürün Bazlı Satış(Neotroy)",
+  "Neotroy Game": "Neotroy Oyunu",
+  "Neotroy Games": "Neotroy Oyunları"
 }

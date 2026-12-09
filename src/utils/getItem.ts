@@ -1,5 +1,6 @@
 import {
   DAVINCI_GAME_CATEGORY_FILTER_VALUE,
+  NEOTROY_GAME_CATEGORY_FILTER_VALUE,
   MenuCategory,
   MenuItem,
 } from "../types";
@@ -58,7 +59,8 @@ export function menuItemHasDecrementStock(
 }
 
 /** Category filter SELECT options for order data reports: real categories
- * plus a fake "Da Vinci Games" option that filters items by isDaVinciGame. */
+ * plus fake "Da Vinci Games" / "Neotroy Games" options that filter items by
+ * isDaVinciGame / isNeotroyGame. */
 export function getCategoryFilterOptions(
   categories: MenuCategory[] | undefined,
   t: (key: string) => string
@@ -71,6 +73,10 @@ export function getCategoryFilterOptions(
     {
       value: DAVINCI_GAME_CATEGORY_FILTER_VALUE,
       label: t("Da Vinci Games"),
+    },
+    {
+      value: NEOTROY_GAME_CATEGORY_FILTER_VALUE,
+      label: t("Neotroy Games"),
     },
   ];
 }
