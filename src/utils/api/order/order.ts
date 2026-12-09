@@ -140,9 +140,12 @@ interface UpdateMultipleOrder {
 //   ikasId: string;
 //   quantity: number;
 // }
-interface CancelShopifyOrder {
-  shopifyOrderLineItemId: string;
-  quantity: number;
+interface ShopifyOrderSyncResult {
+  cancelledCount: number;
+  addedCount: number;
+  panelAmount: number;
+  shopifyNetPayment: number;
+  isAmountMatched: boolean;
 }
 interface CancelTrendyolOrder {
   trendyolLineItemId: string;
@@ -640,26 +643,43 @@ export function createMultipleOrder(payload: CreateMultipleOrderPayload) {
 //     },
 //   });
 // }
-export function cancelShopifyOrder(payload: CancelShopifyOrder) {
-  return post({
-    path: `/order/cancel-shopify-order`,
-    payload: {
-      ...payload,
-      shopifyOrderLineItemId: payload.shopifyOrderLineItemId,
-      quantity: Number(payload.quantity),
-    },
+export function syncShopifyOrder(shopifyOrderId: string) {
+  return post<Record<string, never>, ShopifyOrderSyncResult>({
+    path: `${Paths.Shopify}/orders/${shopifyOrderId}/sync`,
+    payload: {},
   });
 }
-export function useCancelShopifyOrderMutation() {
+export function useSyncShopifyOrderMutation() {
   const queryClient = useQueryClient();
   const { t } = useTranslation();
   return useMutation({
-    mutationFn: cancelShopifyOrder,
-    onMutate: async () => {
-      queryClient.invalidateQueries({ queryKey: [`${Paths.Order}/query`] });
-      queryClient.invalidateQueries({
-        queryKey: [`${Paths.Order}/collection/query`],
-      });
+    mutationFn: syncShopifyOrder,
+    onSuccess: (result) => {
+      const changeCount = result.cancelledCount + result.addedCount;
+      setTimeout(() => {
+        toast.success(
+          changeCount > 0
+            ? t(
+                "Synced with Shopify: {{cancelled}} cancelled, {{added}} added",
+                {
+                  cancelled: result.cancelledCount,
+                  added: result.addedCount,
+                }
+              )
+            : t("Order is already in sync with Shopify")
+        );
+        if (!result.isAmountMatched) {
+          toast.warning(
+            t(
+              "Collection amount ({{panelAmount}}) differs from Shopify net payment ({{shopifyNetPayment}})",
+              {
+                panelAmount: result.panelAmount,
+                shopifyNetPayment: result.shopifyNetPayment,
+              }
+            )
+          );
+        }
+      }, 200);
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: [`${Paths.Order}/query`] });
@@ -667,7 +687,7 @@ export function useCancelShopifyOrderMutation() {
         queryKey: [`${Paths.Order}/collection/query`],
       });
     },
-    onError: (_err: any) => {
+    onError: (_err: { response?: { data?: { message?: string } } }) => {
       const errorMessage =
         _err?.response?.data?.message || t("An unexpected error occurred");
       setTimeout(() => toast.error(errorMessage), 200);
