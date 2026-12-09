@@ -2840,5 +2840,8 @@
   "GameAssignmentOverdue": "Game assignment {{title}} ({{assignedTo}}) is overdue.",
   "Turn into points": "Turn into points",
   "Coupon turned back into points": "Coupon turned back into points",
-  "Coupon {{code}} will be deleted and {{value}} points given back to the customer.": "Coupon {{code}} will be deleted and {{value}} points given back to the customer."
+  "Coupon {{code}} will be deleted and {{value}} points given back to the customer.": "Coupon {{code}} will be deleted and {{value}} points given back to the customer.",
+  "Product Sales (Neotroy)": "Product Sales (Neotroy)",
+  "Neotroy Game": "Neotroy Game",
+  "Neotroy Games": "Neotroy Games"
 }

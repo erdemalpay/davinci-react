@@ -826,6 +826,7 @@ export enum DisabledConditionEnum {
   ORDERDATAS_GROUPEDPRODUCTSALESREPORT = "groupedproductsalesreport",
   ORDERDATAS_SINGLEPRODUCTSALESREPORT = "singleproductsalesreport",
   ORDERDATAS_DAVINCIGAMESALESREPORT = "davincigamesalesreport",
+  ORDERDATAS_NEOTROYGAMESALESREPORT = "neotroygamesalesreport",
   ORDERDATAS_UPPERCATEGORYBASEDSALESREPORT = "uppercategorybasedsalesreport",
   ORDERDATAS_CATEGORYBASEDSALESREPORT = "categorybasedsalesreport",
   ORDERDATAS_DISCOUNTBASEDSALES = "discountbasedsales",
@@ -1048,6 +1049,8 @@ export type Kitchen = {
  * backend for items where `isDaVinciGame` is true. Must match
  * DAVINCI_GAME_CATEGORY_FILTER_VALUE in the backend's order.dto.ts. */
 export const DAVINCI_GAME_CATEGORY_FILTER_VALUE = "davinci-games";
+/** Same as above for items where `isNeotroyGame` is true. */
+export const NEOTROY_GAME_CATEGORY_FILTER_VALUE = "neotroy-games";
 
 export type MenuItem = {
   trendyolBarcode: unknown;
@@ -1068,6 +1071,7 @@ export type MenuItem = {
   isAutoServed?: boolean;
   isAutoPrepared?: boolean;
   isDaVinciGame?: boolean;
+  isNeotroyGame?: boolean;
   isPreOrder?: boolean;
   itemProduction?: {
     product: string;
@@ -2058,6 +2062,7 @@ export enum OrderDataTabEnum {
   N11ORDERS,
   IDEFIXORDERS,
   AMAZONORDERS,
+  NEOTROYGAMESALESREPORT,
 }
 export enum StockHistoryStatusEnum {
   EXPENSEENTRY = "EXPENSEENTRY",

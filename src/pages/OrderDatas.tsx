@@ -15,7 +15,9 @@ import { Header } from "../components/header/Header";
 import CategoryBasedSalesReport from "../components/orderDatas/CategoryBasedSalesReport";
 import Collections from "../components/orderDatas/Collections";
 import DailyIncome from "../components/orderDatas/DailyIncome";
-import DaVinciGameSalesReport from "../components/orderDatas/DaVinciGameSalesReport";
+import DaVinciGameSalesReport, {
+  NEOTROY_CONFIG,
+} from "../components/orderDatas/DaVinciGameSalesReport";
 import DiscountBasedSales from "../components/orderDatas/DiscountBasedSales";
 import GameSalesByChannel from "../components/orderDatas/GameSalesByChannel";
 import GroupedProductSalesReport from "../components/orderDatas/GroupedProductSalesReport";
@@ -68,6 +70,13 @@ export const OrderDataTabs = [
     label: "Product Sales (Da Vinci)",
     icon: <GiVitruvianMan className="text-lg font-thin" />,
     content: <DaVinciGameSalesReport />,
+    isDisabled: false,
+  },
+  {
+    number: OrderDataTabEnum.NEOTROYGAMESALESREPORT,
+    label: "Product Sales (Neotroy)",
+    icon: <TbDeviceGamepad2 className="text-lg font-thin" />,
+    content: <DaVinciGameSalesReport config={NEOTROY_CONFIG} />,
     isDisabled: false,
   },
   {
