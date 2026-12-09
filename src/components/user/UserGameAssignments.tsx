@@ -23,7 +23,7 @@ import {
   useGetUsers,
   useVerifyGameLearningTaskMutation,
 } from "../../utils/api/user";
-import { formatAsLocalDate } from "../../utils/format";
+import { formatAsLocalDate, localDateSortValue } from "../../utils/format";
 import Loading from "../common/Loading";
 import ButtonTooltip from "../panelComponents/Tables/ButtonTooltip";
 import GenericTable from "../panelComponents/Tables/GenericTable";
@@ -45,6 +45,10 @@ type AssignmentRow = Assignment & {
   verifierName?: string;
   assignedToName?: string;
   formattedLearnedAt?: string;
+  formattedDueDateSort?: number | "";
+  formattedCreatedAtSort?: number | "";
+  formattedCompletedDateSort?: number | "";
+  formattedLearnedAtSort?: number | "";
 };
 
 function getAssignmentStatusSortPriority(status: AssignmentStatusEnum) {
@@ -150,7 +154,7 @@ const UserGameAssignments = ({ userId }: Props) => {
                   (userItem) => userItem._id === assignment.assignedBy
                 );
 
-          return {
+          const row = {
             ...assignment,
             assignedByName:
               typeof assignedByUser === "object"
@@ -214,6 +218,15 @@ const UserGameAssignments = ({ userId }: Props) => {
                 )
               : "",
           };
+          return {
+            ...row,
+            formattedDueDateSort: localDateSortValue(row.formattedDueDate),
+            formattedCreatedAtSort: localDateSortValue(row.formattedCreatedAt),
+            formattedCompletedDateSort: localDateSortValue(
+              row.formattedCompletedDate
+            ),
+            formattedLearnedAtSort: localDateSortValue(row.formattedLearnedAt),
+          };
         })
         ?.sort(
           (firstAssignment, secondAssignment) =>
@@ -250,22 +263,22 @@ const UserGameAssignments = ({ userId }: Props) => {
       {
         key: t("Assigned Date"),
         isSortable: true,
-        correspondingKey: "formattedCreatedAt",
+        correspondingKey: "formattedCreatedAtSort",
       },
       {
         key: t("Due Date"),
         isSortable: true,
-        correspondingKey: "formattedDueDate",
+        correspondingKey: "formattedDueDateSort",
       },
       {
         key: t("Completed Date"),
         isSortable: true,
-        correspondingKey: "formattedCompletedDate",
+        correspondingKey: "formattedCompletedDateSort",
       },
       {
         key: t("Learned Date"),
         isSortable: true,
-        correspondingKey: "formattedLearnedAt",
+        correspondingKey: "formattedLearnedAtSort",
       },
       {
         key: t("Verifier"),
