@@ -11,6 +11,8 @@ import {
   DateRangeKey,
   DAVINCI_GAME_CATEGORY_FILTER_VALUE,
   DisabledConditionEnum,
+  MenuItem,
+  NEOTROY_GAME_CATEGORY_FILTER_VALUE,
   OrderStatus,
   TURKISHLIRA,
   commonDateOptions,
@@ -70,9 +72,36 @@ type OrderWithPaymentInfo = {
   isSortable?: boolean;
 };
 
-const DaVinciGameSalesReport = () => {
+// One sales report per publisher flag on menu items (Da Vinci, Neotroy).
+type GameSalesReportConfig = {
+  // fake category value the API resolves to the flagged items
+  categoryFilterValue: string;
+  isIncluded: (item: MenuItem) => boolean;
+  title: string;
+  disabledConditionKey: DisabledConditionEnum;
+};
+
+const DAVINCI_CONFIG: GameSalesReportConfig = {
+  categoryFilterValue: DAVINCI_GAME_CATEGORY_FILTER_VALUE,
+  isIncluded: (item) => !!item?.isDaVinciGame,
+  title: "Product Sales (Da Vinci)",
+  disabledConditionKey: DisabledConditionEnum.ORDERDATAS_DAVINCIGAMESALESREPORT,
+};
+
+export const NEOTROY_CONFIG: GameSalesReportConfig = {
+  categoryFilterValue: NEOTROY_GAME_CATEGORY_FILTER_VALUE,
+  isIncluded: (item) => !!item?.isNeotroyGame,
+  title: "Product Sales (Neotroy)",
+  disabledConditionKey: DisabledConditionEnum.ORDERDATAS_NEOTROYGAMESALESREPORT,
+};
+
+const DaVinciGameSalesReport = ({
+  config = DAVINCI_CONFIG,
+}: {
+  config?: GameSalesReportConfig;
+}) => {
   const { t } = useTranslation();
-  const orders = useGetOrders([DAVINCI_GAME_CATEGORY_FILTER_VALUE]);
+  const orders = useGetOrders([config.categoryFilterValue]);
   const categories = useGetAllCategories();
   const items = useGetAllMenuItems();
   const sellLocations = useGetSellLocations();
@@ -93,10 +122,10 @@ const DaVinciGameSalesReport = () => {
 
   const daVinciGameSalesPageDisabledCondition = useMemo(() => {
     return getItem(
-      DisabledConditionEnum.ORDERDATAS_DAVINCIGAMESALESREPORT,
+      config.disabledConditionKey,
       disabledConditions
     );
-  }, [disabledConditions]);
+  }, [disabledConditions, config.disabledConditionKey]);
 
   const rows = useMemo(() => {
     if (!orders || !categories || !sellLocations) return [];
@@ -419,7 +448,7 @@ const DaVinciGameSalesReport = () => {
         formKey: "item",
         label: t("Menu Item"),
         options: (items ?? [])
-          ?.filter((item) => item?.isDaVinciGame)
+          ?.filter(config.isIncluded)
           ?.map((item) => {
             return {
               value: item?._id,
@@ -509,6 +538,7 @@ const DaVinciGameSalesReport = () => {
       items,
       discounts,
       users,
+      config,
     ]
   );
 
@@ -609,7 +639,7 @@ const DaVinciGameSalesReport = () => {
           rows={rows}
           filters={filters}
           filterPanel={filterPanel}
-          title={t("Product Sales (Da Vinci)")}
+          title={t(config.title)}
           isActionsActive={false}
           isCollapsible={true}
           imageHolder={NO_IMAGE_URL}
