@@ -23,7 +23,7 @@ import {
   useGetUsers,
   useVerifyGameLearningTaskMutation,
 } from "../../utils/api/user";
-import { formatAsLocalDate } from "../../utils/format";
+import { formatAsLocalDate, localDateSortValue } from "../../utils/format";
 import Loading from "../common/Loading";
 import ButtonTooltip from "../panelComponents/Tables/ButtonTooltip";
 import GenericTable from "../panelComponents/Tables/GenericTable";
@@ -42,7 +42,13 @@ type AssignmentRow = Assignment & {
   formattedCreatedAt?: string;
   formattedCompletedDate?: string;
   verifiedByName?: string;
+  verifierName?: string;
+  assignedToName?: string;
   formattedLearnedAt?: string;
+  formattedDueDateSort?: number | "";
+  formattedCreatedAtSort?: number | "";
+  formattedCompletedDateSort?: number | "";
+  formattedLearnedAtSort?: number | "";
 };
 
 function getAssignmentStatusSortPriority(status: AssignmentStatusEnum) {
@@ -55,6 +61,12 @@ function getAssignedToId(row: AssignmentRow) {
   return typeof row.assignedTo === "object" && row.assignedTo
     ? (row.assignedTo as unknown as { _id: string })._id
     : row.assignedTo;
+}
+
+function getVerifierId(row: AssignmentRow) {
+  return typeof row.verifier === "object" && row.verifier
+    ? (row.verifier as unknown as { _id: string })._id
+    : row.verifier;
 }
 
 function buildInitialFilters(userId: string): FormElementsState {
@@ -86,6 +98,8 @@ const UserGameAssignments = ({ userId }: Props) => {
   );
 
   const [showFilters, setShowFilters] = useState(false);
+  // Off: the user's own assignments. On: assignments this user has to check.
+  const [showToVerify, setShowToVerify] = useState(false);
   const [filterPanelFormElements, setFilterPanelFormElements] =
     useState<FormElementsState>(() => buildInitialFilters(userId ?? ""));
 
@@ -111,14 +125,16 @@ const UserGameAssignments = ({ userId }: Props) => {
         | AssignmentPriorityEnum
         | AssignmentPriorityEnum[],
       assignedBy: filterPanelFormElements.assignedBy,
-      assignedTo: resolvedUserId,
+      ...(showToVerify
+        ? { verifier: resolvedUserId }
+        : { assignedTo: resolvedUserId }),
       subjectId: filterPanelFormElements.subjectId,
       subjectEntityType: filterPanelFormElements.subjectEntityType,
       subjectEntityId: filterPanelFormElements.subjectEntityId,
       after: filterPanelFormElements.after,
       before: filterPanelFormElements.before,
     }),
-    [filterPanelFormElements, resolvedUserId, searchQuery]
+    [filterPanelFormElements, resolvedUserId, searchQuery, showToVerify]
   );
 
   const assignmentsPayload = useGetAssignments(
@@ -138,7 +154,7 @@ const UserGameAssignments = ({ userId }: Props) => {
                   (userItem) => userItem._id === assignment.assignedBy
                 );
 
-          return {
+          const row = {
             ...assignment,
             assignedByName:
               typeof assignedByUser === "object"
@@ -172,6 +188,16 @@ const UserGameAssignments = ({ userId }: Props) => {
                       : String(assignment.completedAt)
                   )
                 : "",
+            assignedToName:
+              users?.find(
+                (userItem) => userItem._id === getAssignedToId(assignment)
+              )?.name ?? String(assignment.assignedTo),
+            verifierName: assignment.verifier
+              ? users?.find((userItem) => userItem._id === assignment.verifier)
+                  ?.name ?? String(assignment.verifier)
+              : assignment.autoVerify
+              ? t("Automatic")
+              : "",
             verifiedByName: assignment.verifiedBy
               ? users?.find(
                   (userItem) => userItem._id === assignment.verifiedBy
@@ -192,6 +218,15 @@ const UserGameAssignments = ({ userId }: Props) => {
                 )
               : "",
           };
+          return {
+            ...row,
+            formattedDueDateSort: localDateSortValue(row.formattedDueDate),
+            formattedCreatedAtSort: localDateSortValue(row.formattedCreatedAt),
+            formattedCompletedDateSort: localDateSortValue(
+              row.formattedCompletedDate
+            ),
+            formattedLearnedAtSort: localDateSortValue(row.formattedLearnedAt),
+          };
         })
         ?.sort(
           (firstAssignment, secondAssignment) =>
@@ -199,11 +234,20 @@ const UserGameAssignments = ({ userId }: Props) => {
             getAssignmentStatusSortPriority(secondAssignment.status)
         ) ?? []
     );
-  }, [assignmentsPayload, users]);
+  }, [assignmentsPayload, users, t]);
 
   const columns = useMemo(
     () => [
       { key: t("Game"), isSortable: true, correspondingKey: "title" },
+      ...(showToVerify
+        ? [
+            {
+              key: t("Assigned To"),
+              isSortable: true,
+              correspondingKey: "assignedToName",
+            },
+          ]
+        : []),
       { key: t("Status"), isSortable: true, correspondingKey: "status" },
       { key: t("Priority"), isSortable: true, correspondingKey: "priority" },
       {
@@ -219,22 +263,27 @@ const UserGameAssignments = ({ userId }: Props) => {
       {
         key: t("Assigned Date"),
         isSortable: true,
-        correspondingKey: "formattedCreatedAt",
+        correspondingKey: "formattedCreatedAtSort",
       },
       {
         key: t("Due Date"),
         isSortable: true,
-        correspondingKey: "formattedDueDate",
+        correspondingKey: "formattedDueDateSort",
       },
       {
         key: t("Completed Date"),
         isSortable: true,
-        correspondingKey: "formattedCompletedDate",
+        correspondingKey: "formattedCompletedDateSort",
       },
       {
         key: t("Learned Date"),
         isSortable: true,
-        correspondingKey: "formattedLearnedAt",
+        correspondingKey: "formattedLearnedAtSort",
+      },
+      {
+        key: t("Verifier"),
+        isSortable: true,
+        correspondingKey: "verifierName",
       },
       {
         key: t("Verified By"),
@@ -243,12 +292,15 @@ const UserGameAssignments = ({ userId }: Props) => {
       },
       { key: t("Actions"), isSortable: false },
     ],
-    [t]
+    [t, showToVerify]
   );
 
   const rowKeys = useMemo(
     () => [
       { key: "title", className: "min-w-40 pr-2" },
+      ...(showToVerify
+        ? [{ key: "assignedToName", className: "min-w-32 pr-2" }]
+        : []),
       {
         key: "status",
         className: "min-w-28 pr-2",
@@ -275,9 +327,10 @@ const UserGameAssignments = ({ userId }: Props) => {
       { key: "formattedDueDate", className: "min-w-28 pr-2" },
       { key: "formattedCompletedDate", className: "min-w-28 pr-2" },
       { key: "formattedLearnedAt", className: "min-w-28 pr-2" },
+      { key: "verifierName", className: "min-w-32 pr-2" },
       { key: "verifiedByName", className: "min-w-32 pr-2" },
     ],
-    [games, t]
+    [games, t, showToVerify]
   );
 
   const pagination = useMemo(
@@ -320,7 +373,14 @@ const UserGameAssignments = ({ userId }: Props) => {
               type="checkbox"
               className="w-4 h-4 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
               checked={!!row.verifiedAt}
-              disabled={!canVerify || !row.learnedAt}
+              disabled={
+                !row.learnedAt ||
+                !(
+                  canVerify ||
+                  (getVerifierId(row) === user?._id &&
+                    getAssignedToId(row) !== user?._id)
+                )
+              }
               onChange={(event) => {
                 verifyGameLearningTask({
                   assignmentId: row._id,
@@ -436,6 +496,19 @@ const UserGameAssignments = ({ userId }: Props) => {
   const filters = useMemo(
     () => [
       {
+        label: t("Assignments I verify"),
+        isUpperSide: false,
+        node: (
+          <SwitchButton
+            checked={showToVerify}
+            onChange={() => {
+              setShowToVerify(!showToVerify);
+              setCurrentPage(1);
+            }}
+          />
+        ),
+      },
+      {
         label: t("Show Filters"),
         isUpperSide: false,
         node: (
@@ -446,7 +519,7 @@ const UserGameAssignments = ({ userId }: Props) => {
         ),
       },
     ],
-    [showFilters, t]
+    [showFilters, showToVerify, setCurrentPage, t]
   );
 
   const filterPanel = useMemo(

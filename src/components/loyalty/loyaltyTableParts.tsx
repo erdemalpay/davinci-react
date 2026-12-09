@@ -1,12 +1,18 @@
 import { format } from "date-fns";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useUserContext } from "../../context/User.context";
+import { Role, RoleEnum } from "../../types";
 import {
   LoyaltyCoupon,
   LoyaltyCouponStatus,
   loyaltyCouponStatusLabels,
   LoyaltyTransaction,
   loyaltyTransactionTypeLabels,
+  useReturnLoyaltyCouponMutation,
 } from "../../utils/api/loyalty";
+import { ConfirmationDialog } from "../common/ConfirmationDialog";
+import { GenericButton } from "../common/GenericButton";
 
 export const formatLoyaltyDate = (value?: string) =>
   value ? format(new Date(value), "dd.MM.yyyy HH:mm") : "-";
@@ -57,5 +63,40 @@ export function CouponStatusBadge({ row }: { row: LoyaltyCoupon }) {
     >
       {t(loyaltyCouponStatusLabels[row.status])}
     </span>
+  );
+}
+
+// "Turn back into points" for an unused coupon; shown to managers only.
+export function ReturnCouponCell({ row }: { row: LoyaltyCoupon }) {
+  const { t } = useTranslation();
+  const { user } = useUserContext();
+  const [isOpen, setIsOpen] = useState(false);
+  const { mutate: returnCoupon, isPending } = useReturnLoyaltyCouponMutation();
+  const isManager = (user?.role as Role)?._id === RoleEnum.MANAGER;
+  if (!isManager || row.status !== LoyaltyCouponStatus.ACTIVE) return null;
+  return (
+    <>
+      <GenericButton
+        variant="secondary"
+        size="sm"
+        isLoading={isPending}
+        onClick={() => setIsOpen(true)}
+      >
+        {t("Turn into points")}
+      </GenericButton>
+      <ConfirmationDialog
+        isOpen={isOpen}
+        close={() => setIsOpen(false)}
+        confirm={() => {
+          setIsOpen(false);
+          returnCoupon(row._id);
+        }}
+        title={t("Turn into points")}
+        text={t(
+          "Coupon {{code}} will be deleted and {{value}} points given back to the customer.",
+          { code: row.code, value: row.value }
+        )}
+      />
+    </>
   );
 }

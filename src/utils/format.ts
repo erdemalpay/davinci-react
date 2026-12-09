@@ -10,6 +10,14 @@ export function formatAsLocalDate(dateString: string) {
   return format(adjustedDate, "dd/MM/yyyy");
 }
 
+// "dd/MM/yyyy" -> yyyyMMdd number, so table columns showing that format can
+// sort chronologically instead of alphabetically. Empty input stays empty.
+export function localDateSortValue(formatted?: string): number | "" {
+  if (!formatted) return "";
+  const [day, month, year] = formatted.split("/");
+  return Number(`${year}${month}${day}`);
+}
+
 export function convertDateFormat(dateStr: string) {
   const parts = dateStr.split("-"); // Split the date by '-'
   return `${parts[2]}-${parts[1]}-${parts[0]}`; // Reformat to 'YYYY-MM-DD'
