@@ -2,9 +2,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { differenceInMinutes, format } from "date-fns";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { HiOutlineTrash } from "react-icons/hi2";
+import { HiArrowPath } from "react-icons/hi2";
 import { IoCheckmark, IoCloseOutline } from "react-icons/io5";
-import { toast } from "react-toastify";
 import { useGeneralContext } from "../../context/General.context";
 import { useOrderContext } from "../../context/Order.context";
 import { useUserContext } from "../../context/User.context";
@@ -24,8 +23,8 @@ import { useGetSellLocations } from "../../utils/api/location";
 import { useGetAllCategories } from "../../utils/api/menu/category";
 import { useGetAllMenuItems } from "../../utils/api/menu/menu-item";
 import {
-  useCancelShopifyOrderMutation,
   useGetOrders,
+  useSyncShopifyOrderMutation,
 } from "../../utils/api/order/order";
 import { useGetOrderDiscounts } from "../../utils/api/order/orderDiscount";
 import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledCondition";
@@ -34,12 +33,11 @@ import { useGetUsersMinimal } from "../../utils/api/user";
 import { getItem } from "../../utils/getItem";
 import { isActionDisabled } from "../../utils/permissions";
 import OrderPaymentModal from "../orders/orderPayment/OrderPaymentModal";
-import GenericAddEditPanel from "../panelComponents/FormElements/GenericAddEditPanel";
 import GenericTable from "../panelComponents/Tables/GenericTable";
 import { QuickDateRangeFilter } from "../common/QuickDateRangeFilter";
 import ButtonFilter from "../panelComponents/common/ButtonFilter";
 import SwitchButton from "../panelComponents/common/SwitchButton";
-import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
+import { InputTypes } from "../panelComponents/shared/types";
 
 const formatShopifyAddress = (address?: {
   address1?: string;
@@ -105,14 +103,12 @@ const ShopifyOrders = () => {
   const categories = useGetAllCategories();
   const [rowToAction, setRowToAction] = useState<any>({});
   const discounts = useGetOrderDiscounts();
-  const { mutate: cancelShopifyOrder } = useCancelShopifyOrderMutation();
-  const [cancelForm, setCancelForm] = useState({ quantity: 1 });
+  const { mutate: syncShopifyOrder } = useSyncShopifyOrderMutation();
   const [showShopifyExtraColumns, setShowShopifyExtraColumns] =
     useState(false);
   const [isOrderPaymentModalOpen, setIsOrderPaymentModalOpen] = useState(false);
   const { setExpandedRows } = useGeneralContext();
   const { resetOrderContext } = useOrderContext();
-  const [isCancelOrderModalOpen, setIsCancelOrderModalOpen] = useState(false);
   const tables = useGetTables();
   const items = useGetAllMenuItems();
   const { user } = useUserContext();
@@ -569,27 +565,6 @@ const ShopifyOrders = () => {
     [rowKeys]
   );
 
-  const cancelInputs = useMemo(
-    () => [
-      {
-        type: InputTypes.NUMBER,
-        formKey: "quantity",
-        label: t("Quantity"),
-        placeholder: t("Quantity"),
-        minNumber: 1,
-        required: true,
-        isNumberButtonsActive: true,
-        isOnClearActive: false,
-      },
-    ],
-    [t]
-  );
-
-  const cancelFormKeys = useMemo(
-    () => [{ key: "quantity", type: FormKeyTypeEnum.NUMBER }],
-    []
-  );
-
   const filterPanelInputs = useMemo(
     () => [
       {
@@ -884,41 +859,11 @@ const ShopifyOrders = () => {
   const collapsibleActions = useMemo(
     () => [
       {
-        name: t("Cancel"),
-        icon: <HiOutlineTrash />,
-        setRow: setRowToAction,
-        className: "text-red-500 cursor-pointer text-2xl  ",
-        modal: rowToAction ? (
-          <GenericAddEditPanel
-            isOpen={isCancelOrderModalOpen}
-            topClassName="flex flex-col gap-2 "
-            close={() => setIsCancelOrderModalOpen(false)}
-            inputs={cancelInputs}
-            formKeys={cancelFormKeys}
-            setForm={setCancelForm}
-            submitItem={cancelShopifyOrder as any}
-            constantValues={{
-              status: rowToAction.status,
-              paidQuantity: rowToAction.paidQuantity,
-            }}
-            submitFunction={() => {
-              if (cancelForm.quantity > rowToAction.quantity) {
-                toast.error(
-                  t("Quantity cannot be greater than the order quantity.")
-                );
-                return;
-              }
-              cancelShopifyOrder({
-                shopifyOrderLineItemId: rowToAction.shopifyOrderLineItemId,
-                quantity: cancelForm.quantity,
-              });
-            }}
-            isEditMode={false}
-          />
-        ) : null,
-        isModal: true,
-        isModalOpen: isCancelOrderModalOpen,
-        setIsModal: setIsCancelOrderModalOpen,
+        name: t("Sync with Shopify"),
+        icon: <HiArrowPath />,
+        className: "text-blue-500 cursor-pointer text-2xl",
+        isModal: false,
+        onClick: (row: Order) => syncShopifyOrder(row.shopifyOrderId as string),
         isDisabled: isActionDisabled(
           shopifyOrdersPageDisabledCondition,
           ActionEnum.DELETE,
@@ -926,17 +871,7 @@ const ShopifyOrders = () => {
         ),
       },
     ],
-    [
-      t,
-      rowToAction,
-      isCancelOrderModalOpen,
-      cancelInputs,
-      cancelFormKeys,
-      cancelForm,
-      cancelShopifyOrder,
-      shopifyOrdersPageDisabledCondition,
-      user,
-    ]
+    [t, syncShopifyOrder, shopifyOrdersPageDisabledCondition, user]
   );
 
   return (

@@ -2865,5 +2865,9 @@
   "All box labels of this game must be reprinted after the change": "Değişiklikten sonra bu oyunun bütün kutu etiketleri yeniden basılmalı",
   "Without expansion": "Ek paketsiz",
   "Short code is already used by another game": "Bu kısaltma başka bir oyunda kullanılıyor",
-  "Short code must be 2-5 letters or digits": "Kısaltma 2-5 harf ya da rakam olmalı"
+  "Short code must be 2-5 letters or digits": "Kısaltma 2-5 harf ya da rakam olmalı",
+  "Sync with Shopify": "Shopify ile senkronla",
+  "Order is already in sync with Shopify": "Sipariş Shopify ile zaten uyumlu",
+  "Synced with Shopify: {{cancelled}} cancelled, {{added}} added": "Shopify ile senkronlandı: {{cancelled}} iptal, {{added}} eklendi",
+  "Collection amount ({{panelAmount}}) differs from Shopify net payment ({{shopifyNetPayment}})": "Tahsilat tutarı ({{panelAmount}}) Shopify net ödemesinden ({{shopifyNetPayment}}) farklı"
 }
