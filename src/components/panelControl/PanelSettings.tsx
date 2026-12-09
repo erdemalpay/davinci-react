@@ -37,6 +37,16 @@ const PanelSettings = () => {
           createPanelSettings({ isVisitEntryDisabled: value });
         }}
       />
+      <TextInput
+        type={InputTypes.CHECKBOX}
+        label={t("Enable MeepLeo Assistant")}
+        placeholder={t("Enable MeepLeo Assistant")}
+        isTopFlexRow={true}
+        value={panelSettigns?.isAssistantEnabled ?? false}
+        onChange={(value) => {
+          createPanelSettings({ isAssistantEnabled: value });
+        }}
+      />
       <GenericButton
         variant={isConnected ? "secondary" : "primary"}
         size="sm"

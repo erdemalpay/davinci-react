@@ -1171,6 +1171,7 @@ export type PanelSettings = {
   _id: number;
   isHoliday: boolean;
   isVisitEntryDisabled: boolean;
+  isAssistantEnabled: boolean;
 };
 
 export type StyleDto = {
