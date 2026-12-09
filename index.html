@@ -25,6 +25,57 @@
       Learn how to configure a non-root public URL by running `npm run build`.
     -->
     <title>Da Vinci Board Game</title>
+    <script>
+      // If a hashed /assets/ file fails to load (e.g. a 404 served while a
+      // deploy was propagating, which the browser then caches for a year because
+      // of the immutable Cache-Control), refetch it bypassing the cache and
+      // reload once instead of leaving a white screen.
+      (function () {
+        var KEY = "assetRecoveryReloaded";
+        function recover(url) {
+          var done = {};
+          try {
+            done = JSON.parse(sessionStorage.getItem(KEY) || "{}");
+          } catch (e) {}
+          if (done[url]) return;
+          done[url] = 1;
+          try {
+            sessionStorage.setItem(KEY, JSON.stringify(done));
+          } catch (e) {}
+          var reload = function () {
+            window.location.reload();
+          };
+          if (window.fetch) {
+            fetch(url, { cache: "reload" }).then(reload, reload);
+          } else {
+            reload();
+          }
+        }
+        window.addEventListener(
+          "error",
+          function (event) {
+            var el = event.target;
+            var url = el && (el.src || el.href);
+            if (
+              url &&
+              (el.tagName === "SCRIPT" || el.tagName === "LINK") &&
+              url.indexOf("/assets/") !== -1
+            ) {
+              recover(url);
+            }
+          },
+          true
+        );
+        window.addEventListener("vite:preloadError", function (event) {
+          var url = String((event.payload && event.payload.message) || "");
+          var match = url.match(/https?:\/\/\S+\/assets\/[^\s'"]+/);
+          if (match) {
+            event.preventDefault();
+            recover(match[0]);
+          }
+        });
+      })();
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
