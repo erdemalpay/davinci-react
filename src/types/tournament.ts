@@ -84,6 +84,9 @@ export interface Tournament {
   mainNote?: string; // yalnızca asillere, kayıttan sonra ve mailde gösterilir
   waitlistNote?: string; // yalnızca yedeklere, kayıttan sonra ve mailde gösterilir
   secondaryLogoUrl?: string; // canlı turnuva ekranında Da Vinci logosunun yanında gösterilir
+  // only on the panel list (GET /tournaments)
+  registrationCount?: number;
+  participantCount?: number;
 }
 
 // Yedek listesinde kişiye bildirilen yer (backend ListStatus)
