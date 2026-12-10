@@ -49,7 +49,6 @@ type DayEntry = {
 type PersonRow = {
   userId: string;
   name: string;
-  color: string;
   days: Map<string, DayEntry>;
   full: number;
   part: number;
@@ -146,7 +145,6 @@ export default function MonthlyShiftOverview() {
             row = {
               userId,
               name: user.name,
-              color: user.role?.color || FALLBACK_COLOR,
               days: new Map(),
               full: 0,
               part: 0,
@@ -364,8 +362,8 @@ export default function MonthlyShiftOverview() {
                                 }`}
                                 style={
                                   entry.isPartTime
-                                    ? { borderColor: person.color }
-                                    : { backgroundColor: person.color }
+                                    ? { borderColor: group.color }
+                                    : { backgroundColor: group.color }
                                 }
                               />
                             ))}
