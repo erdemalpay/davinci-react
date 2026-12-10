@@ -30,8 +30,18 @@ const ROLE_ORDER: number[] = [
   RoleEnum.SERVICE,
 ];
 
+// Roles shown inside another role's group: game managers work the floor as
+// game masters, the bar chef works as a barista (except outside-operation
+// days, which are shown but not counted).
+const GROUP_AS: Record<number, number> = {
+  [RoleEnum.GAMEMANAGER]: RoleEnum.GAMEMASTER,
+  [RoleEnum.BARCHEF]: RoleEnum.BARISTA,
+};
+
 type DayEntry = {
   isPartTime: boolean;
+  // every shift that day is outside operation: shown, not counted
+  isOutside: boolean;
   // "14:10–00:10" for each shift the person has that day, shown on hover
   hours: string[];
 };
@@ -42,6 +52,7 @@ type PersonRow = {
   days: Map<string, DayEntry>;
   full: number;
   part: number;
+  outside: number;
 };
 
 type RoleGroup = {
@@ -122,6 +133,7 @@ export default function MonthlyShiftOverview() {
         const isPartTime =
           definedSlots.get(`${slot.shift}-${slot.shiftEndHour ?? ""}`) ??
           isShortShift(slot.shift, slot.shiftEndHour);
+        const outsideUsers = slot.outsideOperationUsers ?? [];
         const hours = slot.shiftEndHour
           ? `${slot.shift}–${slot.shiftEndHour}`
           : slot.shift;
@@ -130,35 +142,55 @@ export default function MonthlyShiftOverview() {
           if (!user) continue;
           let row = rows.get(userId);
           if (!row) {
-            row = { userId, name: user.name, days: new Map(), full: 0, part: 0 };
+            row = {
+              userId,
+              name: user.name,
+              days: new Map(),
+              full: 0,
+              part: 0,
+              outside: 0,
+            };
             rows.set(userId, row);
           }
+          const isOutside = outsideUsers.includes(userId);
           const prev = row.days.get(record.day);
           if (!prev) {
-            row.days.set(record.day, { isPartTime, hours: [hours] });
+            row.days.set(record.day, { isPartTime, isOutside, hours: [hours] });
           } else {
             prev.hours.push(hours);
             // A full-time slot on the same day makes it a full-time day.
             prev.isPartTime = prev.isPartTime && isPartTime;
+            prev.isOutside = prev.isOutside && isOutside;
           }
         }
       }
     }
 
+    const roleInfo = new Map<number, { name: string; color: string }>();
+    for (const u of users ?? []) {
+      if (u.role && !roleInfo.has(u.role._id)) {
+        roleInfo.set(u.role._id, {
+          name: u.role.name,
+          color: u.role.color || FALLBACK_COLOR,
+        });
+      }
+    }
     const byRole = new Map<number, RoleGroup>();
     for (const row of rows.values()) {
       row.days.forEach((entry) => {
-        if (entry.isPartTime) row.part += 1;
+        if (entry.isOutside) row.outside += 1;
+        else if (entry.isPartTime) row.part += 1;
         else row.full += 1;
       });
-      const role = userMap.get(row.userId)?.role;
-      const roleId = role?._id ?? 0;
+      const ownRoleId = userMap.get(row.userId)?.role?._id ?? 0;
+      const roleId = GROUP_AS[ownRoleId] ?? ownRoleId;
       let group = byRole.get(roleId);
       if (!group) {
+        const info = roleInfo.get(roleId);
         group = {
           roleId,
-          name: role?.name ?? "-",
-          color: role?.color || FALLBACK_COLOR,
+          name: info?.name ?? "-",
+          color: info?.color ?? FALLBACK_COLOR,
           people: [],
         };
         byRole.set(roleId, group);
@@ -176,7 +208,7 @@ export default function MonthlyShiftOverview() {
       );
     }
     return result;
-  }, [shifts, userMap, locationId, definedSlots]);
+  }, [shifts, users, userMap, locationId, definedSlots]);
 
   const today = new Date();
   const dayKeys = days.map((d) => format(d, "yyyy-MM-dd"));
@@ -224,6 +256,10 @@ export default function MonthlyShiftOverview() {
           <span className="flex items-center gap-1">
             <span className="inline-block w-3 h-3 rounded-sm border-2 border-gray-600 bg-white" />
             {t("Part Time")}
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="inline-block w-3 h-3 rounded-sm border-2 border-dashed border-gray-400 bg-gray-100" />
+            {t("Outside operation")}
           </span>
         </div>
         <div className="flex gap-2 flex-wrap">
@@ -278,7 +314,7 @@ export default function MonthlyShiftOverview() {
                     let part = 0;
                     for (const person of group.people) {
                       const entry = person.days.get(dayKeys[idx]);
-                      if (!entry) continue;
+                      if (!entry || entry.isOutside) continue;
                       if (entry.isPartTime) part += 1;
                       else full += 1;
                     }
@@ -316,18 +352,21 @@ export default function MonthlyShiftOverview() {
                               : undefined
                           }
                         >
-                          {entry && (
-                            <span
-                              className={`mx-auto block w-4 h-4 rounded-sm ${
-                                entry.isPartTime ? "border-2 bg-white" : ""
-                              }`}
-                              style={
-                                entry.isPartTime
-                                  ? { borderColor: group.color }
-                                  : { backgroundColor: group.color }
-                              }
-                            />
-                          )}
+                          {entry &&
+                            (entry.isOutside ? (
+                              <span className="mx-auto block w-4 h-4 rounded-sm border-2 border-dashed border-gray-400 bg-gray-100" />
+                            ) : (
+                              <span
+                                className={`mx-auto block w-4 h-4 rounded-sm ${
+                                  entry.isPartTime ? "border-2 bg-white" : ""
+                                }`}
+                                style={
+                                  entry.isPartTime
+                                    ? { borderColor: group.color }
+                                    : { backgroundColor: group.color }
+                                }
+                              />
+                            ))}
                         </td>
                       );
                     })}
@@ -337,6 +376,12 @@ export default function MonthlyShiftOverview() {
                         <span className="text-gray-400">
                           {" "}
                           ({person.part} {t("Part Time").toLowerCase()})
+                        </span>
+                      )}
+                      {person.outside > 0 && (
+                        <span className="text-gray-400">
+                          {" "}
+                          (+{person.outside} {t("Outside operation").toLowerCase()})
                         </span>
                       )}
                     </td>
