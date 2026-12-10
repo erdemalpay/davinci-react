@@ -1704,6 +1704,7 @@ const Tables = () => {
         (a) =>
           a.date === selectedDate &&
           !a.isCompleted &&
+          !a.isCancelled &&
           a.location === selectedLocationId
       )
       .sort((a, b) => a.hour.localeCompare(b.hour));
