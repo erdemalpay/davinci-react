@@ -2,20 +2,18 @@ import {
   addDays,
   addMonths,
   endOfMonth,
-  endOfWeek,
   format,
+  getDay,
   isSameDay,
-  isSameMonth,
   startOfMonth,
-  startOfWeek,
   subMonths,
 } from "date-fns";
 import { enUS, tr } from "date-fns/locale";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IoChevronBack, IoChevronForward } from "react-icons/io5";
 import { useLocationContext } from "../../context/Location.context";
-import { LocationShiftType } from "../../types";
+import { LocationShiftType, RoleEnum } from "../../types";
 import { useGetStoreLocations } from "../../utils/api/location";
 import { useGetShifts } from "../../utils/api/shift";
 import { useGetUsersMinimal } from "../../utils/api/user";
@@ -23,12 +21,34 @@ import ButtonFilter from "../panelComponents/common/ButtonFilter";
 
 const FALLBACK_COLOR = "#6B7280";
 
-type DayPerson = {
-  userId: string;
-  start: number;
+// Role groups top to bottom; any other role comes after these, by id.
+const ROLE_ORDER: number[] = [
+  RoleEnum.GAMEMASTER,
+  RoleEnum.GAMEMANAGER,
+  RoleEnum.BARCHEF,
+  RoleEnum.BARISTA,
+  RoleEnum.SERVICE,
+];
+
+type DayEntry = {
   isPartTime: boolean;
   // "14:10–00:10" for each shift the person has that day, shown on hover
   hours: string[];
+};
+
+type PersonRow = {
+  userId: string;
+  name: string;
+  days: Map<string, DayEntry>;
+  full: number;
+  part: number;
+};
+
+type RoleGroup = {
+  roleId: number;
+  name: string;
+  color: string;
+  people: PersonRow[];
 };
 
 const toMinutes = (hour: string) => {
@@ -47,9 +67,15 @@ const isShortShift = (start: string, end?: string) => {
   return length > 0 && length < PART_TIME_MAX_MINUTES;
 };
 
-// The whole month on one screen: each day lists who works, in the order they
-// arrive, without hours (hover shows them). People on a part-time shift (by
-// the location's shift definition, else by length) are shown as outlined names.
+const roleRank = (roleId: number) => {
+  const idx = ROLE_ORDER.indexOf(roleId);
+  return idx === -1 ? ROLE_ORDER.length + roleId : idx;
+};
+
+// The month as a roster: one row per person (grouped by role), one column per
+// day. A filled box is a full-time shift, an outlined box a part-time one;
+// hover shows the hours. Each role's header row shows how many of them work
+// that day as "full+part".
 export default function MonthlyShiftOverview() {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith("tr") ? tr : enUS;
@@ -59,13 +85,18 @@ export default function MonthlyShiftOverview() {
   const [locationId, setLocationId] = useState<number>(globalLocationId);
   const users = useGetUsersMinimal();
 
-  const gridStart = startOfWeek(month, { weekStartsOn: 1 });
-  const gridEnd = endOfWeek(endOfMonth(month), { weekStartsOn: 1 });
+  const monthEnd = endOfMonth(month);
   const shifts = useGetShifts(
-    format(gridStart, "yyyy-MM-dd"),
-    format(gridEnd, "yyyy-MM-dd"),
+    format(month, "yyyy-MM-dd"),
+    format(monthEnd, "yyyy-MM-dd"),
     locationId
   );
+
+  const days = useMemo(() => {
+    const list: Date[] = [];
+    for (let d = month; d <= monthEnd; d = addDays(d, 1)) list.push(d);
+    return list;
+  }, [month, monthEnd]);
 
   const userMap = useMemo(
     () => new Map((users ?? []).map((u) => [u._id, u])),
@@ -83,14 +114,11 @@ export default function MonthlyShiftOverview() {
     );
   }, [locations, locationId]);
 
-  // day -> people sorted by their earliest start that day
-  const peopleByDay = useMemo(() => {
-    const result = new Map<string, DayPerson[]>();
+  const groups = useMemo(() => {
+    const rows = new Map<string, PersonRow>();
     for (const record of shifts ?? []) {
       if ((record.location ?? -1) !== locationId) continue;
-      const byUser = new Map<string, DayPerson>();
       for (const slot of record.shifts ?? []) {
-        const start = toMinutes(slot.shift);
         const isPartTime =
           definedSlots.get(`${slot.shift}-${slot.shiftEndHour ?? ""}`) ??
           isShortShift(slot.shift, slot.shiftEndHour);
@@ -98,38 +126,73 @@ export default function MonthlyShiftOverview() {
           ? `${slot.shift}–${slot.shiftEndHour}`
           : slot.shift;
         for (const userId of slot.user ?? []) {
-          const prev = byUser.get(userId);
+          const user = userMap.get(userId);
+          if (!user) continue;
+          let row = rows.get(userId);
+          if (!row) {
+            row = { userId, name: user.name, days: new Map(), full: 0, part: 0 };
+            rows.set(userId, row);
+          }
+          const prev = row.days.get(record.day);
           if (!prev) {
-            byUser.set(userId, { userId, start, isPartTime, hours: [hours] });
+            row.days.set(record.day, { isPartTime, hours: [hours] });
           } else {
             prev.hours.push(hours);
             // A full-time slot on the same day makes it a full-time day.
             prev.isPartTime = prev.isPartTime && isPartTime;
-            prev.start = Math.min(prev.start, start);
           }
         }
       }
-      const people = Array.from(byUser.values())
-        .filter((p) => userMap.has(p.userId))
-        .sort(
-          (a, b) =>
-            a.start - b.start ||
-            (userMap.get(a.userId)?.name ?? "").localeCompare(
-              userMap.get(b.userId)?.name ?? "",
-              "tr"
-            )
-        );
-      result.set(record.day, people);
+    }
+
+    const byRole = new Map<number, RoleGroup>();
+    for (const row of rows.values()) {
+      row.days.forEach((entry) => {
+        if (entry.isPartTime) row.part += 1;
+        else row.full += 1;
+      });
+      const role = userMap.get(row.userId)?.role;
+      const roleId = role?._id ?? 0;
+      let group = byRole.get(roleId);
+      if (!group) {
+        group = {
+          roleId,
+          name: role?.name ?? "-",
+          color: role?.color || FALLBACK_COLOR,
+          people: [],
+        };
+        byRole.set(roleId, group);
+      }
+      group.people.push(row);
+    }
+    const result = Array.from(byRole.values()).sort(
+      (a, b) => roleRank(a.roleId) - roleRank(b.roleId)
+    );
+    for (const group of result) {
+      group.people.sort(
+        (a, b) =>
+          b.full + b.part - (a.full + a.part) ||
+          a.name.localeCompare(b.name, "tr")
+      );
     }
     return result;
   }, [shifts, userMap, locationId, definedSlots]);
 
-  const days: Date[] = [];
-  for (let d = gridStart; d <= gridEnd; d = addDays(d, 1)) days.push(d);
-  const weekDayNames = days
-    .slice(0, 7)
-    .map((d) => format(d, "EEE", { locale }));
   const today = new Date();
+  const dayKeys = days.map((d) => format(d, "yyyy-MM-dd"));
+  const isWeekend = (d: Date) => getDay(d) === 0 || getDay(d) === 6;
+  const isMonday = (d: Date) => getDay(d) === 1;
+
+  const columnClass = (d: Date, idx: number) =>
+    [
+      "border-b border-gray-200 text-center",
+      idx > 0 && isMonday(d) ? "border-l-2 border-l-gray-400" : "border-l",
+      isSameDay(d, today)
+        ? "bg-yellow-50"
+        : isWeekend(d)
+        ? "bg-gray-50"
+        : "",
+    ].join(" ");
 
   return (
     <div className="w-[98%] mx-auto my-4 flex flex-col gap-3">
@@ -176,58 +239,113 @@ export default function MonthlyShiftOverview() {
         </div>
       </div>
 
-      <div className="grid grid-cols-7 border-l border-t border-gray-200 text-xs">
-        {weekDayNames.map((name) => (
-          <div
-            key={name}
-            className="border-r border-b border-gray-200 bg-gray-50 py-1 text-center font-semibold capitalize"
-          >
-            {name}
-          </div>
-        ))}
-        {days.map((day) => {
-          const inMonth = isSameMonth(day, month);
-          const people = peopleByDay.get(format(day, "yyyy-MM-dd")) ?? [];
-          return (
-            <div
-              key={day.toISOString()}
-              className={`border-r border-b border-gray-200 p-1 min-h-[4.5rem] ${
-                !inMonth ? "bg-gray-50 opacity-50" : ""
-              } ${isSameDay(day, today) ? "bg-yellow-50" : ""}`}
-            >
-              <div className="text-right text-[11px] font-semibold text-gray-500">
-                {format(day, "d")}
-              </div>
-              <div className="flex flex-col gap-0.5">
-                {people.map((person, idx) => {
-                  const user = userMap.get(person.userId);
-                  if (!user) return null;
-                  const color = user.role?.color || FALLBACK_COLOR;
-                  const isPartTime = person.isPartTime;
-                  // a thin gap marks where a later arrival group starts
-                  const newGroup =
-                    idx > 0 && people[idx - 1].start !== person.start;
-                  return (
+      <div className="overflow-x-auto border border-gray-200 rounded">
+        <table className="w-full border-collapse text-xs min-w-[56rem]">
+          <thead>
+            <tr>
+              <th className="sticky left-0 z-10 bg-white border-b border-gray-200 px-2 py-1 text-left w-28" />
+              {days.map((d, idx) => (
+                <th
+                  key={dayKeys[idx]}
+                  className={`${columnClass(d, idx)} py-1 font-normal`}
+                >
+                  <div className="font-semibold text-gray-800">
+                    {format(d, "d")}
+                  </div>
+                  <div className="text-[10px] text-gray-500 capitalize">
+                    {format(d, "EEEEEE", { locale })}
+                  </div>
+                </th>
+              ))}
+              <th className="border-b border-l border-gray-200 px-2 text-gray-500 font-normal">
+                {t("Total")}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {groups.map((group) => (
+              <Fragment key={group.roleId}>
+                <tr className="bg-gray-100">
+                  <td className="sticky left-0 z-10 bg-gray-100 border-b border-gray-200 px-2 py-1 font-semibold">
                     <span
-                      key={person.userId}
-                      className={`truncate rounded px-1 leading-tight ${
-                        newGroup ? "mt-1" : ""
-                      } ${isPartTime ? "border-2 bg-white" : "text-white"}`}
-                      style={
-                        isPartTime
-                          ? { borderColor: color, color }
-                          : { backgroundColor: color }
-                      }
-                      title={`${user.name} · ${person.hours.join(", ")}`}
-                    >
-                      {user.name}
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
+                      className="inline-block w-2 h-2 rounded-full mr-1.5 align-middle"
+                      style={{ backgroundColor: group.color }}
+                    />
+                    {group.name}
+                  </td>
+                  {days.map((d, idx) => {
+                    let full = 0;
+                    let part = 0;
+                    for (const person of group.people) {
+                      const entry = person.days.get(dayKeys[idx]);
+                      if (!entry) continue;
+                      if (entry.isPartTime) part += 1;
+                      else full += 1;
+                    }
+                    return (
+                      <td
+                        key={dayKeys[idx]}
+                        className={`${columnClass(d, idx)} bg-gray-100 text-[10px] font-semibold text-gray-600 whitespace-nowrap`}
+                      >
+                        {full + part === 0
+                          ? ""
+                          : part > 0
+                          ? `${full}+${part}`
+                          : full}
+                      </td>
+                    );
+                  })}
+                  <td className="border-b border-l border-gray-200 bg-gray-100" />
+                </tr>
+                {group.people.map((person) => (
+                  <tr key={person.userId} className="hover:bg-blue-50/40">
+                    <td className="sticky left-0 z-10 bg-white border-b border-gray-200 px-2 py-0.5 truncate max-w-[7rem]">
+                      {person.name}
+                    </td>
+                    {days.map((d, idx) => {
+                      const entry = person.days.get(dayKeys[idx]);
+                      return (
+                        <td
+                          key={dayKeys[idx]}
+                          className={`${columnClass(d, idx)} py-0.5`}
+                          title={
+                            entry
+                              ? `${person.name} · ${format(d, "d MMM", {
+                                  locale,
+                                })} · ${entry.hours.join(", ")}`
+                              : undefined
+                          }
+                        >
+                          {entry && (
+                            <span
+                              className={`mx-auto block w-4 h-4 rounded-sm ${
+                                entry.isPartTime ? "border-2 bg-white" : ""
+                              }`}
+                              style={
+                                entry.isPartTime
+                                  ? { borderColor: group.color }
+                                  : { backgroundColor: group.color }
+                              }
+                            />
+                          )}
+                        </td>
+                      );
+                    })}
+                    <td className="border-b border-l border-gray-200 px-2 text-center whitespace-nowrap text-gray-700">
+                      {person.full + person.part}
+                      {person.part > 0 && (
+                        <span className="text-gray-400">
+                          {" "}
+                          ({person.part} {t("Part Time").toLowerCase()})
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );
