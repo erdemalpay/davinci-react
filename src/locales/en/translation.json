@@ -2230,6 +2230,7 @@
   "Registration status": "Registration status",
   "CheckInQrDescription": "Show this QR at the entrance on tournament day.",
   "Save QR to Gallery": "Save QR to Gallery",
+  "The QR is saved to Downloads, if not take a screenshot": "The QR is saved to your Downloads folder. If it is not, take a screenshot.",
   "The same QR was sent to your email": "The same QR was sent to your email",
   "Undo": "Undo",
   "Similar Name": "Similar Name",

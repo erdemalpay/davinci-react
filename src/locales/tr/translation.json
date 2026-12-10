@@ -2238,6 +2238,7 @@
   "Registration status": "Kayıt durumunuz",
   "CheckInQrDescription": "Turnuva günü girişte bu QR'ı göster.",
   "Save QR to Gallery": "QR'ı galeriye kaydet",
+  "The QR is saved to Downloads, if not take a screenshot": "QR, İndirilenler klasörüne kaydedilir. İnmezse ekran görüntüsü alın.",
   "The same QR was sent to your email": "Aynı QR mailine de gönderildi",
   "Undo": "Geri al",
   "Similar Name": "Benzer İsim",

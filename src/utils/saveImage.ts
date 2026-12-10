@@ -24,9 +24,12 @@ export const shareImage = async (dataUrl: string, fileName: string) => {
   await navigator.share({ files: [file] }).catch(() => undefined);
 };
 
-// Telefonda paylaş menüsü açılır ("Resmi Kaydet" ile galeriye gider); desteklemeyen
+export const isAndroid = () => /android/i.test(navigator.userAgent);
+
+// iPhone'da paylaş menüsü açılır ("Resmi Kaydet" ile galeriye gider). Android'in
+// paylaş menüsünde kaydetme seçeneği olmadığı için orada ve paylaşmayı desteklemeyen
 // tarayıcıda resim indirilir
 export const saveImage = (dataUrl: string, fileName: string) =>
-  canShareImage()
+  canShareImage() && !isAndroid()
     ? shareImage(dataUrl, fileName)
     : downloadImage(dataUrl, fileName);
