@@ -81,6 +81,8 @@ const TournamentTable = ({ onSelectTournament }: Props) => {
     { key: t("Game"), isSortable: false },
     { key: t("Format"), isSortable: false },
     { key: t("Status"), isSortable: false },
+    { key: t("Registrations"), isSortable: true },
+    { key: t("Participants"), isSortable: true },
     { key: t("Registration Open"), isSortable: false },
     { key: t("Registration Links"), isSortable: false },
     { key: t("Actions"), isSortable: false },
@@ -115,6 +117,8 @@ const TournamentTable = ({ onSelectTournament }: Props) => {
       key: "status",
       node: (row: Tournament) => statusLabels[row.status],
     },
+    { key: "registrationCount" },
+    { key: "participantCount" },
     {
       key: "isRegistrationOpen",
       node: (row: Tournament) => (
