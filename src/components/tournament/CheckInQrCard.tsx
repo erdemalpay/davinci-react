@@ -2,7 +2,7 @@ import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { loadImage } from "../../utils/loadImage";
-import { saveImage } from "../../utils/saveImage";
+import { isAndroid, saveImage } from "../../utils/saveImage";
 
 interface Props {
   code: string;
@@ -86,6 +86,11 @@ const CheckInQrCard = (props: Props) => {
       >
         {t("Save QR to Gallery")}
       </button>
+      {isAndroid() && (
+        <p className="text-xs text-gray-500">
+          {t("The QR is saved to Downloads, if not take a screenshot")}
+        </p>
+      )}
       <p className="text-xs text-gray-500">
         {t("The same QR was sent to your email")}
       </p>
