@@ -9,6 +9,7 @@ import StatusScreen from "../components/common/StatusScreen";
 import CheckInQrCard from "../components/tournament/CheckInQrCard";
 import RegistrationNote from "../components/tournament/RegistrationNote";
 import { RegistrationSource } from "../types/tournament";
+import { formatPhone } from "../utils/formatPhone";
 import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 import {
   registerTournament,
@@ -176,11 +177,11 @@ const TournamentRegister = () => {
             inputMode="tel"
             autoComplete="tel"
             required
-            pattern="[0-9 +()-]{10,}"
+            pattern="[2-9]\d{2} \d{3} \d{2} \d{2}|\+\d{8,15}"
             title={t("Enter a valid phone number")}
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="05XX XXX XX XX"
+            onChange={(e) => setPhone(formatPhone(e.target.value))}
+            placeholder="5XX XXX XX XX"
             className={inputClassName}
           />
         </div>
