@@ -567,6 +567,10 @@ export const busyStateLabels: Record<BreakTypeEnum, string> = {
 export const isBarista = (role?: number) =>
   role === RoleEnum.BARISTA || role === RoleEnum.BARCHEF;
 
+// Farm Burger (KITCHEN2) ve Kovada Pilav (KITCHEN3) kişi değil, mutfak ekranı hesabı
+export const isPartnerKitchen = (role?: number) =>
+  role === RoleEnum.KITCHEN2 || role === RoleEnum.KITCHEN3;
+
 export const breakTypeOf = (breakRecord?: { type?: BreakTypeEnum }) =>
   breakRecord?.type ?? BreakTypeEnum.BREAK;
 

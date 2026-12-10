@@ -1,5 +1,6 @@
 import { subMonths } from "date-fns";
 import { useState } from "react";
+import { isPartnerKitchen } from "../../types";
 import { useGetReleaseNotes } from "../../utils/api/panelControl/releaseNote";
 import { useGetUser } from "../../utils/api/user";
 import { getSeenReleaseIds } from "../../utils/onboardingStorage";
@@ -12,6 +13,7 @@ export function OnboardingModalWrapper() {
   const [dismissed, setDismissed] = useState(false);
 
   if (!allReleases || !user?._id) return null;
+  if (isPartnerKitchen(user.role?._id)) return null;
 
   const seen = getSeenReleaseIds(user._id);
   const userStart = user.jobStartDate ? new Date(user.jobStartDate) : null;
