@@ -38,6 +38,7 @@ import {
   ButtonCallType,
   ButtonCallTypeEnum,
   DisabledConditionEnum,
+  isPartnerKitchen,
 } from "../types";
 
 const BAR_CALL_TABLE_NAME = "44";
@@ -87,6 +88,8 @@ function Orders() {
     useState<MinimalUser | null>(null);
   const currentActionUser = selectedActionUser || user;
   const actionUserOptions = useMemo(() => {
+    // Farm / Kovada Pilav ekranında personel seçilmez, işlemler o hesabın adına yazılır
+    if (user && isPartnerKitchen(user.role?._id)) return [user];
     const activeVisitUsers = getActiveUserIds(
       visits,
       users,
