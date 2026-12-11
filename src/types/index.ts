@@ -946,6 +946,7 @@ export enum ActionEnum {
   OPENBACK = "openback",
   SHOW_INACTIVE_ELEMENTS = "show_inactive_elements",
   SHOW_COMPLETED_ACTIVITIES = "show_completed_activities",
+  SHOW_CANCELLED_ACTIVITIES = "show_cancelled_activities",
   SHOW_EXPIRED_MEMBERSHIPS = "show_expired_memberships",
   SET_USED = "set_used",
   SET_UNUSED = "set_unused",
@@ -1224,6 +1225,8 @@ export type CafeActivity = {
   complimentary?: string;
   contact: string;
   isCompleted?: boolean;
+  isCancelled?: boolean;
+  cancelNote?: string;
 };
 export type MonthlyActivity = {
   _id: number;
