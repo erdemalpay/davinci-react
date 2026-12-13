@@ -123,13 +123,23 @@ const GameMasterSummary = ({ userId }: Props) => {
         title: t("Middleman days"),
         dates: middlemanShare?.dates ?? [],
         note: middlemanShare?.workedSeconds
-          ? t("MiddlemanTimeShare", {
-              middleman: formatHoursMinutes(middlemanShare.seconds),
-              worked: formatHoursMinutes(middlemanShare.workedSeconds),
-              percent: Math.round(
-                (middlemanShare.seconds / middlemanShare.workedSeconds) * 100
-              ),
-            })
+          ? [
+              t("MiddlemanTimeShare", {
+                middleman: formatHoursMinutes(middlemanShare.seconds),
+                worked: formatHoursMinutes(middlemanShare.workedSeconds),
+                percent: Math.round(
+                  (middlemanShare.seconds / middlemanShare.workedSeconds) * 100
+                ),
+              }),
+              middlemanShare.gameWeight && middlemanShare.gameWeight > 1
+                ? t("MiddlemanGameWeight", {
+                    games: middlemanShare.knownGames,
+                    weight: middlemanShare.gameWeight.toFixed(2),
+                  })
+                : undefined,
+            ]
+              .filter(Boolean)
+              .join(" · ")
           : undefined,
       },
     ];
