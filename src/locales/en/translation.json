@@ -2852,5 +2852,8 @@
   "Neotroy Game": "Neotroy Game",
   "Neotroy Games": "Neotroy Games",
   "Out of Stock Days (Depot)": "Out of Stock Days (Depot)",
-  "Out of stock since at least this many days": "Out of stock since at least this many days"
+  "Out of stock since at least this many days": "Out of stock since at least this many days",
+  "The table chose to keep waiting": "The table chose to keep waiting",
+  "The table saw the message": "The table saw the message",
+  "The table hasn't seen the message yet": "The table hasn't seen the message yet"
 }
