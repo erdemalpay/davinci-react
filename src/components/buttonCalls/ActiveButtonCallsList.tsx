@@ -13,6 +13,7 @@ import {
   DeclineReasonEnum,
   GmCallReasonEnum,
   isAssignedCallType,
+  TableNoticeAction,
   UserGameUpdateType,
 } from "../../types";
 import {
@@ -203,6 +204,16 @@ export function ActiveButtonCallsList() {
     );
     if (buttonCall.explainerUnavailable) {
       parts.push(t("Nobody left who knows the game"));
+      const lastNotice = buttonCall.tableNotices?.at(-1)?.action;
+      parts.push(
+        t(
+          lastNotice === TableNoticeAction.CLOSED
+            ? "The table chose to keep waiting"
+            : lastNotice
+            ? "The table saw the message"
+            : "The table hasn't seen the message yet"
+        )
+      );
     }
     return parts.join(" · ");
   };

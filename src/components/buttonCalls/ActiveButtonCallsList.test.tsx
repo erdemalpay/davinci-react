@@ -5,6 +5,7 @@ import {
   ButtonCallTypeEnum,
   DeclineReasonEnum,
   GmCallReasonEnum,
+  TableNoticeAction,
 } from "../../types";
 import { ActiveButtonCallsList } from "./ActiveButtonCallsList";
 
@@ -127,12 +128,15 @@ describe("ActiveButtonCallsList", () => {
       }
       fireEvent.click(screen.getByText("I'm taking a payment"));
 
-      expect(mocks.decline).toHaveBeenCalledWith({
-        id: "5",
-        reason: DeclineReasonEnum.TAKING_PAYMENT,
-        note: undefined,
-        game: undefined,
-      }, expect.anything());
+      expect(mocks.decline).toHaveBeenCalledWith(
+        {
+          id: "5",
+          reason: DeclineReasonEnum.TAKING_PAYMENT,
+          note: undefined,
+          game: undefined,
+        },
+        expect.anything()
+      );
       expect(screen.queryByRole("dialog")).toBeNull();
     });
 
@@ -151,12 +155,15 @@ describe("ActiveButtonCallsList", () => {
       });
       fireEvent.click(send);
 
-      expect(mocks.decline).toHaveBeenCalledWith({
-        id: "5",
-        reason: DeclineReasonEnum.OTHER,
-        note: "Depoya bakıyorum",
-        game: undefined,
-      }, expect.anything());
+      expect(mocks.decline).toHaveBeenCalledWith(
+        {
+          id: "5",
+          reason: DeclineReasonEnum.OTHER,
+          note: "Depoya bakıyorum",
+          game: undefined,
+        },
+        expect.anything()
+      );
     });
 
     it("shows the call's game for help, which can be changed", () => {
@@ -188,12 +195,15 @@ describe("ActiveButtonCallsList", () => {
       fireEvent.click(screen.getByText("Twilight Imperium"));
       fireEvent.click(screen.getByRole("button", { name: "Decline" }));
 
-      expect(mocks.decline).toHaveBeenCalledWith({
-        id: "5",
-        reason: DeclineReasonEnum.DOESNT_KNOW_GAME,
-        note: undefined,
-        game: 30,
-      }, expect.anything());
+      expect(mocks.decline).toHaveBeenCalledWith(
+        {
+          id: "5",
+          reason: DeclineReasonEnum.DOESNT_KNOW_GAME,
+          note: undefined,
+          game: 30,
+        },
+        expect.anything()
+      );
     });
 
     it("needs a game when the call has none", () => {
@@ -371,6 +381,44 @@ describe("ActiveButtonCallsList", () => {
 
     expect(
       screen.getByTitle(/Game explanation · Catan · Assigned to: Ayşe/)
+    ).toBeTruthy();
+  });
+
+  it("says whether the table saw the 'nobody can explain' message", () => {
+    mocks.calls = [
+      gmCall({ _id: "1", tableName: "T1", explainerUnavailable: true }),
+      gmCall({
+        _id: "2",
+        tableName: "T2",
+        explainerUnavailable: true,
+        tableNotices: [{ action: TableNoticeAction.SHOWN, hour: "20:38:00" }],
+      }),
+      gmCall({
+        _id: "3",
+        tableName: "T3",
+        explainerUnavailable: true,
+        tableNotices: [
+          { action: TableNoticeAction.SHOWN, hour: "20:38:00" },
+          { action: TableNoticeAction.CLOSED, hour: "20:39:00" },
+        ],
+      }),
+    ];
+    render(<ActiveButtonCallsList />);
+
+    expect(
+      screen.getByTitle(
+        /Nobody left who knows the game · The table hasn't seen the message yet/
+      )
+    ).toBeTruthy();
+    expect(
+      screen.getByTitle(
+        /Nobody left who knows the game · The table saw the message/
+      )
+    ).toBeTruthy();
+    expect(
+      screen.getByTitle(
+        /Nobody left who knows the game · The table chose to keep waiting/
+      )
     ).toBeTruthy();
   });
 

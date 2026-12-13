@@ -2854,5 +2854,8 @@
   "Neotroy Game": "Neotroy Oyunu",
   "Neotroy Games": "Neotroy Oyunları",
   "Out of Stock Days (Depot)": "Stoksuz Gün (Depo)",
-  "Out of stock since at least this many days": "Stok geçmişinde tükenme anı yok; en az bu kadar gündür stoksuz"
+  "Out of stock since at least this many days": "Stok geçmişinde tükenme anı yok; en az bu kadar gündür stoksuz",
+  "The table chose to keep waiting": "Masa beklemeye devam etmeyi seçti",
+  "The table saw the message": "Masa mesajı gördü",
+  "The table hasn't seen the message yet": "Masa mesajı henüz görmedi"
 }
