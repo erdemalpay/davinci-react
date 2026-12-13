@@ -1,7 +1,10 @@
 import { format } from "date-fns";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { getBreakWarning } from "../components/header/breakWarning";
+import {
+  BreakWarning,
+  getBreakWarning,
+} from "../components/header/breakWarning";
 import { useDataContext } from "../context/Data.context";
 import { useLocationContext } from "../context/Location.context";
 import { useUserContext } from "../context/User.context";
@@ -66,9 +69,10 @@ export function useBreakWarning() {
   );
 
   const warning = getBreakWarning(othersOnBreak.length, staffInCafeCount);
-  const names = othersOnBreak.join(", ");
-  const text =
-    warning === "lowStaff"
+  // Also used with the names the API sends when it asks for a confirmation.
+  const textFor = (kind: BreakWarning | null, onBreak: string[]) => {
+    const names = onBreak.join(", ");
+    return kind === "lowStaff"
       ? t(
           "There aren't enough staff in the cafe right now ({{names}} on break). Do you still want to take a break?",
           { names }
@@ -77,6 +81,8 @@ export function useBreakWarning() {
           "{{names}} are currently on break. Do you still want to take a break?",
           { names }
         );
+  };
+  const text = textFor(warning, othersOnBreak);
 
-  return { warning, text, activeBreaks };
+  return { warning, text, textFor, activeBreaks };
 }
