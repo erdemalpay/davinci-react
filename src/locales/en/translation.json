@@ -2111,7 +2111,7 @@
   "On A Points Tie": "On A Points Tie",
   "Opponents' Average Points": "Opponents' Average Points",
   "Game Score (Catan)": "Game Score (Catan official rules)",
-  "TiebreakerHelp_opponents": "Players with equal points are ranked by the average points of the opponents they played.",
+  "TiebreakerHelp_opponents": "Players with equal points are ranked by the average points of the opponents they played, then by total game score.",
   "TiebreakerHelp_score": "Points become wins (1-0-0-0) and pairing is random. Ties are broken by total game score, then share of the table's score (%), then number of 2nd and 3rd places.",
   "Max Score Per Game": "Max Score Per Game",
   "Wins": "Wins",
