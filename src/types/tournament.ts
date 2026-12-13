@@ -196,8 +196,8 @@ export interface TournamentStanding {
   matchesPlayed: number;
   byeCount: number;
   avgOpponentPoints: number;
-  // Sadece oyun skoruyla eşitlik bozmada: sınırlanmış toplam skor ve masadaki payların toplamı (%)
-  totalScore?: number;
+  totalScore?: number; // sınırlanmış toplam oyun skoru
+  // Sadece oyun skoruyla eşitlik bozmada: masadaki payların toplamı (%)
   scoreShare?: number;
   // Puan turlarında tur tur alınan puan (bay geçtiyse isBye)
   rounds?: {
