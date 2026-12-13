@@ -2646,6 +2646,7 @@
   "No unusual events in these days": "No unusual events in these days",
   "You stay the middleman; someone stands in until you're back.": "You stay the middleman; someone stands in until you're back.",
   "MiddlemanTimeShare": "{{middleman}} as middleman of {{worked}} worked from 14:00 to 22:00 ({{percent}}%)",
+  "MiddlemanGameWeight": "Knows {{games}} games: share counted ×{{weight}} for the middleman pick",
   "Welcome": "Welcome",
   "Choose the event you want to join": "Choose the event you want to join",
   "Events QR": "Events QR",
