@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -27,7 +28,10 @@ import {
 import {
   useBreakMutations,
   useGetBreaksByLocation,
+  useStartBreakMutation,
 } from "../../utils/api/break";
+import { Paths } from "../../utils/api/factory";
+import { getServerBreakWarning } from "../../utils/breakWarningRequired";
 import { useGetGameplayTimesByDate } from "../../utils/api/gameplaytime";
 import {
   useGetMiddlemanByLocation,
@@ -65,7 +69,13 @@ export const BreakButton = ({ onBreakStart }: BreakButtonProps) => {
   const { user } = useUserContext();
   const { selectedLocationId } = useLocationContext();
   const { visits = [], users = [] } = useDataContext();
-  const { createBreak, updateBreak } = useBreakMutations();
+  const { updateBreak } = useBreakMutations();
+  const { mutate: startBreak } = useStartBreakMutation();
+  const queryClient = useQueryClient();
+  // The warning text when the API asked for the confirmation.
+  const [serverWarningText, setServerWarningText] = useState<string | null>(
+    null
+  );
   const [isOnBreak, setIsOnBreak] = useState(false);
   const [currentBreakId, setCurrentBreakId] = useState<number | null>(null);
   const [currentType, setCurrentType] = useState(BreakTypeEnum.BREAK);
@@ -123,7 +133,11 @@ export const BreakButton = ({ onBreakStart }: BreakButtonProps) => {
     takeUpstairsDuty(selectedLocationId);
   };
 
-  const { warning: breakWarning, text: breakWarningText } = useBreakWarning();
+  const {
+    warning: breakWarning,
+    text: breakWarningText,
+    textFor: breakWarningTextFor,
+  } = useBreakWarning();
 
   // A game master or service call assigned to me right now.
   const activeButtonCalls = useGetActiveButtonCalls();
@@ -180,15 +194,7 @@ export const BreakButton = ({ onBreakStart }: BreakButtonProps) => {
   ) => {
     const note = type === BreakTypeEnum.OTHER ? pickedNote : undefined;
     if (!user?._id || !selectedLocationId) return;
-    // Holding a call: hand it back with this reason; the API puts me in
-    // the busy state and gives the call to someone else.
-    if (myOpenCall) {
-      declineButtonCall({
-        id: myOpenCall._id,
-        reason: declineReasonForBusyState[type],
-        ...(note && { note }),
-        ...(breakWarningConfirmed && { breakWarningConfirmed }),
-      });
+    const started = () => {
       toast.success(
         type === BreakTypeEnum.BREAK
           ? t("Break started")
@@ -196,6 +202,32 @@ export const BreakButton = ({ onBreakStart }: BreakButtonProps) => {
       );
       onBreakStart?.();
       setIsBreakWarningOpen(false);
+      setServerWarningText(null);
+    };
+    // The API checks the break warning with its own, up to date, list of
+    // who is on a break: when it asks, show the warning with its names and
+    // retry once confirmed.
+    const askIfWarned = (error: unknown) => {
+      const serverWarning = getServerBreakWarning(error);
+      if (!serverWarning) return;
+      setPendingBreak({ type, note: pickedNote });
+      setServerWarningText(
+        breakWarningTextFor(serverWarning.warning, serverWarning.othersOnBreak)
+      );
+      setIsBreakWarningOpen(true);
+    };
+    // Holding a call: hand it back with this reason; the API puts me in
+    // the busy state and gives the call to someone else.
+    if (myOpenCall) {
+      declineButtonCall(
+        {
+          id: myOpenCall._id,
+          reason: declineReasonForBusyState[type],
+          ...(note && { note }),
+          ...(breakWarningConfirmed && { breakWarningConfirmed }),
+        },
+        { onSuccess: started, onError: askIfWarned }
+      );
       return;
     }
     const breakData: CreateBreakDto = {
@@ -207,14 +239,7 @@ export const BreakButton = ({ onBreakStart }: BreakButtonProps) => {
       ...(note && { note }),
       ...(breakWarningConfirmed && { breakWarningConfirmed }),
     };
-    createBreak(breakData);
-    toast.success(
-      type === BreakTypeEnum.BREAK
-        ? t("Break started")
-        : t(busyStateLabels[type])
-    );
-    onBreakStart?.();
-    setIsBreakWarningOpen(false);
+    startBreak(breakData, { onSuccess: started, onError: askIfWarned });
   };
 
   // A state was picked in the "Busy" dialog.
@@ -240,6 +265,8 @@ export const BreakButton = ({ onBreakStart }: BreakButtonProps) => {
       return;
     }
 
+    // Fresh list of who is on a break before asking.
+    queryClient.invalidateQueries({ queryKey: [Paths.Breaks] });
     setIsStateDialogOpen(true);
   };
 
@@ -323,10 +350,13 @@ export const BreakButton = ({ onBreakStart }: BreakButtonProps) => {
       {isBreakWarningOpen && (
         <ConfirmationDialog
           isOpen={isBreakWarningOpen}
-          close={() => setIsBreakWarningOpen(false)}
+          close={() => {
+            setIsBreakWarningOpen(false);
+            setServerWarningText(null);
+          }}
           confirm={() => doStartBreak(pendingBreak, true)}
           title={t("Break Warning")}
-          text={breakWarningText}
+          text={serverWarningText ?? breakWarningText}
         />
       )}
       {isStateDialogOpen && (

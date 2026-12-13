@@ -6,6 +6,7 @@ import { post } from ".";
 import { useDateContext } from "../../context/Date.context";
 import { useLocationContext } from "../../context/Location.context";
 import { ButtonCallType } from "../../types";
+import { getServerBreakWarning } from "../breakWarningRequired";
 import {
   AssignmentEvent,
   ButtonCall,
@@ -250,6 +251,8 @@ function useAssignmentMutation<TVariables>(
   return useMutation({
     mutationFn,
     onError: (err: AxiosError<{ message?: string }>) => {
+      // The caller asks "still take a break?" and retries.
+      if (getServerBreakWarning(err)) return;
       const errorMessage =
         err?.response?.data?.message || "An unexpected error occurred";
       setTimeout(() => toast.error(t(errorMessage)), 200);
