@@ -22,6 +22,7 @@ import {
   useGetActiveButtonCalls,
 } from "../../utils/api/buttonCall";
 import { useBreakWarning } from "../../hooks/useBreakWarning";
+import { getServerBreakWarning } from "../../utils/breakWarningRequired";
 import { format } from "date-fns";
 import { ConfirmationDialog } from "../common/ConfirmationDialog";
 import {
@@ -63,7 +64,15 @@ export function ActiveButtonCallsList() {
   // Declining a call to go on a break, waiting for the break warning.
   const [breakDeclinePending, setBreakDeclinePending] =
     useState<ButtonCall | null>(null);
-  const { warning: breakWarning, text: breakWarningText } = useBreakWarning();
+  const {
+    warning: breakWarning,
+    text: breakWarningText,
+    textFor: breakWarningTextFor,
+  } = useBreakWarning();
+  // The warning text when the API asked for the confirmation.
+  const [serverWarningText, setServerWarningText] = useState<string | null>(
+    null
+  );
   // Declined saying they don't know a game that is on their list.
   const [knownGamePrompt, setKnownGamePrompt] =
     useState<KnownGamePromptState | null>(null);
@@ -392,9 +401,22 @@ export function ActiveButtonCallsList() {
               reason === DeclineReasonEnum.DOESNT_KNOW_GAME
                 ? game ?? callToDecline.game
                 : undefined;
+            const declinedCall = callToDecline;
             declineButtonCall(
               { id: callToDecline._id, reason, note, game },
               {
+                // The API's list of breaks was newer than ours: ask now.
+                onError: (error) => {
+                  const serverWarning = getServerBreakWarning(error);
+                  if (!serverWarning) return;
+                  setServerWarningText(
+                    breakWarningTextFor(
+                      serverWarning.warning,
+                      serverWarning.othersOnBreak
+                    )
+                  );
+                  setBreakDeclinePending(declinedCall);
+                },
                 onSuccess: () => {
                   if (!unknownGame || !knowsGame(me, unknownGame)) return;
                   setKnownGamePrompt({
@@ -420,7 +442,10 @@ export function ActiveButtonCallsList() {
       {breakDeclinePending && (
         <ConfirmationDialog
           isOpen={!!breakDeclinePending}
-          close={() => setBreakDeclinePending(null)}
+          close={() => {
+            setBreakDeclinePending(null);
+            setServerWarningText(null);
+          }}
           confirm={() => {
             declineButtonCall({
               id: breakDeclinePending._id,
@@ -428,9 +453,10 @@ export function ActiveButtonCallsList() {
               breakWarningConfirmed: true,
             });
             setBreakDeclinePending(null);
+            setServerWarningText(null);
           }}
           title={t("Break Warning")}
-          text={breakWarningText}
+          text={serverWarningText ?? breakWarningText}
         />
       )}
     </div>

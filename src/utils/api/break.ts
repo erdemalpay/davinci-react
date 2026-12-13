@@ -1,4 +1,9 @@
-import { Break, FormElementsState } from "../../types";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { toast } from "react-toastify";
+import { post } from ".";
+import { Break, CreateBreakDto, FormElementsState } from "../../types";
+import { getServerBreakWarning } from "../breakWarningRequired";
 import { Paths, useGet, useMutationApi } from "./factory";
 
 const breakBaseUrl = `${Paths.Breaks}`;
@@ -96,6 +101,28 @@ export const useGetStaffStateSummary = (date: string, location?: number) => {
 };
 
 // Break mutations
+// Starting a break or busy state. When the API asks for the break warning
+// to be confirmed, no error is shown: the caller asks (see
+// getServerBreakWarning) and retries with breakWarningConfirmed.
+export function useStartBreakMutation() {
+  const queryClient = useQueryClient();
+  const { t } = useTranslation();
+  return useMutation({
+    mutationFn: (payload: CreateBreakDto) =>
+      post<CreateBreakDto, Break>({ path: breakBaseUrl, payload }),
+    onError: (error: unknown) => {
+      if (getServerBreakWarning(error)) return;
+      const message =
+        (error as { response?: { data?: { message?: string } } })?.response
+          ?.data?.message || "An unexpected error occurred";
+      setTimeout(() => toast.error(t(message)), 200);
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: [breakBaseUrl] });
+    },
+  });
+}
+
 export const useBreakMutations = () => {
   const { createItem, updateItem, deleteItem } = useMutationApi<Break>({
     baseQuery: breakBaseUrl,

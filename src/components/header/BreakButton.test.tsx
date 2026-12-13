@@ -25,11 +25,12 @@ vi.mock("../../context/Location.context", () => ({
 vi.mock("../../context/Data.context", () => ({
   useDataContext: () => ({ visits: [{ user: "ali", location: 1 }] }),
 }));
+vi.mock("@tanstack/react-query", () => ({
+  useQueryClient: () => ({ invalidateQueries: vi.fn() }),
+}));
 vi.mock("../../utils/api/break", () => ({
-  useBreakMutations: () => ({
-    createBreak: mocks.createBreak,
-    updateBreak: vi.fn(),
-  }),
+  useBreakMutations: () => ({ updateBreak: vi.fn() }),
+  useStartBreakMutation: () => ({ mutate: mocks.createBreak }),
   useGetBreaksByLocation: () => [],
 }));
 vi.mock("../../utils/api/middleman", () => ({
@@ -50,6 +51,7 @@ vi.mock("../../hooks/useBreakWarning", () => ({
   useBreakWarning: () => ({
     warning: mocks.breakWarning,
     text: "Not enough staff",
+    textFor: (_kind: string, names: string[]) => `${names.join(", ")} on break`,
   }),
 }));
 vi.mock("../../utils/api/buttonCall", () => ({
@@ -86,7 +88,8 @@ describe("BreakButton", () => {
     goBusy("Break");
 
     expect(mocks.createBreak).toHaveBeenCalledWith(
-      expect.objectContaining({ user: "ali", type: "BREAK" })
+      expect.objectContaining({ user: "ali", type: "BREAK" }),
+      expect.anything()
     );
     expect(mocks.decline).not.toHaveBeenCalled();
   });
@@ -97,10 +100,13 @@ describe("BreakButton", () => {
 
     goBusy("Break");
 
-    expect(mocks.decline).toHaveBeenCalledWith({
-      id: "7",
-      reason: DeclineReasonEnum.BREAK,
-    });
+    expect(mocks.decline).toHaveBeenCalledWith(
+      {
+        id: "7",
+        reason: DeclineReasonEnum.BREAK,
+      },
+      expect.anything()
+    );
     expect(mocks.createBreak).not.toHaveBeenCalled();
   });
 
@@ -114,11 +120,14 @@ describe("BreakButton", () => {
     });
     fireEvent.click(screen.getByText("Mark me busy"));
 
-    expect(mocks.decline).toHaveBeenCalledWith({
-      id: "7",
-      reason: DeclineReasonEnum.OTHER,
-      note: "Depo",
-    });
+    expect(mocks.decline).toHaveBeenCalledWith(
+      {
+        id: "7",
+        reason: DeclineReasonEnum.OTHER,
+        note: "Depo",
+      },
+      expect.anything()
+    );
   });
 
   it("says the break warning was confirmed", () => {
@@ -130,7 +139,8 @@ describe("BreakButton", () => {
     fireEvent.click(screen.getByText("Confirm"));
 
     expect(mocks.createBreak).toHaveBeenCalledWith(
-      expect.objectContaining({ type: "BREAK", breakWarningConfirmed: true })
+      expect.objectContaining({ type: "BREAK", breakWarningConfirmed: true }),
+      expect.anything()
     );
   });
 
@@ -142,10 +152,38 @@ describe("BreakButton", () => {
     goBusy("Break");
     fireEvent.click(screen.getByText("Confirm"));
 
-    expect(mocks.decline).toHaveBeenCalledWith({
-      id: "7",
-      reason: DeclineReasonEnum.BREAK,
-      breakWarningConfirmed: true,
-    });
+    expect(mocks.decline).toHaveBeenCalledWith(
+      {
+        id: "7",
+        reason: DeclineReasonEnum.BREAK,
+        breakWarningConfirmed: true,
+      },
+      expect.anything()
+    );
+  });
+
+  it("asks when the API says others are on a break, then retries", () => {
+    // Our list of breaks is behind: no warning here, but the API asks.
+    mocks.createBreak.mockImplementationOnce((_data, { onError }) =>
+      onError({
+        response: {
+          data: {
+            code: "BREAK_WARNING_REQUIRED",
+            warning: "othersOnBreak",
+            othersOnBreak: ["İrem", "Kağan"],
+          },
+        },
+      })
+    );
+    render(<BreakButton />);
+
+    goBusy("Break");
+    expect(screen.getByText("İrem, Kağan on break")).toBeTruthy();
+    fireEvent.click(screen.getByText("Confirm"));
+
+    expect(mocks.createBreak).toHaveBeenLastCalledWith(
+      expect.objectContaining({ type: "BREAK", breakWarningConfirmed: true }),
+      expect.anything()
+    );
   });
 });
