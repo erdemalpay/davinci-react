@@ -118,7 +118,12 @@ export const StandingsTable = ({
             {result.score ?? "–"}
           </span>
         ) : (
-          <span className="font-medium">+{result.points}</span>
+          <>
+            <span className="font-medium">+{result.points}</span>
+            <span className="block text-[11px] text-gray-400">
+              {result.score}
+            </span>
+          </>
         )}
       </span>
     );
@@ -154,7 +159,10 @@ export const StandingsTable = ({
                 { key: t("Score"), isSortable: true },
                 { key: "%", isSortable: true },
               ]
-            : [{ key: t("Avg. Opponent Points"), isSortable: true }]),
+            : [
+                { key: t("Avg. Opponent Points"), isSortable: true },
+                { key: t("Score"), isSortable: true },
+              ]),
         ]
       : []),
     ...(hasElimination ? [{ key: t("Result"), isSortable: false }] : []),
@@ -180,7 +188,7 @@ export const StandingsTable = ({
                 { key: "totalScore" },
                 { key: "scoreShare", node: scoreShareCell },
               ]
-            : [{ key: "avgOpponentPoints" }]),
+            : [{ key: "avgOpponentPoints" }, { key: "totalScore" }]),
         ]
       : []),
     ...(hasElimination ? [{ key: "result", node: result }] : []),

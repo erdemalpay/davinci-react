@@ -2119,7 +2119,7 @@
   "On A Points Tie": "Puan Eşitliğinde",
   "Opponents' Average Points": "Rakiplerin ortalama puanı",
   "Game Score (Catan)": "Oyun skoru (Catan resmi kuralı)",
-  "TiebreakerHelp_opponents": "Puanı eşit oyuncular, karşılaştıkları rakiplerin ortalama puanına göre sıralanır.",
+  "TiebreakerHelp_opponents": "Puanı eşit oyuncular, karşılaştıkları rakiplerin ortalama puanına, o da eşitse toplam oyun skoruna göre sıralanır.",
   "TiebreakerHelp_score": "Puan galibiyet olur (1-0-0-0) ve eşleşme rastgele yapılır. Eşitlikte toplam oyun skoruna, sonra masadaki skordan aldığı paya (%), sonra 2.lik ve 3.lük sayısına bakılır.",
   "Max Score Per Game": "Oyun Başına En Fazla Skor",
   "Wins": "Galibiyet",
