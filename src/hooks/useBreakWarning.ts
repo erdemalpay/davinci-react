@@ -5,7 +5,7 @@ import { getBreakWarning } from "../components/header/breakWarning";
 import { useDataContext } from "../context/Data.context";
 import { useLocationContext } from "../context/Location.context";
 import { useUserContext } from "../context/User.context";
-import { BreakTypeEnum, breakTypeOf, Shift } from "../types";
+import { BreakTypeEnum, breakTypeOf, RoleEnum, Shift } from "../types";
 import { useGetBreaksByLocation } from "../utils/api/break";
 import { useGetShifts } from "../utils/api/shift";
 import { getActiveUserIds } from "../utils/activeUsers";
@@ -51,12 +51,15 @@ export function useBreakWarning() {
       .map((b) => getItem(getRefId(b.user), users)?.name ?? t("Someone"));
   }, [activeBreaks, user, users, t, outsideOperation]);
 
-  // Everyone checked in here (the person asking included).
+  // Everyone checked in here (the person asking included). The shared kasa
+  // (counter) account is checked in all day but is not staff.
   const staffInCafeCount = useMemo(
     () =>
       new Set(
         getActiveUserIds(visits, users, selectedLocationId).filter(
-          (userId) => !outsideOperation.has(userId)
+          (userId) =>
+            !outsideOperation.has(userId) &&
+            getItem(userId, users)?.role?._id !== RoleEnum.COUNTER
         )
       ).size,
     [visits, users, selectedLocationId, outsideOperation]
