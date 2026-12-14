@@ -2858,5 +2858,7 @@
   "Collection amount ({{panelAmount}}) differs from Shopify net payment ({{shopifyNetPayment}})": "Tahsilat tutarı ({{panelAmount}}) Shopify net ödemesinden ({{shopifyNetPayment}}) farklı",
   "Product Sales (Neotroy)": "Ürün Bazlı Satış(Neotroy)",
   "Neotroy Game": "Neotroy Oyunu",
-  "Neotroy Games": "Neotroy Oyunları"
+  "Neotroy Games": "Neotroy Oyunları",
+  "Out of Stock Days (Depot)": "Stoksuz Gün (Depo)",
+  "Out of stock since at least this many days": "Stok geçmişinde tükenme anı yok; en az bu kadar gündür stoksuz"
 }
