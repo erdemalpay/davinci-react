@@ -488,6 +488,10 @@ export type AccountStock = {
   location: number;
   quantity: number;
   revision?: number;
+  // Set while quantity <= 0: when it dropped to 0. A lower bound when the
+  // stock history does not show the drop.
+  outOfStockSince?: string;
+  outOfStockSinceIsLowerBound?: boolean;
 };
 export type AccountProductStockHistory = {
   _id: number;

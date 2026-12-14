@@ -2843,5 +2843,7 @@
   "Coupon {{code}} will be deleted and {{value}} points given back to the customer.": "Coupon {{code}} will be deleted and {{value}} points given back to the customer.",
   "Product Sales (Neotroy)": "Product Sales (Neotroy)",
   "Neotroy Game": "Neotroy Game",
-  "Neotroy Games": "Neotroy Games"
+  "Neotroy Games": "Neotroy Games",
+  "Out of Stock Days (Depot)": "Out of Stock Days (Depot)",
+  "Out of stock since at least this many days": "Out of stock since at least this many days"
 }
