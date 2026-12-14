@@ -19,6 +19,9 @@ type AutocompleteInputProps = {
   isReadOnly?: boolean;
   minCharacters?: number;
   isSortDisabled?: boolean;
+  // Custom ordering of matches; receives normalized option values and query.
+  // Ties fall back to alphabetical order.
+  customSort?: (a: string, b: string, query: string) => number;
   clearOnFocus?: boolean;
 };
 
@@ -58,6 +61,7 @@ const AutocompleteInput = forwardRef<AutocompleteInputHandle, AutocompleteInputP
   isReadOnly = false,
   minCharacters = 2,
   isSortDisabled = false,
+  customSort,
   className = "px-4 py-2.5 border border-gray-300 rounded-md",
   clearOnFocus = false,
 }: AutocompleteInputProps, ref) => {
@@ -94,6 +98,15 @@ const AutocompleteInput = forwardRef<AutocompleteInputHandle, AutocompleteInputP
       // Sort the filtered options
       const sorted = isSortDisabled
         ? filtered
+        : customSort
+        ? filtered.sort(
+            (a, b) =>
+              customSort(
+                normalizeText(getOptionValue(a)),
+                normalizeText(getOptionValue(b)),
+                normalized
+              ) || getOptionValue(a).localeCompare(getOptionValue(b))
+          )
         : filtered.sort((a, b) => {
             const aStartsWith = normalizeText(getOptionValue(a))?.startsWith(
               normalized
@@ -112,7 +125,7 @@ const AutocompleteInput = forwardRef<AutocompleteInputHandle, AutocompleteInputP
       setIsOpen(false);
       setActiveIndex(-1);
     }
-  }, [searchInput, options, minCharacters, isSortDisabled]);
+  }, [searchInput, options, minCharacters, isSortDisabled, customSort]);
 
   useEffect(() => {
     if (!isOpen) {
