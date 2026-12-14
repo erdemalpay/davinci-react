@@ -24,6 +24,7 @@ import {
 import AutocompleteInput from "../panelComponents/FormElements/AutocompleteInput";
 import { FavoriteBookmarkButton } from "./FavoriteBookmarkButton";
 import SidebarTooltip from "./SidebarTooltip";
+import { sortMenuSearchOptions } from "../../utils/menuSearch";
 
 export const Sidebar = () => {
   const { t } = useTranslation();
@@ -327,6 +328,7 @@ export const Sidebar = () => {
                 isOnClearActive={true}
                 className="px-3 py-2 border border-gray-300 rounded-md text-sm"
                 minCharacters={1}
+                customSort={sortMenuSearchOptions}
                 clearOnFocus={true}
               />
             ) : (
