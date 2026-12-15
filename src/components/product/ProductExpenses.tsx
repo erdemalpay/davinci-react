@@ -27,6 +27,7 @@ import { P1 } from "../panelComponents/Typography";
 import SwitchButton from "../panelComponents/common/SwitchButton";
 import { InputTypes } from "../panelComponents/shared/types";
 import { dateRanges } from "../../utils/api/dateRanges";
+import { getLabelStyle } from "../../utils/labelColor";
 
 type FormElementsState = {
   [key: string]: any;
@@ -227,9 +228,11 @@ const ProductExpenses = () => {
           <div className=" min-w-32">
             <p
               className="w-fit rounded-md text-white text-sm ml-2 px-2 py-1 font-semibold "
-              style={{
-                backgroundColor: row?.expType?.backgroundColor,
-              }}
+              style={
+                row?.expType
+                  ? getLabelStyle(row.expType.backgroundColor)
+                  : undefined
+              }
             >
               {(row?.expType as AccountExpenseType)?.name}
             </p>

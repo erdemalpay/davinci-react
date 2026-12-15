@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Role } from "../../types";
 import { useGetAllUserRoles, useUserMutations } from "../../utils/api/user";
 import { Autocomplete } from "./Autocomplete";
+import { getLabelStyle } from "../../utils/labelColor";
 
 interface Props {
   userId: string;
@@ -27,7 +28,7 @@ export function EditableUserRole({ userId, item, inactiveStyle }: Props) {
         <Chip
           key={item?._id}
           value={item?.name || ""}
-          style={{ backgroundColor: item?.color }}
+          style={item ? getLabelStyle(item.color) : undefined}
         />
       </span>
     </Tooltip>

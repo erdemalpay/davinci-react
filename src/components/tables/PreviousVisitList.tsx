@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useDataContext } from "../../context/Data.context";
 import { Visit } from "../../types";
 import { getItem } from "../../utils/getItem";
+import { getLabelStyle } from "../../utils/labelColor";
 
 interface PreviousVisitListProps {
   visits: Visit[];
@@ -47,7 +48,7 @@ export function PreviousVisitList({
             <Chip
               value={getItem(user, users)?.name}
               style={{
-                backgroundColor: getItem(user, users)?.role?.color,
+                ...getLabelStyle(getItem(user, users)?.role?.color),
                 height: "fit-content",
               }}
               color="gray"

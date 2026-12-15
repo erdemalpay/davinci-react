@@ -48,6 +48,7 @@ import GenericTable from "../panelComponents/Tables/GenericTable";
 import { P1 } from "../panelComponents/Typography";
 import SwitchButton from "../panelComponents/common/SwitchButton";
 import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
+import { getLabelStyle } from "../../utils/labelColor";
 
 const ServiceInvoice = () => {
   const { t } = useTranslation();
@@ -645,9 +646,11 @@ const ServiceInvoice = () => {
                     ? "text-blue-700 w-fit  cursor-pointer hover:text-blue-500 transition-transform"
                     : "text-white"
                 }`}
-                style={{
-                  backgroundColor: row?.expType?.backgroundColor,
-                }}
+                style={
+                  row?.expType && !isServiceInvoiceEnableEdit
+                    ? getLabelStyle(row.expType.backgroundColor)
+                    : { backgroundColor: row?.expType?.backgroundColor }
+                }
               >
                 {(row?.expType as AccountExpenseType)?.name}
               </p>

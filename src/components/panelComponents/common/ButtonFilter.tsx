@@ -1,5 +1,6 @@
 import { GenericButton } from "../../common/GenericButton";
 import { H5 } from "../Typography";
+import { getLabelStyle } from "../../../utils/labelColor";
 
 type Props = {
   buttonName: string;
@@ -19,7 +20,7 @@ const ButtonFilter = ({ buttonName, onclick, backgroundColor, isActive }: Props)
       variant="primary"
       size="sm"
       onClick={onclick}
-      style={backgroundColor ? { backgroundColor } : undefined}
+      style={backgroundColor ? getLabelStyle(backgroundColor) : undefined}
     >
       <H5> {buttonName}</H5>
     </GenericButton>
