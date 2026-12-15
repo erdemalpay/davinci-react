@@ -102,6 +102,52 @@ describe("buildShipmentPlan", () => {
     expect(plan.ownNumber).toEqual([]);
   });
 
+  it("#7242: bekleyen on siparis urunu olan siparise kopya; dnup kutuya girmez", () => {
+    const kanliAy = line("7242", FLIP7_DA, { isPreOrder: true });
+    const sleeve = line("7242", SLEEVE);
+    const dnup = line("7242", DNUP, { isPreOrder: true });
+
+    const plan = buildShipmentPlan(
+      [kanliAy, sleeve, dnup],
+      items,
+      [FLIP7_DA],
+      NOW
+    );
+
+    expect(plan.ownNumber).toEqual([]);
+    expect(plan.copies).toEqual([
+      {
+        shopifyOrderId: "id-7242",
+        shopifyOrderNumber: "7242",
+        orderIds: [kanliAy._id, sleeve._id],
+        customerName: "Burak Özoğuz",
+        sendNames: ["Flip7 Daha Acımasız", "Sleeve Kings Mini Euro"],
+        waitingNames: ["dnup"],
+      },
+    ]);
+  });
+
+  it("#6577: siparise sonradan eklenen satir yasi kucultmez, en eski satir sayilir", () => {
+    // Liste canlıdaki gibi en yeni satır başta (createdAt: -1).
+    const plan = buildShipmentPlan(
+      [
+        line("6577", SLEEVE, { createdAt: new Date("2026-11-28T10:00:00Z") }),
+        line("6577", FLIP7_DA, {
+          isPreOrder: true,
+          createdAt: new Date("2026-09-25T10:00:00Z"),
+        }),
+      ],
+      items,
+      [FLIP7_DA],
+      NOW
+    );
+
+    expect(plan.copies.map((preview) => preview.shopifyOrderNumber)).toEqual([
+      "6577",
+    ]);
+    expect(plan.ownNumber).toEqual([]);
+  });
+
   it("#8418: Beyaz Kale secilmedikce sleeve tek basina gitmez", () => {
     const orders = [
       line("8418", BEYAZ_KALE, { isPreOrder: true }),
@@ -189,7 +235,8 @@ describe("buildShipmentPlan", () => {
       NOW
     );
 
-    expect(plan.ownNumber[0].sendNames).toEqual(["Flip7 Daha Acımasız"]);
+    // Menüde bulunamayan ürün bekler, bu yüzden sipariş kopyaya gider.
+    expect(plan.copies[0].sendNames).toEqual(["Flip7 Daha Acımasız"]);
   });
 });
 
