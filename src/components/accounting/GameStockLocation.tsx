@@ -134,6 +134,11 @@ const GameStockLocation = () => {
           sku: matchedItem?.sku,
           barcode: matchedItem?.barcode,
         };
+        // A location without a stock row has none of it: show 0, so the
+        // cell isn't empty and the min/max filters treat it as 0.
+        for (const location of locations ?? []) {
+          acc[productName][`location_${location._id}`] = 0;
+        }
         acc[productName][`location_${stock.location}`] = quantity;
       } else {
         acc[productName][`location_${stock.location}`] = quantity;
@@ -174,6 +179,7 @@ const GameStockLocation = () => {
     filteredStocks,
     products,
     items,
+    locations,
     filtershowGameStockLocationFiltersPanelFormElements,
   ]);
 
