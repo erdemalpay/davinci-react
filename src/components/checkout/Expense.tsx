@@ -49,6 +49,7 @@ import { P1 } from "../panelComponents/Typography";
 import SwitchButton from "../panelComponents/common/SwitchButton";
 import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
 import { dateRanges } from "../../utils/api/dateRanges";
+import { getLabelStyle } from "../../utils/labelColor";
 
 const Expenses = () => {
   const { t } = useTranslation();
@@ -545,9 +546,11 @@ const Expenses = () => {
           <div>
             <p
               className={`w-fit rounded-md text-sm ml-2 px-2 py-1 font-semibold text-white  `}
-              style={{
-                backgroundColor: row?.expType?.backgroundColor,
-              }}
+              style={
+                row?.expType
+                  ? getLabelStyle(row.expType.backgroundColor)
+                  : undefined
+              }
             >
               {(row?.expType as AccountExpenseType)?.name}
             </p>

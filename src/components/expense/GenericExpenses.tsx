@@ -15,6 +15,7 @@ import { getItem } from "../../utils/getItem";
 import GenericTable from "../panelComponents/Tables/GenericTable";
 import { P1 } from "../panelComponents/Typography";
 import SwitchButton from "../panelComponents/common/SwitchButton";
+import { getLabelStyle } from "../../utils/labelColor";
 
 type GenericExpensesProps = {
   filterPanelFormElements: FormElementsState;
@@ -158,7 +159,11 @@ const GenericExpenses = ({
         <div className="min-w-32">
           <p
             className="w-fit rounded-md text-white text-sm ml-2 px-2 py-1 font-semibold"
-            style={{ backgroundColor: row?.expType?.backgroundColor }}
+            style={
+              row?.expType
+                ? getLabelStyle(row.expType.backgroundColor)
+                : undefined
+            }
           >
             {(row?.expType as AccountExpenseType)?.name}
           </p>

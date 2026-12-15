@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { GiftTag } from "../../types";
 import { getItem } from "../../utils/getItem";
+import { getLabelStyle } from "../../utils/labelColor";
 
 type Props = { tagIds: number[]; tags: GiftTag[] };
 
@@ -21,7 +22,7 @@ const GiftTagChips = ({ tagIds, tags }: Props) => (
         <span
           key={id}
           className="px-2 py-0.5 rounded-full text-xs text-white"
-          style={{ backgroundColor: tag.backgroundColor }}
+          style={getLabelStyle(tag.backgroundColor)}
         >
           {tag.name}
         </span>

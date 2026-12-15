@@ -19,6 +19,7 @@ import ButtonFilter from "../panelComponents/common/ButtonFilter";
 import SwitchButton from "../panelComponents/common/SwitchButton";
 import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
 import { format, startOfWeek } from "date-fns";
+import { getLabelStyle } from "../../utils/labelColor";
 
 type ShiftChangeFormState = {
   type: "SWAP" | "TRANSFER";
@@ -369,9 +370,11 @@ const ShiftChange = () => {
                                     ? "font-bold !bg-amber-400 !text-gray-900"
                                     : ""
                                 }`}
-                                style={{
-                                  backgroundColor: foundUser?.role?.color,
-                                }}
+                                style={
+                                  foundUser
+                                    ? getLabelStyle(foundUser.role?.color)
+                                    : undefined
+                                }
                               >
                                 {foundUser?.name}
                               </div>
@@ -401,7 +404,11 @@ const ShiftChange = () => {
                             ? "font-bold !bg-amber-400 !text-gray-900"
                             : ""
                         }`}
-                        style={{ backgroundColor: foundUser?.role?.color }}
+                        style={
+                          foundUser
+                            ? getLabelStyle(foundUser.role?.color)
+                            : undefined
+                        }
                       >
                         {foundUser?.name}
                       </div>

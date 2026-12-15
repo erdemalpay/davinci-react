@@ -30,6 +30,7 @@ import {
 import { useGetDisabledConditions } from "../utils/api/panelControl/disabledCondition";
 import { getItem } from "../utils/getItem";
 import { isActionDisabled } from "../utils/permissions";
+import { getLabelTextColor } from "../utils/labelColor";
 interface TableUser {
   _id: string;
   name: string;
@@ -100,7 +101,7 @@ export default function Users() {
     return users.map((user) => ({
       label: user.role.name,
       bgColor: user.role.color,
-      textColor: "#fff",
+      textColor: getLabelTextColor(user.role.color),
     }));
   }, [users]);
 
