@@ -6,6 +6,7 @@ import { useGetAccountVendors } from "../../utils/api/account/vendor";
 import { useGetStockLocations } from "../../utils/api/location";
 import GenericAddComponent from "../panelComponents/FormElements/GenericAddComponent";
 import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
+import { getActiveLocations } from "../../utils/locationVisibility";
 
 const AddVendorPayment = () => {
   const { t } = useTranslation();
@@ -38,7 +39,7 @@ const AddVendorPayment = () => {
       type: InputTypes.SELECT,
       formKey: "location",
       label: t("Location"),
-      options: locations.map((input) => ({
+      options: getActiveLocations(locations).map((input) => ({
         value: input._id,
         label: input.name,
       })),

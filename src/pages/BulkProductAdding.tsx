@@ -31,6 +31,7 @@ import { useGetCategories } from "../utils/api/menu/category";
 import { useGetDisabledConditions } from "../utils/api/panelControl/disabledCondition";
 import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 import { getItem } from "../utils/getItem";
+import { getActiveLocations } from "../utils/locationVisibility";
 import { isActionDisabled } from "../utils/permissions";
 
 // Ürün ve menü alanları bağımsız iki gruptur, bir grubun zorunlu alanları sadece o grup kullanılıyorsa aranır
@@ -236,7 +237,7 @@ const BulkProductAdding = () => {
       formKey: "locations",
       labelClassName: "text-blue-500",
       label: t("Locations"),
-      options: toNameOptions(locations),
+      options: toNameOptions(getActiveLocations(locations)),
       isMultiple: true,
       placeholder: t("Locations"),
       required: false,

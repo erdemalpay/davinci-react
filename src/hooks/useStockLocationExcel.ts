@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Location } from "../types";
+import { getActiveLocations } from "../utils/locationVisibility";
 
 type UseStockLocationExcelProps = {
   rows: any[];
@@ -21,7 +22,7 @@ export const useStockLocationExcel = ({
       { key: t("Product"), correspondingKey: "prdct" },
       { key: t("Sku"), correspondingKey: "sku" },
       { key: t("Barcode"), correspondingKey: "barcode" },
-      ...[...locations]
+      ...[...getActiveLocations(locations)]
         .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity))
         .map((location) => ({
           key: location.name,
