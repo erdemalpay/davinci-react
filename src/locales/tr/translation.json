@@ -2654,6 +2654,7 @@
   "No unusual events in these days": "Bu günlerde olağandışı durum yok",
   "You stay the middleman; someone stands in until you're back.": "Ortacılık sende kalır; sen dönene kadar biri yerine bakar.",
   "MiddlemanTimeShare": "14:00–22:00 arası {{worked}} çalışmanın {{middleman}} ortacılık (%{{percent}})",
+  "MiddlemanGameWeight": "{{games}} oyun biliyor: ortacı seçiminde payı ×{{weight}} sayılır",
   "Welcome": "Hoş geldiniz",
   "Choose the event you want to join": "Katılmak istediğiniz etkinliği seçin",
   "Events QR": "Etkinlikler QR'ı",
@@ -2853,5 +2854,8 @@
   "Neotroy Game": "Neotroy Oyunu",
   "Neotroy Games": "Neotroy Oyunları",
   "Out of Stock Days (Depot)": "Stoksuz Gün (Depo)",
-  "Out of stock since at least this many days": "Stok geçmişinde tükenme anı yok; en az bu kadar gündür stoksuz"
+  "Out of stock since at least this many days": "Stok geçmişinde tükenme anı yok; en az bu kadar gündür stoksuz",
+  "The table chose to keep waiting": "Masa beklemeye devam etmeyi seçti",
+  "The table saw the message": "Masa mesajı gördü",
+  "The table hasn't seen the message yet": "Masa mesajı henüz görmedi"
 }

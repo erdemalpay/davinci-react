@@ -59,6 +59,10 @@ export interface MiddlemanShare {
   seconds: number;
   workedSeconds: number;
   dates: string[];
+  // Games they know, and how much more their share counts when the day's
+  // middleman is picked (1 to 1.5).
+  knownGames?: number;
+  gameWeight?: number;
 }
 
 export const useGetMiddlemanShares = (after?: string, before?: string) => {

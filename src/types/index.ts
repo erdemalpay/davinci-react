@@ -670,6 +670,13 @@ export const buttonCallTypes = [
   },
 ];
 
+export enum TableNoticeAction {
+  SHOWN = "SHOWN",
+  CLOSED = "CLOSED",
+  CANCELLED = "CANCELLED",
+  CHANGED = "CHANGED",
+}
+
 export type ButtonCall = {
   _id: string;
   tableName: string;
@@ -690,6 +697,9 @@ export type ButtonCall = {
   assignedHour?: string;
   declinedBy?: string[];
   explainerUnavailable?: boolean;
+  // What the table's screen did with the "nobody can explain this game"
+  // message (shown, closed, cancelled, changed the request).
+  tableNotices?: { action: TableNoticeAction; hour: string }[];
   // The bar's order ready call: the ready orders it is for (at most 4
   // tables waiting per person) and whether they go upstairs.
   orders?: number[];
