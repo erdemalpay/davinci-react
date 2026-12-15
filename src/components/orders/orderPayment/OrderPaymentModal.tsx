@@ -50,6 +50,7 @@ import {
   getMenuItemSubText,
   menuItemHasDecrementStock,
 } from "../../../utils/getItem";
+import { getOrderStockLocations } from "../../../utils/locationVisibility";
 import { getOrderLocation } from "../../../utils/orderLocation";
 import { printTableReceipt } from "../../../utils/printReceipt";
 import { buildReceiptData } from "../../../utils/printReceiptESCPOS";
@@ -797,7 +798,10 @@ const OrderPaymentModal = ({
     {
       type: InputTypes.SELECT,
       formKey: "stockLocation",
-      options: locations?.map((input) => {
+      options: getOrderStockLocations(
+        locations,
+        orderForm?.stockLocation
+      ).map((input) => {
         const menuItem = getItem(orderForm.item, items);
         const foundProduct = getItem(menuItem?.matchedProduct, products);
         const stockQuantity = menuItem

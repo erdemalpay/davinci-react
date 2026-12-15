@@ -15,6 +15,7 @@ import { useGetAccountVendors } from "../../utils/api/account/vendor";
 import { useGetStockLocations } from "../../utils/api/location";
 import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledCondition";
 import { getItem } from "../../utils/getItem";
+import { getActiveLocations } from "../../utils/locationVisibility";
 import GenericAddEditPanel from "../panelComponents/FormElements/GenericAddEditPanel";
 import TextInput from "../panelComponents/FormElements/TextInput";
 import ButtonTooltip from "../panelComponents/Tables/ButtonTooltip";
@@ -92,7 +93,7 @@ const BaseQuantityByLocation = () => {
   const [form, setForm] = useState(initialFormState);
 
   const editInputs = useMemo(() => {
-    return locations?.flatMap((location) => [
+    return getActiveLocations(locations).flatMap((location) => [
       {
         type: InputTypes.NUMBER,
         formKey: location._id.toString() + "min",
@@ -180,7 +181,7 @@ const BaseQuantityByLocation = () => {
       },
     ];
 
-    locations
+    getActiveLocations(locations)
       ?.filter((location) => location.isVisibleInBaseQuantity !== false)
       ?.forEach((location, index) => {
         cols.push({
@@ -225,7 +226,7 @@ const BaseQuantityByLocation = () => {
       },
     ];
 
-    locations
+    getActiveLocations(locations)
       ?.filter((location) => location.isVisibleInBaseQuantity !== false)
       ?.forEach((location) => {
         keys.push({

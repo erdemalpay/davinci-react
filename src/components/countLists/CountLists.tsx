@@ -25,6 +25,7 @@ import { useGetStockLocations } from "../../utils/api/location";
 import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledCondition";
 import { useGetAllUserRoles } from "../../utils/api/user";
 import { getItem } from "../../utils/getItem";
+import { getActiveLocations } from "../../utils/locationVisibility";
 import { CheckSwitch } from "../common/CheckSwitch";
 import { ConfirmationDialog } from "../common/ConfirmationDialog";
 import GenericAddEditPanel from "../panelComponents/FormElements/GenericAddEditPanel";
@@ -205,10 +206,10 @@ const CountLists = () => {
         formKey: "location",
         label: t("Location"),
         options: (rowToAction
-          ? locations.filter((lctn) => {
+          ? getActiveLocations(locations).filter((lctn) => {
               return rowToAction?.locations?.includes(lctn._id);
             })
-          : locations
+          : getActiveLocations(locations)
         )?.map((input) => {
           return {
             value: input._id,

@@ -32,6 +32,7 @@ import { useGetUsersMinimal } from "../../utils/api/user";
 import { formatAsLocalDate } from "../../utils/format";
 import { formatAmount } from "../../utils/formatValue";
 import { getItem } from "../../utils/getItem";
+import { getActiveLocations } from "../../utils/locationVisibility";
 import { getStockHistoryStatusLabel } from "../../utils/stockHistoryStatusLabel";
 import { ConfirmationDialog } from "../common/ConfirmationDialog";
 import { QuickDateRangeFilter } from "../common/QuickDateRangeFilter";
@@ -165,7 +166,7 @@ const EnterConsumption = () => {
         type: InputTypes.SELECT,
         formKey: "location",
         label: t("Location"),
-        options: locations.map((input) => {
+        options: getActiveLocations(locations).map((input) => {
           return {
             value: input._id,
             label: input.name,

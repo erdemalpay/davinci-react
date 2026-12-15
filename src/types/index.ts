@@ -179,6 +179,9 @@ export type Location = {
   tableNames?: string[];
   isShelfInfoRequired?: boolean;
   isVisibleInBaseQuantity?: boolean;
+  isVisibleInOrder?: boolean;
+  isArchived?: boolean;
+  isVisibleInStockByLocation?: boolean;
   seenInOrdersSummaryPage?: boolean;
   phoneNumber?: string;
   fallbackStockLocation?: number;

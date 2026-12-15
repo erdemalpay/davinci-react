@@ -12,6 +12,7 @@ import {
 import { useGetStockLocations } from "../../utils/api/location";
 import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledCondition";
 import { getItem } from "../../utils/getItem";
+import { getActiveLocations } from "../../utils/locationVisibility";
 import TextInput from "../panelComponents/FormElements/TextInput";
 import GenericTable from "../panelComponents/Tables/GenericTable";
 import SwitchButton from "../panelComponents/common/SwitchButton";
@@ -102,7 +103,7 @@ const ProductShelfInfo = () => {
       { key: t("Product"), isSortable: true, correspondingKey: "name" },
     ];
 
-    locations
+    getActiveLocations(locations)
       ?.filter(
         (location) =>
           location?.isShelfInfoRequired &&
@@ -129,7 +130,7 @@ const ProductShelfInfo = () => {
       },
     ];
 
-    locations
+    getActiveLocations(locations)
       ?.filter(
         (location) =>
           location?.isShelfInfoRequired &&
@@ -204,7 +205,7 @@ const ProductShelfInfo = () => {
         type: InputTypes.SELECT,
         formKey: "location",
         label: t("Location"),
-        options: locations
+        options: getActiveLocations(locations)
           ?.filter((location) => location?.isShelfInfoRequired)
           ?.map((location) => ({
             value: location._id,
