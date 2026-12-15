@@ -80,6 +80,8 @@ export interface Tournament {
   capacity?: number; // asil kontenjanı; boşsa sınırsız, asil/yedek ayrımı yok
   waitlistCapacity?: number; // boşsa yedek sınırsız
   hasEntryFee?: boolean; // ücretliyse asil ödeme alınınca katılımcı olur
+  hasRaffle?: boolean; // eşleşmeler sayfasında çarkıfelek çekilişi yapılabilir
+  raffleWinnerIds?: number[]; // çekilişi kazananlar, çekiliş sırasıyla; hediye sonradan verilebilir
   participationNote?: string; // kayıt formunda, kayıt olmadan önce gösterilir
   mainNote?: string; // yalnızca asillere, kayıttan sonra ve mailde gösterilir
   waitlistNote?: string; // yalnızca yedeklere, kayıttan sonra ve mailde gösterilir

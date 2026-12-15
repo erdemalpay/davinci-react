@@ -12,12 +12,14 @@ import {
   useGetTournamentParticipants,
   useGetTournamentStandings,
   useTournamentActions,
+  useTournamentMutations,
 } from "../../utils/api/tournament";
 import { ConfirmationDialog } from "../common/ConfirmationDialog";
 import { GenericButton } from "../common/GenericButton";
 import CatanPlanOverview from "./CatanPlanOverview";
 import { eliminationRoundCount } from "./EliminationBracket";
 import MatchesBoard, { groupRounds } from "./MatchesBoard";
+import RaffleWheel from "./RaffleWheel";
 import RoundTimer from "./RoundTimer";
 import TournamentPodium, {
   podiumOf,
@@ -41,11 +43,14 @@ const MatchesTab = ({ tournament }: Props) => {
     regenerateRound,
     isRegeneratingRound,
   } = useTournamentActions();
+  const { updateTournament } = useTournamentMutations();
   const [isRegenerateDialogOpen, setIsRegenerateDialogOpen] = useState(false);
   const [isFinishDialogOpen, setIsFinishDialogOpen] = useState(false);
   const [isTvScreenOpen, setIsTvScreenOpen] = useState(false);
+  const [isRaffleOpen, setIsRaffleOpen] = useState(false);
 
   const names = new Map(participants.map((p) => [p._id, p.name]));
+  const raffleWinnerIds = tournament.raffleWinnerIds ?? [];
   const seatEditing = useSeatEditing(tournament, names);
   const rounds = groupRounds(matches);
   const latest = rounds[rounds.length - 1];
@@ -108,6 +113,17 @@ const MatchesTab = ({ tournament }: Props) => {
         >
           {t("Show On Screen")}
         </GenericButton>
+        {tournament.hasRaffle && (
+          <GenericButton
+            variant="outline"
+            onClick={() => {
+              requestFullscreen();
+              setIsRaffleOpen(true);
+            }}
+          >
+            {t("Draw Raffle")}
+          </GenericButton>
+        )}
         {latest && (
           <RoundTimer tournament={tournament} roundMatches={latest.matches} />
         )}
@@ -122,10 +138,35 @@ const MatchesTab = ({ tournament }: Props) => {
           <TournamentPodium podium={podium} />
         </div>
       )}
+      {raffleWinnerIds.length > 0 && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <p className="mb-2 font-semibold text-amber-900">
+            {t("Raffle Winners")}
+          </p>
+          <ol className="list-decimal pl-5 text-gray-800">
+            {raffleWinnerIds.map((id, index) => (
+              <li key={`${id}-${index}`}>{names.get(id)}</li>
+            ))}
+          </ol>
+        </div>
+      )}
       {tournament.pairingMode === PairingMode.CATAN_PLAN && (
         <CatanPlanOverview participants={participants} />
       )}
       {seatEditing.overlay}
+      {isRaffleOpen && (
+        <RaffleWheel
+          participants={participants}
+          winnerIds={raffleWinnerIds}
+          onWinnersChange={(winnerIds) =>
+            updateTournament({
+              id: tournament._id,
+              updates: { raffleWinnerIds: winnerIds },
+            })
+          }
+          close={() => setIsRaffleOpen(false)}
+        />
+      )}
       <ConfirmationDialog
         isOpen={isRegenerateDialogOpen}
         close={() => setIsRegenerateDialogOpen(false)}
