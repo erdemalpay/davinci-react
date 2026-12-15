@@ -2865,5 +2865,18 @@
   "Sync with Shopify": "Sync with Shopify",
   "Order is already in sync with Shopify": "Order is already in sync with Shopify",
   "Synced with Shopify: {{cancelled}} cancelled, {{added}} added": "Synced with Shopify: {{cancelled}} cancelled, {{added}} added",
-  "Collection amount ({{panelAmount}}) differs from Shopify net payment ({{shopifyNetPayment}})": "Collection amount ({{panelAmount}}) differs from Shopify net payment ({{shopifyNetPayment}})"
+  "Collection amount ({{panelAmount}}) differs from Shopify net payment ({{shopifyNetPayment}})": "Collection amount ({{panelAmount}}) differs from Shopify net payment ({{shopifyNetPayment}})",
+  "Raffle Wheel": "Raffle Wheel",
+  "HasRaffleHelp": "If checked, a Draw Raffle button appears on the Matches tab to pick a random active participant on a wheel.",
+  "Draw Raffle": "Draw Raffle",
+  "RaffleCandidateCount": "{{count}} in the draw",
+  "Winner": "Winner",
+  "Winners": "Winners",
+  "Raffle Winners": "Raffle Winners",
+  "Spin": "Spin",
+  "Spinning...": "Spinning...",
+  "Press spin to draw": "Press Spin to draw a name",
+  "Remove winner from the wheel": "Remove winner from the wheel",
+  "No participants left to draw from": "No participants left to draw from",
+  "Sound": "Sound"
 }

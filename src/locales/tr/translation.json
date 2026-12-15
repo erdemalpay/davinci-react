@@ -2873,5 +2873,18 @@
   "Sync with Shopify": "Shopify ile senkronla",
   "Order is already in sync with Shopify": "Sipariş Shopify ile zaten uyumlu",
   "Synced with Shopify: {{cancelled}} cancelled, {{added}} added": "Shopify ile senkronlandı: {{cancelled}} iptal, {{added}} eklendi",
-  "Collection amount ({{panelAmount}}) differs from Shopify net payment ({{shopifyNetPayment}})": "Tahsilat tutarı ({{panelAmount}}) Shopify net ödemesinden ({{shopifyNetPayment}}) farklı"
+  "Collection amount ({{panelAmount}}) differs from Shopify net payment ({{shopifyNetPayment}})": "Tahsilat tutarı ({{panelAmount}}) Shopify net ödemesinden ({{shopifyNetPayment}}) farklı",
+  "Raffle Wheel": "Çarkıfelek çekilişi",
+  "HasRaffleHelp": "İşaretliyse Eşleşmeler sekmesinde, aktif katılımcılardan çarkla rastgele isim çekmek için Çekiliş Yap butonu çıkar.",
+  "Draw Raffle": "Çekiliş Yap",
+  "RaffleCandidateCount": "Çekilişte {{count}} kişi",
+  "Winner": "Kazanan",
+  "Winners": "Kazananlar",
+  "Raffle Winners": "Çekiliş Kazananları",
+  "Spin": "Çevir",
+  "Spinning...": "Dönüyor...",
+  "Press spin to draw": "İsim çekmek için Çevir'e bas",
+  "Remove winner from the wheel": "Kazananı çarktan çıkar",
+  "No participants left to draw from": "Çekilecek katılımcı kalmadı",
+  "Sound": "Ses"
 }
