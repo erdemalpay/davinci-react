@@ -35,6 +35,7 @@ import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledC
 import { useGetUser, useGetUsersMinimal } from "../../utils/api/user";
 import { formatAsLocalDate } from "../../utils/format";
 import { getItem } from "../../utils/getItem";
+import { getActiveLocations } from "../../utils/locationVisibility";
 import { ConfirmationDialog } from "../common/ConfirmationDialog";
 import { QuickDateRangeFilter } from "../common/QuickDateRangeFilter";
 import GenericAddEditPanel from "../panelComponents/FormElements/GenericAddEditPanel";
@@ -212,7 +213,7 @@ const LossProduct = () => {
         type: InputTypes.SELECT,
         formKey: "stockLocation",
         label: t("Stock Location"),
-        options: locations?.map((input) => {
+        options: getActiveLocations(locations).map((input) => {
           const menuItem = items?.find((item) => item._id === orderForm.item);
           const stockQuantity = menuItem
             ? menuItemStockQuantity(menuItem, input._id)

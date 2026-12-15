@@ -17,6 +17,7 @@ import {
   useMenuItemMutations,
 } from "../../utils/api/menu/menu-item";
 import { getItem } from "../../utils/getItem";
+import { getActiveLocations } from "../../utils/locationVisibility";
 import { NameInput } from "../../utils/panelInputs";
 import { Header } from "../header/Header";
 import ImageUpload from "../imageUpload/ImageUpload";
@@ -68,7 +69,7 @@ const ItemPage = () => {
       type: InputTypes.SELECT,
       formKey: "oldStockLocation",
       label: t("Old Stock Location"),
-      options: stockLocations?.map((location) => {
+      options: getActiveLocations(stockLocations).map((location) => {
         return {
           value: location._id,
           label: location.name,
@@ -81,7 +82,7 @@ const ItemPage = () => {
       type: InputTypes.SELECT,
       formKey: "newStockLocation",
       label: t("New Stock Location"),
-      options: stockLocations?.map((location) => {
+      options: getActiveLocations(stockLocations).map((location) => {
         return {
           value: location._id,
           label: location.name,

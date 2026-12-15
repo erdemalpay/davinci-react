@@ -30,6 +30,7 @@ import { useGetMenuItems } from "../../utils/api/menu/menu-item";
 import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledCondition";
 import { formatPrice } from "../../utils/formatPrice";
 import { getItem } from "../../utils/getItem";
+import { getActiveLocations } from "../../utils/locationVisibility";
 import { passesFilter } from "../../utils/passesFilter";
 import { ConfirmationDialog } from "../common/ConfirmationDialog";
 import GenericAddEditPanel from "../panelComponents/FormElements/GenericAddEditPanel";
@@ -137,7 +138,7 @@ const Stock = () => {
         type: InputTypes.SELECT,
         formKey: "location",
         label: t("Location"),
-        options: [...locations]
+        options: [...getActiveLocations(locations)]
           .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity))
           .map((input) => ({
             value: input._id,
@@ -165,10 +166,10 @@ const Stock = () => {
         formKey: "location",
         label: t("Location"),
         options: (rowToAction
-          ? locations.filter(
+          ? getActiveLocations(locations).filter(
               (location) => location?._id !== rowToAction?.stockLocation
             )
-          : locations
+          : getActiveLocations(locations)
         )
           ?.slice()
           .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity))
@@ -646,7 +647,7 @@ const Stock = () => {
         type: InputTypes.SELECT,
         formKey: "location",
         label: t("Location"),
-        options: locations.map((input) => {
+        options: getActiveLocations(locations).map((input) => {
           return {
             value: input._id,
             label: input.name,

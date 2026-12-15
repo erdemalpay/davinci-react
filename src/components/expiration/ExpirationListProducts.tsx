@@ -12,6 +12,7 @@ import {
 import { useGetStockLocations } from "../../utils/api/location";
 import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledCondition";
 import { getItem } from "../../utils/getItem";
+import { getActiveLocations } from "../../utils/locationVisibility";
 import { ExpenseTypeInput } from "../../utils/panelInputs";
 import { CheckSwitch } from "../common/CheckSwitch";
 import GenericTable from "../panelComponents/Tables/GenericTable";
@@ -87,7 +88,7 @@ const ExpirationListProducts = () => {
       const newProducts = expirationList.products || [];
       newProducts.push({
         product: row._id,
-        locations: locations.map((location) => location._id),
+        locations: getActiveLocations(locations).map((location) => location._id),
       });
       updateExpirationList({
         id: expirationList._id,
