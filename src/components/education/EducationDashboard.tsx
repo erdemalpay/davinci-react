@@ -28,6 +28,7 @@ import {
   Education,
 } from "./../../types/index";
 import UpdateHistory from "./UpdateHistory";
+import { getLabelStyle } from "../../utils/labelColor";
 
 interface DraggableHeaderItemProps {
   education: Education;
@@ -471,7 +472,7 @@ const EducationDashboard = () => {
                         <span
                           key={roleId}
                           className={` text-white px-2 py-1 rounded-md text-xs`}
-                          style={{ backgroundColor: role?.color }}
+                          style={role ? getLabelStyle(role.color) : undefined}
                         >
                           {role?.name}
                         </span>

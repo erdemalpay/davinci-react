@@ -54,6 +54,7 @@ import GenericAddEditPanel from "../panelComponents/FormElements/GenericAddEditP
 import GenericTable from "../panelComponents/Tables/GenericTable";
 import SwitchButton from "../panelComponents/common/SwitchButton";
 import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
+import { getLabelStyle } from "../../utils/labelColor";
 
 const Invoice = () => {
   const { t } = useTranslation();
@@ -773,9 +774,11 @@ const Invoice = () => {
                     ? "text-blue-700 w-fit  cursor-pointer hover:text-blue-500 transition-transform"
                     : "text-white"
                 }`}
-                style={{
-                  backgroundColor: row?.expType?.backgroundColor,
-                }}
+                style={
+                  row?.expType && !isInvoiceEnableEdit
+                    ? getLabelStyle(row.expType.backgroundColor)
+                    : { backgroundColor: row?.expType?.backgroundColor }
+                }
               >
                 {(row?.expType as AccountExpenseType)?.name}
               </p>

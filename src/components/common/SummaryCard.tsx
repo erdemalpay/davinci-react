@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getLabelStyle } from "../../utils/labelColor";
 
 type RowItem = {
   title?: string;
@@ -119,9 +120,7 @@ const SummaryCard = ({
                       )}
                       <span
                         className={`px-3 py-1.5 rounded-md text-sm font-medium text-white flex-shrink-0 ${titleClassName}`}
-                        style={{
-                          backgroundColor: row.bgColor || "#6B7280",
-                        }}
+                        style={getLabelStyle(row.bgColor || "#6B7280")}
                       >
                         {row.title}
                       </span>

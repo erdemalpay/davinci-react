@@ -43,6 +43,7 @@ import ButtonTooltip from "../panelComponents/Tables/ButtonTooltip";
 import SwitchButton from "../panelComponents/common/SwitchButton";
 import FilterPanel from "../panelComponents/Tables/FilterPanel";
 import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
+import { getLabelStyle } from "../../utils/labelColor";
 
 // Kaydın aralığındaki her gün için bir event.
 type StaffLeaveCalendarEvent = StaffLeave & { date: string };
@@ -369,11 +370,10 @@ export default function StaffLeaveCalendar() {
                               })
                             }
                             className="w-full flex items-center justify-between gap-1 px-2 py-[1.4px] rounded-lg text-sm font-medium text-white text-left"
-                            style={{
-                              backgroundColor:
-                                staffLeaveType?.backgroundColor ??
-                                DEFAULT_FALLBACK_COLOR,
-                            }}
+                            style={getLabelStyle(
+                              staffLeaveType?.backgroundColor ??
+                                DEFAULT_FALLBACK_COLOR
+                            )}
                           >
                             <span className="truncate">
                               {getItem(staffLeave.user, users)?.name}

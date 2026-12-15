@@ -37,6 +37,7 @@ import { MultiDateInput } from "../common/MultiDateInput";
 import GenericAddEditPanel from "../panelComponents/FormElements/GenericAddEditPanel";
 import SwitchButton from "../panelComponents/common/SwitchButton";
 import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
+import { getLabelStyle } from "../../utils/labelColor";
 
 const DEFAULT_FALLBACK_COLOR = "#6B7280";
 
@@ -267,11 +268,10 @@ export default function CafeActivityCalendar() {
                           ? "opacity-50 line-through"
                           : ""
                       }`}
-                      style={{
-                        backgroundColor:
-                          getItem(cafeActivity.location, locations)
-                            ?.backgroundColor ?? DEFAULT_FALLBACK_COLOR,
-                      }}
+                      style={getLabelStyle(
+                        getItem(cafeActivity.location, locations)
+                          ?.backgroundColor ?? DEFAULT_FALLBACK_COLOR
+                      )}
                     >
                       <span className="flex justify-between gap-1 text-xs">
                         <span>{cafeActivity.hour}</span>
