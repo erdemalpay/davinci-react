@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { FaCheck, FaPhone } from "react-icons/fa6";
 import { FiEdit } from "react-icons/fi";
 import { IoLockOpenOutline } from "react-icons/io5";
-import { MdCancel } from "react-icons/md";
+import { MdCancel, MdOutlineTableRestaurant } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
 import { GenericButton } from "../components/common/GenericButton";
 import { Header } from "../components/header/Header";
@@ -66,6 +66,7 @@ export default function Reservations() {
     useState(false);
   const [isCreateTableDialogOpen, setIsCreateTableDialogOpen] = useState(false);
   const [isDurationModalOpen, setIsDurationModalOpen] = useState(false);
+  const [isChangeTableModalOpen, setIsChangeTableModalOpen] = useState(false);
   const [selectedDuration, setSelectedDuration] = useState(30);
   const [selectedTableNumber, setSelectedTableNumber] = useState<string>("");
   const tables = useGetTables();
@@ -406,6 +407,27 @@ export default function Reservations() {
           user
         ),
       },
+      {
+        // Changes only the table: the coming timer keeps running.
+        name: "changeTableAction",
+        icon: null,
+        isModal: false,
+        isPath: false,
+        node: (row: Reservation) =>
+          row.status === ReservationStatusEnum.COMING ? (
+            <ButtonTooltip content={t("Change Table")}>
+              <button
+                className="text-purple-500 hover:text-purple-600 cursor-pointer p-1"
+                onClick={() => {
+                  setSelectedReservation(row);
+                  setIsChangeTableModalOpen(true);
+                }}
+              >
+                <MdOutlineTableRestaurant className="text-xl" />
+              </button>
+            </ButtonTooltip>
+          ) : null,
+      },
 
       {
         name: "comeAction",
@@ -559,6 +581,15 @@ export default function Reservations() {
       user,
     ]
   );
+  // Table picker shared by the "Coming" and "Change Table" forms.
+  const tableSelectInput = {
+    type: InputTypes.SELECT,
+    label: t("Table Number"),
+    options: tableOptions,
+    isSortDisabled: true,
+    placeholder: t("Select Table"),
+    required: true,
+  };
   const tableInputs = [
     {
       type: InputTypes.SELECT,
@@ -699,15 +730,7 @@ export default function Reservations() {
             isOpen={isDurationModalOpen}
             close={() => setIsDurationModalOpen(false)}
             inputs={[
-              {
-                type: InputTypes.SELECT,
-                formKey: "tableNumber",
-                label: t("Table Number"),
-                options: tableOptions,
-                isSortDisabled: true,
-                placeholder: t("Select Table"),
-                required: true,
-              },
+              { ...tableSelectInput, formKey: "tableNumber" },
               {
                 type: InputTypes.NUMBER,
                 formKey: "duration",
@@ -733,6 +756,26 @@ export default function Reservations() {
             }}
             submitFunction={handleDurationConfirm}
             buttonName={t("Confirm")}
+            topClassName="flex flex-col gap-2"
+            generalClassName="shadow-none overflow-scroll no-scrollbar sm:h-auto sm:min-w-[400px]"
+          />
+        )}
+        {isChangeTableModalOpen && selectedReservation && (
+          <GenericAddEditPanel<Partial<Reservation>>
+            isOpen={isChangeTableModalOpen}
+            close={() => setIsChangeTableModalOpen(false)}
+            inputs={[{ ...tableSelectInput, formKey: "reservedTable" }]}
+            formKeys={[{ key: "reservedTable", type: FormKeyTypeEnum.STRING }]}
+            submitItem={(item) => {
+              if ("id" in item && "updates" in item) {
+                updateReservation(item);
+              }
+            }}
+            isEditMode={true}
+            itemToEdit={{
+              id: selectedReservation._id,
+              updates: { reservedTable: selectedReservation.reservedTable },
+            }}
             topClassName="flex flex-col gap-2"
             generalClassName="shadow-none overflow-scroll no-scrollbar sm:h-auto sm:min-w-[400px]"
           />
