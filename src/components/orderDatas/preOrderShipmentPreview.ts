@@ -14,11 +14,11 @@ export type ShipmentPreview = {
 
 export type ShipmentPlan = {
   /**
-   * 0 TL kopya açılır: bir kısmı daha önce gönderilmiş (Pax etiket basamıyor) ya da
-   * Pax'ın göstermediği kadar eski.
+   * 0 TL kopya açılır: bir kısmı daha önce gönderilmiş (Pax etiket basamıyor),
+   * bekleyen ön sipariş ürünü var ya da Pax'ın göstermediği kadar eski.
    */
   copies: ShipmentPreview[];
-  /** Hiçbir şeyi gönderilmemiş ve Pax'ta görünüyor: etiket asıl siparişten basılır. */
+  /** Hiçbir şeyi gönderilmemiş, bekleyeni yok ve Pax'ta görünüyor: etiket asıl siparişten basılır. */
   ownNumber: ShipmentPreview[];
   /** Gel-al: kopya yok, müşteriye haber verilir. */
   pickupOrderNumbers: string[];
@@ -97,8 +97,8 @@ export function listPreOrderProducts(
  * - stok ürünü: seçilen ürünle birlikte gider (Flash 10, sleeve)
  * - diğer ön sipariş ürünleri: orijinalde bekler (dnup, Hot Streak)
  * Seçilen ürünü içermeyen sipariş listeye girmez (#8418: sleeve Beyaz Kale'yi bekler).
- * Kopya, bir kısmı daha önce gönderilmiş ya da Pax'ta görünmeyecek kadar eski
- * siparişe açılır; diğerleri Erdem'in 26 Kasım listesindeki gibi kendi
+ * Kopya, bir kısmı daha önce gönderilmiş, bekleyen ön sipariş ürünü olan ya da
+ * Pax'ta görünmeyecek kadar eski siparişe açılır; diğerleri Erdem'in 26 Kasım listesindeki gibi kendi
  * numarasından gider.
  */
 export function buildShipmentPlan(
@@ -143,9 +143,16 @@ export function buildShipmentPlan(
       sendNames: send.map((order) => formatLine(order, items)),
       waitingNames: waiting.map((order) => formatLine(order, items)),
     };
+    // Siparişe sonradan satır eklenebiliyor (#6577); yaş en eski satırdan.
+    const orderedAt = Math.min(
+      ...group.map((order) => new Date(order.createdAt).getTime())
+    );
+    // Bekleyen ön sipariş ürünü varsa Pax siparişin tamamını kapatıp onu da
+    // "gönderildi" yapıyor (14 Aralık #7242 dnup); kopya yalnızca gidenleri kapatır.
     const needsCopy =
       partlyShipped.has(shopifyOrderId) ||
-      differenceInDays(now, new Date(group[0].createdAt)) >= PAX_VISIBLE_DAYS;
+      waiting.length > 0 ||
+      differenceInDays(now, orderedAt) >= PAX_VISIBLE_DAYS;
     (needsCopy ? plan.copies : plan.ownNumber).push(preview);
   }
 
