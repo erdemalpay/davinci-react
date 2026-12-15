@@ -499,7 +499,7 @@ export const useTournamentFormInputs = (
                 value: Tiebreaker.OPPONENTS,
                 label: t("Opponents' Average Points"),
               },
-              { value: Tiebreaker.SCORE, label: t("Game Score (Catan)") },
+              { value: Tiebreaker.SCORE, label: t("Game Score") },
             ],
             placeholder: t("Opponents' Average Points"),
             required: false,
@@ -628,7 +628,7 @@ export const useTournamentFormInputs = (
               { value: PairingMode.RANDOM, label: t("Random") },
               {
                 value: PairingMode.CATAN_PLAN,
-                label: t("Catan Matching Plan"),
+                label: t("Preset Seating Plan"),
               },
             ],
             placeholder: t("Swiss"),
