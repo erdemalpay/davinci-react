@@ -29,6 +29,7 @@ import { useGetStockLocations } from "../../utils/api/location";
 import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledCondition";
 import { formatAsLocalDate } from "../../utils/format";
 import { getItem } from "../../utils/getItem";
+import { getActiveLocations } from "../../utils/locationVisibility";
 import { isActionDisabled } from "../../utils/permissions";
 import { QuickCreateTarget, useQuickCreate } from "../common/QuickCreate";
 import { QuickDateRangeFilter } from "../common/QuickDateRangeFilter";
@@ -446,7 +447,7 @@ const AllExpenses = () => {
         type: InputTypes.SELECT,
         formKey: "location",
         label: t("Location"),
-        options: locations.map((input) => ({
+        options: getActiveLocations(locations).map((input) => ({
           value: input._id,
           label: input.name,
         })),

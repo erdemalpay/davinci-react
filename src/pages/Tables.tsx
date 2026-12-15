@@ -88,6 +88,10 @@ import {
   getMenuItemSubText,
   menuItemHasDecrementStock,
 } from "../utils/getItem";
+import {
+  getActiveLocations,
+  getOrderStockLocations,
+} from "../utils/locationVisibility";
 import { getOrderLocation } from "../utils/orderLocation";
 import { getComingReservedTableNames } from "../utils/reservedTables";
 import { sortTable } from "../utils/sort";
@@ -376,7 +380,7 @@ const Tables = () => {
         type: InputTypes.SELECT,
         formKey: "location",
         label: t("Location"),
-        options: allLocations.map((input) => {
+        options: getActiveLocations(allLocations).map((input) => {
           const stockQuantity =
             stocks?.find(
               (stock) =>
@@ -790,7 +794,10 @@ const Tables = () => {
     {
       type: InputTypes.SELECT,
       formKey: "stockLocation",
-      options: stockLocations?.map((input) => {
+      options: getOrderStockLocations(
+        stockLocations,
+        orderForm?.stockLocation
+      ).map((input) => {
         const menuItem = menuItems
           ? getItem(orderForm?.item, menuItems)
           : undefined;
@@ -1088,7 +1095,10 @@ const Tables = () => {
     {
       type: InputTypes.SELECT,
       formKey: "stockLocation",
-      options: stockLocations?.map((input) => {
+      options: getOrderStockLocations(
+        stockLocations,
+        orderForm?.stockLocation
+      ).map((input) => {
         const menuItem = menuItems
           ? getItem(orderForm.item, menuItems)
           : undefined;

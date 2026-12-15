@@ -22,6 +22,7 @@ import { useGetCategories } from "../../utils/api/menu/category";
 import { useGetMenuItems } from "../../utils/api/menu/menu-item";
 import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledCondition";
 import { getItem } from "../../utils/getItem";
+import { getActiveLocations } from "../../utils/locationVisibility";
 import { passesFilter } from "../../utils/passesFilter";
 import { PICKUP_DEPOT_LOCATION_ID } from "../../utils/shopifyPickUpDelivery";
 import GenericAddEditPanel from "../panelComponents/FormElements/GenericAddEditPanel";
@@ -52,6 +53,13 @@ const GameStockLocation = () => {
     useState(false);
   const { mutate: stockTransfer } = useStockTransferMutation();
   const locations = useGetStockLocations();
+  const visibleLocations = useMemo(
+    () =>
+      getActiveLocations(locations).filter(
+        (location) => location.isVisibleInStockByLocation !== false
+      ),
+    [locations]
+  );
   const disabledConditions = useGetDisabledConditions();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const {
@@ -312,7 +320,7 @@ const GameStockLocation = () => {
         type: InputTypes.SELECT,
         formKey: "location",
         label: t("Location"),
-        options: locations.map((input) => ({
+        options: getActiveLocations(locations).map((input) => ({
           value: input._id,
           label: input.name,
         })),
@@ -357,7 +365,7 @@ const GameStockLocation = () => {
         type: InputTypes.SELECT,
         formKey: "currentStockLocation",
         label: t("From"),
-        options: locations
+        options: getActiveLocations(locations)
           ?.filter(
             (location) =>
               location._id !==
@@ -374,7 +382,7 @@ const GameStockLocation = () => {
         type: InputTypes.SELECT,
         formKey: "transferredStockLocation",
         label: t("Where"),
-        options: locations
+        options: getActiveLocations(locations)
           ?.filter(
             (location) =>
               location._id !== Number(stockTransferForm?.currentStockLocation)
@@ -414,7 +422,7 @@ const GameStockLocation = () => {
       { key: t("Sku"), isSortable: true, correspondingKey: "sku" },
       { key: t("Barcode"), isSortable: true, correspondingKey: "barcode" },
     ];
-    locations.forEach((location) => {
+    visibleLocations.forEach((location) => {
       cols.push({
         key: location.name,
         isSortable: true,
@@ -427,11 +435,11 @@ const GameStockLocation = () => {
       correspondingKey: "depotOutOfStockDays",
     });
     return cols;
-  }, [t, locations]);
+  }, [t, visibleLocations]);
 
   const rowKeys = useMemo(() => {
     const keys = [{ key: "prdct" }, { key: "sku" }, { key: "barcode" }];
-    locations.forEach((location) => {
+    visibleLocations.forEach((location) => {
       keys.push({
         key: `location_${location._id}`,
       });
@@ -455,7 +463,7 @@ const GameStockLocation = () => {
         ),
     } as any);
     return keys;
-  }, [locations, t]);
+  }, [visibleLocations, t]);
 
   const addButton = useMemo(
     () => ({

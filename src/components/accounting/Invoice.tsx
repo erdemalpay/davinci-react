@@ -45,6 +45,7 @@ import { useGetStockLocations } from "../../utils/api/location";
 import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledCondition";
 import { formatAsLocalDate } from "../../utils/format";
 import { getItem } from "../../utils/getItem";
+import { getActiveLocations } from "../../utils/locationVisibility";
 import { isActionDisabled } from "../../utils/permissions";
 import { ConfirmationDialog } from "../common/ConfirmationDialog";
 import { QuickCreateTarget, useQuickCreate } from "../common/QuickCreate";
@@ -470,10 +471,12 @@ const Invoice = () => {
         type: InputTypes.SELECT,
         formKey: "location",
         label: t("Location"),
-        options: locations.map((input) => ({
-          value: input._id,
-          label: input.name,
-        })),
+        options: getActiveLocations(locations, rowToAction?.location).map(
+          (input) => ({
+            value: input._id,
+            label: input.name,
+          })
+        ),
         placeholder: t("Location"),
         required: true,
       },
@@ -568,6 +571,7 @@ const Invoice = () => {
       createNewProduct,
       createNewFor,
       quickCreateTarget,
+      rowToAction?.location,
     ]
   );
 
