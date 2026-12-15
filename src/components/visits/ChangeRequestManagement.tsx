@@ -20,6 +20,7 @@ import GenericAddEditPanel from "../panelComponents/FormElements/GenericAddEditP
 import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
 import ButtonTooltip from "../panelComponents/Tables/ButtonTooltip";
 import GenericTable from "../panelComponents/Tables/GenericTable";
+import { getLabelStyle } from "../../utils/labelColor";
 
 const ChangeRequestManagement = () => {
   const { t } = useTranslation();
@@ -165,7 +166,7 @@ const ChangeRequestManagement = () => {
         return (
           <span
             className="px-2 py-1 rounded text-white"
-            style={{ backgroundColor: color }}
+            style={getLabelStyle(color)}
           >
             {getUserName(row.requesterId)}
           </span>
@@ -184,7 +185,7 @@ const ChangeRequestManagement = () => {
         return (
           <span
             className="px-2 py-1 rounded text-white"
-            style={{ backgroundColor: color }}
+            style={getLabelStyle(color)}
           >
             {getUserName(row.targetUserId)}
           </span>

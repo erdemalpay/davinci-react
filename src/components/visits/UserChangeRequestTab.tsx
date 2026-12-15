@@ -22,6 +22,7 @@ import SwitchButton from "../panelComponents/common/SwitchButton";
 import { InputTypes } from "../panelComponents/shared/types";
 import ButtonTooltip from "../panelComponents/Tables/ButtonTooltip";
 import GenericTable from "../panelComponents/Tables/GenericTable";
+import { getLabelStyle } from "../../utils/labelColor";
 
 const UserChangeRequestTab = () => {
   const { t } = useTranslation();
@@ -208,7 +209,7 @@ const UserChangeRequestTab = () => {
         return (
           <span
             className="px-2 py-1 rounded text-white"
-            style={{ backgroundColor: color }}
+            style={getLabelStyle(color)}
           >
             {getUserName(row.requesterId)}
           </span>
@@ -227,7 +228,7 @@ const UserChangeRequestTab = () => {
         return (
           <span
             className="px-2 py-1 rounded text-white"
-            style={{ backgroundColor: color }}
+            style={getLabelStyle(color)}
           >
             {getUserName(row.targetUserId)}
           </span>

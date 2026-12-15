@@ -39,6 +39,7 @@ import { P1 } from "../panelComponents/Typography";
 import ButtonFilter from "../panelComponents/common/ButtonFilter";
 import SwitchButton from "../panelComponents/common/SwitchButton";
 import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
+import { getLabelStyle } from "../../utils/labelColor";
 
 const Product = () => {
   const { t } = useTranslation();
@@ -348,7 +349,11 @@ const Product = () => {
               <span
                 key={foundExpenseType?.name ?? index + row._id + "expenseType"}
                 className="text-sm px-2 py-1 mr-1 rounded-md w-fit text-white font-semibold"
-                style={{ backgroundColor: foundExpenseType?.backgroundColor }}
+                style={
+                  foundExpenseType
+                    ? getLabelStyle(foundExpenseType.backgroundColor)
+                    : undefined
+                }
               >
                 {foundExpenseType?.name}
               </span>

@@ -44,6 +44,7 @@ import GenericTable from "../panelComponents/Tables/GenericTable";
 import ButtonFilter from "../panelComponents/common/ButtonFilter";
 import SwitchButton from "../panelComponents/common/SwitchButton";
 import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
+import { getLabelStyle } from "../../utils/labelColor";
 
 function getUserBadgeClasses(
   isFiltered: boolean,
@@ -620,9 +621,11 @@ const Shifts = () => {
                                       foundUser?._id ?? ""
                                     )
                                   )}`}
-                                  style={{
-                                    backgroundColor: foundUser?.role?.color,
-                                  }}
+                                  style={
+                                    foundUser
+                                      ? getLabelStyle(foundUser.role?.color)
+                                      : undefined
+                                  }
                                 >
                                   {foundUser?.name}
                                   <span
@@ -841,7 +844,11 @@ const Shifts = () => {
                             ),
                             true
                           )}`}
-                          style={{ backgroundColor: foundUser?.role?.color }}
+                          style={
+                            foundUser
+                              ? getLabelStyle(foundUser.role?.color)
+                              : undefined
+                          }
                         >
                           {foundUser?.name}
 

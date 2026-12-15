@@ -23,6 +23,7 @@ import GenericTable from "../panelComponents/Tables/GenericTable";
 import { P1 } from "../panelComponents/Typography";
 import SwitchButton from "../panelComponents/common/SwitchButton";
 import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
+import { getLabelStyle } from "../../utils/labelColor";
 
 const Service = () => {
   const { t } = useTranslation();
@@ -206,7 +207,7 @@ const Service = () => {
               <span
                 key={row._id + "expenseType" + index}
                 className="text-sm px-2 py-1 mr-1 rounded-md w-fit text-white font-semibold"
-                style={{ backgroundColor: found?.backgroundColor }}
+                style={found ? getLabelStyle(found.backgroundColor) : undefined}
               >
                 {found?.name}
               </span>

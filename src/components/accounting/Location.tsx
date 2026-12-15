@@ -20,6 +20,7 @@ import GenericAddEditPanel from "../panelComponents/FormElements/GenericAddEditP
 import GenericTable from "../panelComponents/Tables/GenericTable";
 import SwitchButton from "../panelComponents/common/SwitchButton";
 import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
+import { getLabelStyle } from "../../utils/labelColor";
 
 const LocationPage = () => {
   const { t } = useTranslation();
@@ -159,7 +160,7 @@ const LocationPage = () => {
           row.type?.includes(1) ? (
             <div
               className="px-2 py-1 rounded-md w-fit text-white cursor-pointer hover:opacity-80 transition-all"
-              style={{ backgroundColor: row.backgroundColor }}
+              style={getLabelStyle(row.backgroundColor)}
               onClick={() => {
                 if (!row.type?.includes(1)) return;
                 resetGeneralContext();
@@ -171,7 +172,7 @@ const LocationPage = () => {
           ) : (
             <div
               className="px-2 py-1 rounded-md w-fit text-white"
-              style={{ backgroundColor: row.backgroundColor }}
+              style={getLabelStyle(row.backgroundColor)}
             >
               {row.name}
             </div>
