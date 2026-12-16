@@ -40,6 +40,8 @@ import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
 import { getLabelStyle } from "../../utils/labelColor";
 
 const DEFAULT_FALLBACK_COLOR = "#6B7280";
+const CANCELLED_COLOR = "#DC2626";
+const COMPLETED_COLOR = "#16A34A";
 
 export default function CafeActivityCalendar() {
   const { t, i18n } = useTranslation();
@@ -135,11 +137,14 @@ export default function CafeActivityCalendar() {
     startOfMonth(new Date())
   );
   const [showCompletedCafeActivities, setShowCompletedActivities] =
-    useState(false);
+    useState(true);
+  const [showCancelledCafeActivities, setShowCancelledActivities] =
+    useState(true);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [addForm, setAddForm] = useState<FormElementsState>({});
+  const [editForm, setEditForm] = useState<FormElementsState>({});
   const [repeatDates, setRepeatDates] = useState<string[]>([]);
 
   const repeatCheckboxInput = useMemo(
@@ -170,6 +175,26 @@ export default function CafeActivityCalendar() {
     [formKeys]
   );
 
+  // İptal notu sadece düzenleme panelinde; "İptal Et" düğmesi notla kaydeder.
+  const editInputs = useMemo(
+    () => [
+      ...inputs,
+      {
+        type: InputTypes.TEXT,
+        formKey: "cancelNote",
+        label: t("Cancel Note"),
+        placeholder: t("Cancel Note"),
+        required: false,
+      },
+    ],
+    [inputs, t]
+  );
+
+  const editFormKeys = useMemo(
+    () => [...formKeys, { key: "cancelNote", type: FormKeyTypeEnum.STRING }],
+    [formKeys]
+  );
+
   // include the leading/trailing days of the adjacent months that show up
   // as shaded overflow cells on the calendar grid (week starts on Monday)
   const after = format(
@@ -184,16 +209,31 @@ export default function CafeActivityCalendar() {
   const { createCafeActivity, updateCafeActivity, deleteCafeActivity } =
     useCafeActivityMutations(after, before);
 
-  // Tamamlananlar varsayılan olarak gizli; gün içinde saate göre sıralı.
+  // Anahtarlar varsayılan açık; anahtarı göremeyen rol tamamlanan/iptal edilenleri görmez.
+  const canShowCompleted = !isActionDisabled(
+    disabledCondition,
+    ActionEnum.SHOW_COMPLETED_ACTIVITIES,
+    user
+  );
+  const canShowCancelled = !isActionDisabled(
+    disabledCondition,
+    ActionEnum.SHOW_CANCELLED_ACTIVITIES,
+    user
+  );
+  const showCompleted = canShowCompleted && showCompletedCafeActivities;
+  const showCancelled = canShowCancelled && showCancelledCafeActivities;
+
+  // Gün içinde saate göre sıralı.
   const events = useMemo(
     () =>
       cafeActivities
         .filter(
           (cafeActivity) =>
-            !cafeActivity.isCompleted || showCompletedCafeActivities
+            (!cafeActivity.isCompleted || showCompleted) &&
+            (!cafeActivity.isCancelled || showCancelled)
         )
         .sort((a, b) => a.hour.localeCompare(b.hour)),
-    [cafeActivities, showCompletedCafeActivities]
+    [cafeActivities, showCompleted, showCancelled]
   );
 
   const activeCafeActivity =
@@ -210,6 +250,9 @@ export default function CafeActivityCalendar() {
     `${t("Price")}: ${cafeActivity.price ?? ""}`,
     `${t("Complimentary")}: ${cafeActivity.complimentary ?? ""}`,
     `${t("Contact")}: ${cafeActivity.contact}`,
+    ...(cafeActivity.isCancelled
+      ? [`${t("Cancel Note")}: ${cafeActivity.cancelNote ?? ""}`]
+      : []),
   ];
 
   const closeAddModal = () => {
@@ -227,19 +270,29 @@ export default function CafeActivityCalendar() {
         >
           {t("Add Activity")}
         </GenericButton>
-        {!isActionDisabled(
-          disabledCondition,
-          ActionEnum.SHOW_COMPLETED_ACTIVITIES,
-          user
-        ) && (
-          <div className="flex items-center gap-2">
-            <span className="text-sm">{t("Show Completed Activities")}</span>
-            <SwitchButton
-              checked={showCompletedCafeActivities}
-              onChange={setShowCompletedActivities}
-            />
-          </div>
-        )}
+        <div className="flex items-center gap-4 flex-wrap">
+          {[
+            {
+              isVisible: canShowCompleted,
+              label: "Show Completed Activities",
+              checked: showCompletedCafeActivities,
+              onChange: setShowCompletedActivities,
+            },
+            {
+              isVisible: canShowCancelled,
+              label: "Show Cancelled Activities",
+              checked: showCancelledCafeActivities,
+              onChange: setShowCancelledActivities,
+            },
+          ]
+            .filter((item) => item.isVisible)
+            .map((item) => (
+              <div key={item.label} className="flex items-center gap-2">
+                <span className="text-sm">{t(item.label)}</span>
+                <SwitchButton checked={item.checked} onChange={item.onChange} />
+              </div>
+            ))}
+        </div>
       </div>
       <MonthlyCalendar
         currentMonth={currentMonth}
@@ -264,13 +317,17 @@ export default function CafeActivityCalendar() {
                       type="button"
                       onClick={() => setActiveId(cafeActivity._id)}
                       className={`w-full flex flex-col px-2 py-1 rounded-lg text-sm font-medium text-white text-left ${
-                        cafeActivity.isCompleted
+                        cafeActivity.isCompleted || cafeActivity.isCancelled
                           ? "opacity-50 line-through"
                           : ""
                       }`}
                       style={getLabelStyle(
-                        getItem(cafeActivity.location, locations)
-                          ?.backgroundColor ?? DEFAULT_FALLBACK_COLOR
+                        cafeActivity.isCancelled
+                          ? CANCELLED_COLOR
+                          : cafeActivity.isCompleted
+                          ? COMPLETED_COLOR
+                          : getItem(cafeActivity.location, locations)
+                              ?.backgroundColor ?? DEFAULT_FALLBACK_COLOR
                       )}
                     >
                       <span className="flex justify-between gap-1 text-xs">
@@ -294,10 +351,11 @@ export default function CafeActivityCalendar() {
         <GenericAddEditPanel
           isOpen={isAddModalOpen}
           close={closeAddModal}
+          showCloseIcon
           inputs={addInputs}
           formKeys={addFormKeys}
           setForm={setAddForm}
-          constantValues={{ isCompleted: false }}
+          constantValues={{ isCompleted: false, isCancelled: false }}
           anotherPanel={
             addForm.repeat ? (
               <MultiDateInput
@@ -335,9 +393,11 @@ export default function CafeActivityCalendar() {
         <GenericAddEditPanel
           isOpen={!!activeCafeActivity}
           close={() => setActiveId(null)}
+          showCloseIcon
           header={activeCafeActivity.groupName}
-          inputs={inputs}
-          formKeys={formKeys}
+          inputs={editInputs}
+          formKeys={editFormKeys}
+          setForm={setEditForm}
           submitItem={(item) =>
             updateCafeActivity(item as UpdatePayload<CafeActivity>)
           }
@@ -364,6 +424,28 @@ export default function CafeActivityCalendar() {
                         updates: {
                           isCompleted: !activeCafeActivity.isCompleted,
                         },
+                      });
+                      setActiveId(null);
+                    },
+                  },
+                ]),
+            // İptal Et / İptali Geri Al: iptal ederken formdaki notu kaydeder, geri alırken siler.
+            ...(isActionDisabled(disabledCondition, ActionEnum.CANCEL, user)
+              ? []
+              : [
+                  {
+                    label: activeCafeActivity.isCancelled
+                      ? "Undo Cancellation"
+                      : "Cancel Activity",
+                    onClick: () => {
+                      updateCafeActivity({
+                        id: activeCafeActivity._id,
+                        updates: activeCafeActivity.isCancelled
+                          ? { isCancelled: false, cancelNote: "" }
+                          : {
+                              isCancelled: true,
+                              cancelNote: editForm.cancelNote,
+                            },
                       });
                       setActiveId(null);
                     },
