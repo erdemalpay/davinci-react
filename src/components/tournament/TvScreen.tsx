@@ -25,6 +25,22 @@ const tournamentLiveUrl = (slug: string) =>
 export const requestFullscreen = () =>
   document.documentElement.requestFullscreen?.().catch(() => undefined);
 
+// Esc ile tam ekrandan çıkılınca ekran da kapanır; dönen fonksiyon "Tam ekrandan çık" düğmesi için
+export const useFullscreenExit = (close: () => void) => {
+  useEffect(() => {
+    const onChange = () => {
+      if (!document.fullscreenElement) close();
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  return () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    close();
+  };
+};
+
 interface Props {
   tournament: Tournament;
   roundMatches: TournamentMatch[];
@@ -57,19 +73,7 @@ const TvScreen = ({
       .catch(() => setQr(""));
   }, [url]);
 
-  // Esc ile tam ekrandan çıkılınca ekran da kapanır
-  useEffect(() => {
-    const onChange = () => {
-      if (!document.fullscreenElement) close();
-    };
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
-
-  const exit = () => {
-    if (document.fullscreenElement) document.exitFullscreen();
-    close();
-  };
+  const exit = useFullscreenExit(close);
 
   const roundMatch = roundMatches.find((m) => !m.isBye) ?? roundMatches[0];
   const roundLabel =

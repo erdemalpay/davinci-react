@@ -2866,5 +2866,18 @@
   "Out of stock since at least this many days": "Out of stock since at least this many days",
   "The table chose to keep waiting": "The table chose to keep waiting",
   "The table saw the message": "The table saw the message",
-  "The table hasn't seen the message yet": "The table hasn't seen the message yet"
+  "The table hasn't seen the message yet": "The table hasn't seen the message yet",
+  "Raffle Wheel": "Raffle Wheel",
+  "HasRaffleHelp": "If checked, a Draw Raffle button appears on the Matches tab to pick a random active participant on a wheel.",
+  "Draw Raffle": "Draw Raffle",
+  "RaffleCandidateCount": "{{count}} in the draw",
+  "Winner": "Winner",
+  "Winners": "Winners",
+  "Raffle Winners": "Raffle Winners",
+  "Spin": "Spin",
+  "Spinning...": "Spinning...",
+  "Press spin to draw": "Press Spin to draw a name",
+  "Remove winner from the wheel": "Remove winner from the wheel",
+  "No participants left to draw from": "No participants left to draw from",
+  "Sound": "Sound"
 }

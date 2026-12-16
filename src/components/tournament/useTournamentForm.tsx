@@ -276,6 +276,7 @@ export const TOURNAMENT_FORM_KEYS = [
   { key: "capacity", type: FormKeyTypeEnum.NUMBER },
   { key: "waitlistCapacity", type: FormKeyTypeEnum.NUMBER },
   { key: "hasEntryFee", type: FormKeyTypeEnum.BOOLEAN },
+  { key: "hasRaffle", type: FormKeyTypeEnum.BOOLEAN },
   { key: "participationNote", type: FormKeyTypeEnum.STRING },
   { key: "mainNote", type: FormKeyTypeEnum.STRING },
   { key: "waitlistNote", type: FormKeyTypeEnum.STRING },
@@ -735,6 +736,13 @@ export const useTournamentFormInputs = (
       label: t("Entry Fee Is Charged"),
       required: false,
       helperText: t("HasEntryFeeHelp"),
+    },
+    {
+      type: InputTypes.CHECKBOX,
+      formKey: "hasRaffle",
+      label: t("Raffle Wheel"),
+      required: false,
+      helperText: t("HasRaffleHelp"),
     },
     {
       type: InputTypes.IMAGE,

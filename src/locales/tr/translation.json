@@ -2874,5 +2874,18 @@
   "Out of stock since at least this many days": "Stok geçmişinde tükenme anı yok; en az bu kadar gündür stoksuz",
   "The table chose to keep waiting": "Masa beklemeye devam etmeyi seçti",
   "The table saw the message": "Masa mesajı gördü",
-  "The table hasn't seen the message yet": "Masa mesajı henüz görmedi"
+  "The table hasn't seen the message yet": "Masa mesajı henüz görmedi",
+  "Raffle Wheel": "Çarkıfelek çekilişi",
+  "HasRaffleHelp": "İşaretliyse Eşleşmeler sekmesinde, aktif katılımcılardan çarkla rastgele isim çekmek için Çekiliş Yap butonu çıkar.",
+  "Draw Raffle": "Çekiliş Yap",
+  "RaffleCandidateCount": "Çekilişte {{count}} kişi",
+  "Winner": "Kazanan",
+  "Winners": "Kazananlar",
+  "Raffle Winners": "Çekiliş Kazananları",
+  "Spin": "Çevir",
+  "Spinning...": "Dönüyor...",
+  "Press spin to draw": "İsim çekmek için Çevir'e bas",
+  "Remove winner from the wheel": "Kazananı çarktan çıkar",
+  "No participants left to draw from": "Çekilecek katılımcı kalmadı",
+  "Sound": "Ses"
 }
