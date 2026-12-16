@@ -1,5 +1,5 @@
+import { Tooltip } from "@material-tailwind/react";
 import { AccountCountProduct } from "../../types";
-import ButtonTooltip from "../panelComponents/Tables/ButtonTooltip";
 
 type Props = Pick<AccountCountProduct, "reservedQuantity" | "reservedDetails">;
 
@@ -10,7 +10,8 @@ const ReservedQuantityCell = ({ reservedQuantity, reservedDetails }: Props) => {
   if (reservedQuantity == null) return <span>?</span>;
   if (!reservedQuantity) return <span>-</span>;
   return (
-    <ButtonTooltip
+    <Tooltip
+      placement="bottom"
       content={(reservedDetails ?? []).map((detail, index) => (
         <div key={index} className="capitalize">
           {detail.channel} {detail.orderNumber} ({detail.quantity})
@@ -20,7 +21,7 @@ const ReservedQuantityCell = ({ reservedQuantity, reservedDetails }: Props) => {
       <span className="underline decoration-dotted cursor-help">
         {reservedQuantity}
       </span>
-    </ButtonTooltip>
+    </Tooltip>
   );
 };
 

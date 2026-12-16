@@ -12,7 +12,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { FaChevronDown } from "react-icons/fa6";
 import { FiEdit2 } from "react-icons/fi";
-import { IoIosClose } from "react-icons/io";
+import { IoIosClose, IoMdCloseCircleOutline } from "react-icons/io";
 import { ActionMeta, MultiValue, SingleValue } from "react-select";
 import { toast } from "react-toastify";
 import { useGeneralContext } from "../../../context/General.context";
@@ -86,6 +86,8 @@ type Props<T> = {
     than the screen can push its top content out of scroll reach on mobile.
   */
   centerOnMobile?: boolean;
+  // sağ üst köşede kapatma işareti; İptal düğmesiyle aynı davranır
+  showCloseIcon?: boolean;
   itemToEdit?: {
     id: number | string;
     updates: T;
@@ -125,6 +127,7 @@ const GenericAddEditPanel = <T,>({
   additionalCancelFunction,
   isSubmitButtonActive = true,
   isCancelConfirmationDialogExist = false,
+  showCloseIcon = false,
   isCreateConfirmationDialogExist = false,
   createConfirmationDialogText,
   createConfirmationDialogHeader,
@@ -405,6 +408,11 @@ const GenericAddEditPanel = <T,>({
     additionalCancelFunction?.();
     handleClose();
   };
+  const handleCancel = () => {
+    isCancelConfirmationDialogExist
+      ? setIsCancelConfirmationDialogOpen(true)
+      : handleCancelButtonClick();
+  };
   const handleCreateButtonClick = () => {
     setAttemptedSubmit(true);
     if (!allRequiredFilled && !optionalCreateButtonActive) {
@@ -464,7 +472,9 @@ const GenericAddEditPanel = <T,>({
       <div
         onClick={(e) => e.stopPropagation()}
         ref={modalRef}
-        className={`bg-white sm:rounded-md shadow-lg ${
+        className={`${
+          showCloseIcon ? "relative " : ""
+        }bg-white sm:rounded-md shadow-lg ${
           anotherPanelTopClassName
             ? ""
             : "w-full sm:w-11/12 md:w-3/4 lg:w-1/2 xl:w-2/5 max-w-full"
@@ -474,6 +484,12 @@ const GenericAddEditPanel = <T,>({
             : "max-h-[100dvh] sm:max-h-[90vh] overflow-y-auto"
         }   ${generalClassName} `}
       >
+        {showCloseIcon && (
+          <IoMdCloseCircleOutline
+            className="absolute top-2 right-2 text-2xl text-gray-900 hover:text-gray-600 cursor-pointer"
+            onClick={handleCancel}
+          />
+        )}
         <div
           className={`rounded-tl-md rounded-tr-md px-4 flex flex-col gap-4 py-6 ${
             stickyFooterButtons ? "flex-1 overflow-y-auto" : "justify-between"
@@ -1037,15 +1053,7 @@ const GenericAddEditPanel = <T,>({
               : "py-4"
           }`}
         >
-          <GenericButton
-            variant="danger"
-            size="md"
-            onClick={() => {
-              isCancelConfirmationDialogExist
-                ? setIsCancelConfirmationDialogOpen(true)
-                : handleCancelButtonClick();
-            }}
-          >
+          <GenericButton variant="danger" size="md" onClick={handleCancel}>
             {t(cancelButtonLabel)}
           </GenericButton>
           {additionalButtons &&

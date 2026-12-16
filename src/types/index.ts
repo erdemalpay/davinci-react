@@ -574,6 +574,10 @@ export const busyStateLabels: Record<BreakTypeEnum, string> = {
 export const isBarista = (role?: number) =>
   role === RoleEnum.BARISTA || role === RoleEnum.BARCHEF;
 
+// Farm Burger (KITCHEN2) ve Kovada Pilav (KITCHEN3) kişi değil, mutfak ekranı hesabı
+export const isPartnerKitchen = (role?: number) =>
+  role === RoleEnum.KITCHEN2 || role === RoleEnum.KITCHEN3;
+
 export const breakTypeOf = (breakRecord?: { type?: BreakTypeEnum }) =>
   breakRecord?.type ?? BreakTypeEnum.BREAK;
 
@@ -963,6 +967,7 @@ export enum ActionEnum {
   OPENBACK = "openback",
   SHOW_INACTIVE_ELEMENTS = "show_inactive_elements",
   SHOW_COMPLETED_ACTIVITIES = "show_completed_activities",
+  SHOW_CANCELLED_ACTIVITIES = "show_cancelled_activities",
   SHOW_EXPIRED_MEMBERSHIPS = "show_expired_memberships",
   SET_USED = "set_used",
   SET_UNUSED = "set_unused",
@@ -1240,6 +1245,8 @@ export type CafeActivity = {
   complimentary?: string;
   contact: string;
   isCompleted?: boolean;
+  isCancelled?: boolean;
+  cancelNote?: string;
 };
 export type MonthlyActivity = {
   _id: number;
@@ -3392,7 +3399,12 @@ export type InventoryBox = {
   createdAt: string;
 };
 
-export type InventoryMovementType = "CREATE" | "MOVE" | "DEACTIVATE" | "CANCEL";
+export type InventoryMovementType =
+  | "CREATE"
+  | "MOVE"
+  | "DEACTIVATE"
+  | "CANCEL"
+  | "UPDATE";
 
 export type InventoryMovement = {
   _id: number;
@@ -3402,6 +3414,10 @@ export type InventoryMovement = {
   fromLocation?: number;
   toLocation?: number;
   note?: string;
+  // UPDATE: kısaltma değiştiyse kutunun eski kodu
+  fromBox?: string;
+  // UPDATE: ek paketli işaretinin yeni değeri
+  hasExpansion?: boolean;
   user: string;
   createdAt: string;
 };
