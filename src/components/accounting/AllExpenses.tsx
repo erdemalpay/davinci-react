@@ -29,6 +29,7 @@ import { useGetStockLocations } from "../../utils/api/location";
 import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledCondition";
 import { formatAsLocalDate } from "../../utils/format";
 import { getItem } from "../../utils/getItem";
+import { getActiveLocations } from "../../utils/locationVisibility";
 import { isActionDisabled } from "../../utils/permissions";
 import { QuickCreateTarget, useQuickCreate } from "../common/QuickCreate";
 import { QuickDateRangeFilter } from "../common/QuickDateRangeFilter";
@@ -37,6 +38,7 @@ import GenericTable from "../panelComponents/Tables/GenericTable";
 import { P1 } from "../panelComponents/Typography";
 import SwitchButton from "../panelComponents/common/SwitchButton";
 import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
+import { getLabelStyle } from "../../utils/labelColor";
 
 const AllExpenses = () => {
   const { t } = useTranslation();
@@ -446,7 +448,7 @@ const AllExpenses = () => {
         type: InputTypes.SELECT,
         formKey: "location",
         label: t("Location"),
-        options: locations.map((input) => ({
+        options: getActiveLocations(locations).map((input) => ({
           value: input._id,
           label: input.name,
         })),
@@ -693,9 +695,11 @@ const AllExpenses = () => {
             <div>
               <p
                 className={`w-fit rounded-md text-sm ml-2 px-2 py-1 font-semibold text-white  `}
-                style={{
-                  backgroundColor: row?.expType?.backgroundColor,
-                }}
+                style={
+                  row?.expType
+                    ? getLabelStyle(row.expType.backgroundColor)
+                    : undefined
+                }
               >
                 {(row?.expType as AccountExpenseType)?.name}
               </p>

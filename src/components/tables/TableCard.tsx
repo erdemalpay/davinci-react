@@ -56,6 +56,7 @@ import {
   getMenuItemSubText,
   menuItemHasDecrementStock,
 } from "../../utils/getItem";
+import { getOrderStockLocations } from "../../utils/locationVisibility";
 import { getOrderLocation } from "../../utils/orderLocation";
 import { getDuration } from "../../utils/time";
 import { CardAction } from "../common/CardAction";
@@ -544,7 +545,10 @@ function TableCardComponent({
       {
         type: InputTypes.SELECT,
         formKey: "stockLocation",
-        options: stockLocations?.map((input) => {
+        options: getOrderStockLocations(
+          stockLocations,
+          orderForm?.stockLocation
+        ).map((input) => {
           const menuItem = menuItems
             ? getItem(orderForm.item, menuItems)
             : undefined;

@@ -11,11 +11,11 @@ import {
   useGetAccountProducts,
   useUpdateMultipleBaseQuantitiesMutation,
 } from "../../utils/api/account/product";
-import { useUpdateProductBaseStocks } from "../../utils/api/account/stock";
 import { useGetAccountVendors } from "../../utils/api/account/vendor";
 import { useGetStockLocations } from "../../utils/api/location";
 import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledCondition";
 import { getItem } from "../../utils/getItem";
+import { getActiveLocations } from "../../utils/locationVisibility";
 import GenericAddEditPanel from "../panelComponents/FormElements/GenericAddEditPanel";
 import TextInput from "../panelComponents/FormElements/TextInput";
 import ButtonTooltip from "../panelComponents/Tables/ButtonTooltip";
@@ -35,7 +35,6 @@ const BaseQuantityByLocation = () => {
   const { t } = useTranslation();
   const { user } = useUserContext();
   const products = useGetAccountProducts();
-  const { mutate: updateProductBaseStocks } = useUpdateProductBaseStocks();
   const locations = useGetStockLocations();
   const expenseTypes = useGetAccountExpenseTypes();
   const vendors = useGetAccountVendors();
@@ -94,7 +93,7 @@ const BaseQuantityByLocation = () => {
   const [form, setForm] = useState(initialFormState);
 
   const editInputs = useMemo(() => {
-    return locations?.flatMap((location) => [
+    return getActiveLocations(locations).flatMap((location) => [
       {
         type: InputTypes.NUMBER,
         formKey: location._id.toString() + "min",
@@ -182,7 +181,7 @@ const BaseQuantityByLocation = () => {
       },
     ];
 
-    locations
+    getActiveLocations(locations)
       ?.filter((location) => location.isVisibleInBaseQuantity !== false)
       ?.forEach((location, index) => {
         cols.push({
@@ -227,7 +226,7 @@ const BaseQuantityByLocation = () => {
       },
     ];
 
-    locations
+    getActiveLocations(locations)
       ?.filter((location) => location.isVisibleInBaseQuantity !== false)
       ?.forEach((location) => {
         keys.push({
@@ -461,25 +460,6 @@ const BaseQuantityByLocation = () => {
     ]
   );
 
-  const addButton = useMemo(
-    () => ({
-      name: t("Set Base Quantities"),
-      isModal: false,
-      onClick: () => {
-        updateProductBaseStocks();
-      },
-      isPath: false,
-      className: "bg-blue-500 hover:bg-blue-600 text-white",
-      isDisabled: baseQuantityPageDisabledCondition?.actions?.some(
-        (ac) =>
-          ac.action === ActionEnum.SETBASEAMOUNT &&
-          user?.role?._id &&
-          !ac?.permissionsRoles?.includes(user?.role?._id)
-      ),
-    }),
-    [t, updateProductBaseStocks, baseQuantityPageDisabledCondition, user]
-  );
-
   const filters = useMemo(
     () => [
       {
@@ -560,7 +540,6 @@ const BaseQuantityByLocation = () => {
           actions={actions}
           title={t("Base Quantity By Location")}
           filters={filters}
-          addButton={addButton}
           isActionsActive={true}
           isActionsAtFront={true}
           stickyColumnCount={1}

@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import { useFilterContext } from "../../context/Filter.context";
 import { useUserContext } from "../../context/User.context";
 import {
+  AccountStock,
   ActionEnum,
   DisabledConditionEnum,
   StockHistoryStatusEnum,
@@ -21,11 +22,23 @@ import { useGetCategories } from "../../utils/api/menu/category";
 import { useGetMenuItems } from "../../utils/api/menu/menu-item";
 import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledCondition";
 import { getItem } from "../../utils/getItem";
+import { getActiveLocations } from "../../utils/locationVisibility";
 import { passesFilter } from "../../utils/passesFilter";
+import { PICKUP_DEPOT_LOCATION_ID } from "../../utils/shopifyPickUpDelivery";
 import GenericAddEditPanel from "../panelComponents/FormElements/GenericAddEditPanel";
 import GenericTable from "../panelComponents/Tables/GenericTable";
 import SwitchButton from "../panelComponents/common/SwitchButton";
 import { ColumnType, FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Whole days since the depot ran out; undefined while in stock.
+const outOfStockDays = (stock: AccountStock) => {
+  if (stock?.quantity > 0 || !stock?.outOfStockSince) return undefined;
+  const since = new Date(stock.outOfStockSince).getTime();
+  if (Number.isNaN(since)) return undefined;
+  return Math.max(0, Math.floor((Date.now() - since) / DAY_MS));
+};
 
 const GameStockLocation = () => {
   const { t } = useTranslation();
@@ -40,6 +53,13 @@ const GameStockLocation = () => {
     useState(false);
   const { mutate: stockTransfer } = useStockTransferMutation();
   const locations = useGetStockLocations();
+  const visibleLocations = useMemo(
+    () =>
+      getActiveLocations(locations).filter(
+        (location) => location.isVisibleInStockByLocation !== false
+      ),
+    [locations]
+  );
   const disabledConditions = useGetDisabledConditions();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const {
@@ -122,9 +142,19 @@ const GameStockLocation = () => {
           sku: matchedItem?.sku,
           barcode: matchedItem?.barcode,
         };
+        // A location without a stock row has none of it: show 0, so the
+        // cell isn't empty and the min/max filters treat it as 0.
+        for (const location of locations ?? []) {
+          acc[productName][`location_${location._id}`] = 0;
+        }
         acc[productName][`location_${stock.location}`] = quantity;
       } else {
         acc[productName][`location_${stock.location}`] = quantity;
+      }
+      if (stock.location === PICKUP_DEPOT_LOCATION_ID) {
+        acc[productName].depotOutOfStockDays = outOfStockDays(stock);
+        acc[productName].depotOutOfStockIsLowerBound =
+          !!stock.outOfStockSinceIsLowerBound;
       }
       return acc;
     }, {});
@@ -157,6 +187,7 @@ const GameStockLocation = () => {
     filteredStocks,
     products,
     items,
+    locations,
     filtershowGameStockLocationFiltersPanelFormElements,
   ]);
 
@@ -289,7 +320,7 @@ const GameStockLocation = () => {
         type: InputTypes.SELECT,
         formKey: "location",
         label: t("Location"),
-        options: locations.map((input) => ({
+        options: getActiveLocations(locations).map((input) => ({
           value: input._id,
           label: input.name,
         })),
@@ -334,7 +365,7 @@ const GameStockLocation = () => {
         type: InputTypes.SELECT,
         formKey: "currentStockLocation",
         label: t("From"),
-        options: locations
+        options: getActiveLocations(locations)
           ?.filter(
             (location) =>
               location._id !==
@@ -351,7 +382,7 @@ const GameStockLocation = () => {
         type: InputTypes.SELECT,
         formKey: "transferredStockLocation",
         label: t("Where"),
-        options: locations
+        options: getActiveLocations(locations)
           ?.filter(
             (location) =>
               location._id !== Number(stockTransferForm?.currentStockLocation)
@@ -391,25 +422,48 @@ const GameStockLocation = () => {
       { key: t("Sku"), isSortable: true, correspondingKey: "sku" },
       { key: t("Barcode"), isSortable: true, correspondingKey: "barcode" },
     ];
-    locations.forEach((location) => {
+    visibleLocations.forEach((location) => {
       cols.push({
         key: location.name,
         isSortable: true,
         correspondingKey: `location_${location._id}`,
       });
     });
+    cols.push({
+      key: t("Out of Stock Days (Depot)"),
+      isSortable: true,
+      correspondingKey: "depotOutOfStockDays",
+    });
     return cols;
-  }, [t, locations]);
+  }, [t, visibleLocations]);
 
   const rowKeys = useMemo(() => {
     const keys = [{ key: "prdct" }, { key: "sku" }, { key: "barcode" }];
-    locations.forEach((location) => {
+    visibleLocations.forEach((location) => {
       keys.push({
         key: `location_${location._id}`,
       });
     });
+    keys.push({
+      key: "depotOutOfStockDays",
+      node: (row: any) =>
+        row?.depotOutOfStockDays === undefined ? (
+          <span />
+        ) : (
+          <span
+            title={
+              row?.depotOutOfStockIsLowerBound
+                ? t("Out of stock since at least this many days")
+                : undefined
+            }
+          >
+            {row.depotOutOfStockDays}
+            {row?.depotOutOfStockIsLowerBound ? "+" : ""}
+          </span>
+        ),
+    } as any);
     return keys;
-  }, [locations]);
+  }, [visibleLocations, t]);
 
   const addButton = useMemo(
     () => ({

@@ -83,7 +83,8 @@ export const useStockTableMode = ({
     const processedRows = filteredStocks?.reduce((acc: any, stock) => {
       const { rowItem, productName, unitPrice, quantity, totalPrice } =
         deriveStockFields(stock);
-      const locationName = getItem(stock?.location, locations)?.name;
+      const stockLocation = getItem(stock?.location, locations);
+      const locationName = stockLocation?.name;
       if (!productName || (requireLocationName && !locationName)) {
         return acc;
       }
@@ -113,6 +114,8 @@ export const useStockTableMode = ({
       }
       acc[productName].totalGroupPrice += totalPrice;
       acc[productName].totalQuantity += quantity;
+      // Archived locations are empty, so their row would only be noise.
+      if (stockLocation?.isArchived && !quantity) return acc;
       acc[productName].collapsible.collapsibleRows.push({
         stockId: stock?._id,
         stockProduct: stock?.product,

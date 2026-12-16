@@ -84,6 +84,9 @@ export interface Tournament {
   mainNote?: string; // yalnızca asillere, kayıttan sonra ve mailde gösterilir
   waitlistNote?: string; // yalnızca yedeklere, kayıttan sonra ve mailde gösterilir
   secondaryLogoUrl?: string; // canlı turnuva ekranında Da Vinci logosunun yanında gösterilir
+  // only on the panel list (GET /tournaments)
+  registrationCount?: number;
+  participantCount?: number;
 }
 
 // Yedek listesinde kişiye bildirilen yer (backend ListStatus)
@@ -193,8 +196,8 @@ export interface TournamentStanding {
   matchesPlayed: number;
   byeCount: number;
   avgOpponentPoints: number;
-  // Sadece oyun skoruyla eşitlik bozmada: sınırlanmış toplam skor ve masadaki payların toplamı (%)
-  totalScore?: number;
+  totalScore?: number; // sınırlanmış toplam oyun skoru
+  // Sadece oyun skoruyla eşitlik bozmada: masadaki payların toplamı (%)
   scoreShare?: number;
   // Puan turlarında tur tur alınan puan (bay geçtiyse isBye)
   rounds?: {

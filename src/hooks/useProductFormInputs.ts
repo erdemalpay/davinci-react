@@ -10,6 +10,7 @@ import { useGetAccountExpenseTypes } from "../utils/api/account/expenseType";
 import { useGetAccountVendors } from "../utils/api/account/vendor";
 import { useGetAllLocations } from "../utils/api/location";
 import { useGetMenuItems } from "../utils/api/menu/menu-item";
+import { getActiveLocations } from "../utils/locationVisibility";
 
 export const initialProductForm = {
   brand: [] as string[],
@@ -103,10 +104,12 @@ export function useProductFormInputs({
         type: InputTypes.SELECT,
         formKey: "locations",
         label: t("Locations"),
-        options: locations.map((location) => ({
-          value: location._id,
-          label: location.name,
-        })),
+        options: getActiveLocations(locations, inputForm?.locations).map(
+          (location) => ({
+            value: location._id,
+            label: location.name,
+          })
+        ),
         placeholder: t("Locations"),
         isMultiple: true,
         required: inputForm?.countList?.length > 0 && isAddModalOpen,

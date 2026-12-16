@@ -16,6 +16,10 @@ import { useLocationContext } from "../../context/Location.context";
 import { LocationShiftType, RoleEnum } from "../../types";
 import { useGetStoreLocations } from "../../utils/api/location";
 import { useGetShifts } from "../../utils/api/shift";
+import {
+  useGetStaffLeaves,
+  useGetStaffLeaveTypes,
+} from "../../utils/api/staffLeave";
 import { useGetUsersMinimal } from "../../utils/api/user";
 import ButtonFilter from "../panelComponents/common/ButtonFilter";
 
@@ -46,6 +50,11 @@ type DayEntry = {
   hours: string[];
 };
 
+type DayLeave = {
+  typeId: number;
+  note?: string;
+};
+
 type PersonRow = {
   userId: string;
   name: string;
@@ -53,6 +62,9 @@ type PersonRow = {
   full: number;
   part: number;
   outside: number;
+  // staff calendar records (kafe dışı etkinlik, izin, rapor...) per day
+  leaves: Map<string, DayLeave>;
+  leaveCounts: Map<number, number>;
 };
 
 type RoleGroup = {
@@ -95,12 +107,22 @@ export default function MonthlyShiftOverview() {
   const locations = useGetStoreLocations();
   const [locationId, setLocationId] = useState<number>(globalLocationId);
   const users = useGetUsersMinimal();
+  const leaveTypes = useGetStaffLeaveTypes();
 
   const monthEnd = endOfMonth(month);
   const shifts = useGetShifts(
     format(month, "yyyy-MM-dd"),
     format(monthEnd, "yyyy-MM-dd"),
     locationId
+  );
+
+  const staffLeaves = useGetStaffLeaves(
+    format(month, "yyyy-MM-dd"),
+    format(monthEnd, "yyyy-MM-dd")
+  );
+  const leaveTypeMap = useMemo(
+    () => new Map((leaveTypes ?? []).map((lt) => [lt._id, lt])),
+    [leaveTypes]
   );
 
   const days = useMemo(() => {
@@ -127,6 +149,25 @@ export default function MonthlyShiftOverview() {
 
   const groups = useMemo(() => {
     const rows = new Map<string, PersonRow>();
+    const getRow = (userId: string) => {
+      const user = userMap.get(userId);
+      if (!user) return undefined;
+      let row = rows.get(userId);
+      if (!row) {
+        row = {
+          userId,
+          name: user.name,
+          days: new Map(),
+          full: 0,
+          part: 0,
+          outside: 0,
+          leaves: new Map(),
+          leaveCounts: new Map(),
+        };
+        rows.set(userId, row);
+      }
+      return row;
+    };
     for (const record of shifts ?? []) {
       if ((record.location ?? -1) !== locationId) continue;
       for (const slot of record.shifts ?? []) {
@@ -138,20 +179,8 @@ export default function MonthlyShiftOverview() {
           ? `${slot.shift}–${slot.shiftEndHour}`
           : slot.shift;
         for (const userId of slot.user ?? []) {
-          const user = userMap.get(userId);
-          if (!user) continue;
-          let row = rows.get(userId);
-          if (!row) {
-            row = {
-              userId,
-              name: user.name,
-              days: new Map(),
-              full: 0,
-              part: 0,
-              outside: 0,
-            };
-            rows.set(userId, row);
-          }
+          const row = getRow(userId);
+          if (!row) continue;
           const isOutside = outsideUsers.includes(userId);
           const prev = row.days.get(record.day);
           if (!prev) {
@@ -163,6 +192,30 @@ export default function MonthlyShiftOverview() {
             prev.isOutside = prev.isOutside && isOutside;
           }
         }
+      }
+    }
+
+    // Calendar records are per person, not per location: shown on every
+    // location, never counted in the day's staff numbers.
+    const monthKeys = new Set(days.map((d) => format(d, "yyyy-MM-dd")));
+    for (const leave of staffLeaves ?? []) {
+      const row = getRow(leave.user);
+      if (!row) continue;
+      for (
+        let d = new Date(`${leave.startDate}T00:00:00`);
+        format(d, "yyyy-MM-dd") <= leave.endDate;
+        d = addDays(d, 1)
+      ) {
+        const key = format(d, "yyyy-MM-dd");
+        if (!monthKeys.has(key)) continue;
+        row.leaves.set(key, {
+          typeId: leave.type,
+          note: leave.notes?.find((n) => n.date === key)?.text,
+        });
+        row.leaveCounts.set(
+          leave.type,
+          (row.leaveCounts.get(leave.type) ?? 0) + 1
+        );
       }
     }
 
@@ -208,7 +261,20 @@ export default function MonthlyShiftOverview() {
       );
     }
     return result;
-  }, [shifts, users, userMap, locationId, definedSlots]);
+  }, [shifts, staffLeaves, days, users, userMap, locationId, definedSlots]);
+
+  // leave types used this month, for the legend
+  const usedLeaveTypes = useMemo(() => {
+    const ids = new Set<number>();
+    for (const group of groups) {
+      for (const person of group.people) {
+        person.leaveCounts.forEach((_, id) => ids.add(id));
+      }
+    }
+    return Array.from(ids)
+      .map((id) => leaveTypeMap.get(id))
+      .filter((lt): lt is NonNullable<typeof lt> => !!lt);
+  }, [groups, leaveTypeMap]);
 
   const today = new Date();
   const dayKeys = days.map((d) => format(d, "yyyy-MM-dd"));
@@ -219,11 +285,7 @@ export default function MonthlyShiftOverview() {
     [
       "border-b border-gray-200 text-center",
       idx > 0 && isMonday(d) ? "border-l-2 border-l-gray-400" : "border-l",
-      isSameDay(d, today)
-        ? "bg-yellow-50"
-        : isWeekend(d)
-        ? "bg-gray-50"
-        : "",
+      isSameDay(d, today) ? "bg-yellow-50" : isWeekend(d) ? "bg-gray-50" : "",
     ].join(" ");
 
   return (
@@ -261,6 +323,17 @@ export default function MonthlyShiftOverview() {
             <span className="inline-block w-3 h-3 rounded-sm border-2 border-dashed border-gray-400 bg-gray-100" />
             {t("Outside operation")}
           </span>
+          {usedLeaveTypes.map((lt) => (
+            <span key={lt._id} className="flex items-center gap-1">
+              <span
+                className="inline-block w-3 h-3 rounded-full"
+                style={{
+                  backgroundColor: lt.backgroundColor || FALLBACK_COLOR,
+                }}
+              />
+              {lt.name}
+            </span>
+          ))}
         </div>
         <div className="flex gap-2 flex-wrap">
           {locations.map((location) => (
@@ -321,7 +394,10 @@ export default function MonthlyShiftOverview() {
                     return (
                       <td
                         key={dayKeys[idx]}
-                        className={`${columnClass(d, idx)} bg-gray-100 text-[10px] font-semibold text-gray-600 whitespace-nowrap`}
+                        className={`${columnClass(
+                          d,
+                          idx
+                        )} bg-gray-100 text-[10px] font-semibold text-gray-600 whitespace-nowrap`}
                       >
                         {full + part === 0
                           ? ""
@@ -340,33 +416,56 @@ export default function MonthlyShiftOverview() {
                     </td>
                     {days.map((d, idx) => {
                       const entry = person.days.get(dayKeys[idx]);
+                      const leave = person.leaves.get(dayKeys[idx]);
+                      const leaveType = leave
+                        ? leaveTypeMap.get(leave.typeId)
+                        : undefined;
+                      const details = [
+                        entry?.hours.join(", "),
+                        leave &&
+                          [leaveType?.name, leave.note]
+                            .filter(Boolean)
+                            .join(": "),
+                      ].filter(Boolean);
                       return (
                         <td
                           key={dayKeys[idx]}
                           className={`${columnClass(d, idx)} py-0.5`}
                           title={
-                            entry
+                            details.length
                               ? `${person.name} · ${format(d, "d MMM", {
                                   locale,
-                                })} · ${entry.hours.join(", ")}`
+                                })} · ${details.join(" · ")}`
                               : undefined
                           }
                         >
-                          {entry &&
-                            (entry.isOutside ? (
-                              <span className="mx-auto block w-4 h-4 rounded-sm border-2 border-dashed border-gray-400 bg-gray-100" />
-                            ) : (
+                          <div className="flex items-center justify-center gap-0.5">
+                            {leave && (
                               <span
-                                className={`mx-auto block w-4 h-4 rounded-sm ${
-                                  entry.isPartTime ? "border-2 bg-white" : ""
-                                }`}
-                                style={
-                                  entry.isPartTime
-                                    ? { borderColor: group.color }
-                                    : { backgroundColor: group.color }
-                                }
+                                className="block w-4 h-4 rounded-full"
+                                style={{
+                                  backgroundColor:
+                                    leaveType?.backgroundColor ||
+                                    FALLBACK_COLOR,
+                                }}
                               />
-                            ))}
+                            )}
+                            {entry &&
+                              (entry.isOutside ? (
+                                <span className="block w-4 h-4 rounded-sm border-2 border-dashed border-gray-400 bg-gray-100" />
+                              ) : (
+                                <span
+                                  className={`block w-4 h-4 rounded-sm ${
+                                    entry.isPartTime ? "border-2 bg-white" : ""
+                                  }`}
+                                  style={
+                                    entry.isPartTime
+                                      ? { borderColor: group.color }
+                                      : { backgroundColor: group.color }
+                                  }
+                                />
+                              ))}
+                          </div>
                         </td>
                       );
                     })}
@@ -381,9 +480,16 @@ export default function MonthlyShiftOverview() {
                       {person.outside > 0 && (
                         <span className="text-gray-400">
                           {" "}
-                          (+{person.outside} {t("Outside operation").toLowerCase()})
+                          (+{person.outside}{" "}
+                          {t("Outside operation").toLowerCase()})
                         </span>
                       )}
+                      {Array.from(person.leaveCounts).map(([typeId, count]) => (
+                        <span key={typeId} className="text-gray-400">
+                          {" "}
+                          (+{count} {leaveTypeMap.get(typeId)?.name ?? ""})
+                        </span>
+                      ))}
                     </td>
                   </tr>
                 ))}

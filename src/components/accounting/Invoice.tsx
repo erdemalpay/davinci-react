@@ -45,6 +45,7 @@ import { useGetStockLocations } from "../../utils/api/location";
 import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledCondition";
 import { formatAsLocalDate } from "../../utils/format";
 import { getItem } from "../../utils/getItem";
+import { getActiveLocations } from "../../utils/locationVisibility";
 import { isActionDisabled } from "../../utils/permissions";
 import { ConfirmationDialog } from "../common/ConfirmationDialog";
 import { QuickCreateTarget, useQuickCreate } from "../common/QuickCreate";
@@ -53,6 +54,7 @@ import GenericAddEditPanel from "../panelComponents/FormElements/GenericAddEditP
 import GenericTable from "../panelComponents/Tables/GenericTable";
 import SwitchButton from "../panelComponents/common/SwitchButton";
 import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
+import { getLabelStyle } from "../../utils/labelColor";
 
 const Invoice = () => {
   const { t } = useTranslation();
@@ -470,10 +472,12 @@ const Invoice = () => {
         type: InputTypes.SELECT,
         formKey: "location",
         label: t("Location"),
-        options: locations.map((input) => ({
-          value: input._id,
-          label: input.name,
-        })),
+        options: getActiveLocations(locations, rowToAction?.location).map(
+          (input) => ({
+            value: input._id,
+            label: input.name,
+          })
+        ),
         placeholder: t("Location"),
         required: true,
       },
@@ -568,6 +572,7 @@ const Invoice = () => {
       createNewProduct,
       createNewFor,
       quickCreateTarget,
+      rowToAction?.location,
     ]
   );
 
@@ -769,9 +774,11 @@ const Invoice = () => {
                     ? "text-blue-700 w-fit  cursor-pointer hover:text-blue-500 transition-transform"
                     : "text-white"
                 }`}
-                style={{
-                  backgroundColor: row?.expType?.backgroundColor,
-                }}
+                style={
+                  row?.expType && !isInvoiceEnableEdit
+                    ? getLabelStyle(row.expType.backgroundColor)
+                    : { backgroundColor: row?.expType?.backgroundColor }
+                }
               >
                 {(row?.expType as AccountExpenseType)?.name}
               </p>

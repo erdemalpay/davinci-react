@@ -14,11 +14,13 @@ import {
 import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledCondition";
 import { useGetPanelControlPages } from "../../utils/api/panelControl/page";
 import { getItem } from "../../utils/getItem";
+import { getActiveLocations } from "../../utils/locationVisibility";
 import { isActionDisabled } from "../../utils/permissions";
 import GenericAddEditPanel from "../panelComponents/FormElements/GenericAddEditPanel";
 import GenericTable from "../panelComponents/Tables/GenericTable";
 import SwitchButton from "../panelComponents/common/SwitchButton";
 import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
+import { getLabelStyle } from "../../utils/labelColor";
 
 const LocationPage = () => {
   const { t } = useTranslation();
@@ -28,6 +30,7 @@ const LocationPage = () => {
   const { resetGeneralContext } = useGeneralContext();
   const locations = useGetAllLocations();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isShiftHoursCollapsibleOpen, setIsShiftHoursCollapsibleOpen] =
     useState(new Set());
@@ -70,10 +73,10 @@ const LocationPage = () => {
   );
 
   const rows = useMemo(() => {
-    return [...locations].sort(
-      (a, b) => (a.order ?? Infinity) - (b.order ?? Infinity)
-    );
-  }, [locations]);
+    return locations
+      .filter((location) => showArchived || !location.isArchived)
+      .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity));
+  }, [locations, showArchived]);
 
   const [dragRows, setDragRows] = useState<Location[] | null>(null);
   const localRowsRef = useRef<Location[]>([]);
@@ -128,8 +131,11 @@ const LocationPage = () => {
       { key: t("Opening Hours"), isSortable: false },
       { key: t("Shelf Info"), isSortable: false },
       { key: t("Show in Base Quantity"), isSortable: false },
+      { key: t("Show When Taking Orders"), isSortable: false },
+      { key: t("Show in Stocks by Location"), isSortable: false },
       { key: t("Show on Orders Summary"), isSortable: false },
       { key: t("Active"), isSortable: false },
+      { key: t("Archived"), isSortable: false },
       { key: t("Activity Note"), isSortable: false },
       { key: t("Shifts"), isSortable: false },
       // { key: "Ikas ID", isSortable: false },
@@ -154,7 +160,7 @@ const LocationPage = () => {
           row.type?.includes(1) ? (
             <div
               className="px-2 py-1 rounded-md w-fit text-white cursor-pointer hover:opacity-80 transition-all"
-              style={{ backgroundColor: row.backgroundColor }}
+              style={getLabelStyle(row.backgroundColor)}
               onClick={() => {
                 if (!row.type?.includes(1)) return;
                 resetGeneralContext();
@@ -166,7 +172,7 @@ const LocationPage = () => {
           ) : (
             <div
               className="px-2 py-1 rounded-md w-fit text-white"
-              style={{ backgroundColor: row.backgroundColor }}
+              style={getLabelStyle(row.backgroundColor)}
             >
               {row.name}
             </div>
@@ -324,6 +330,64 @@ const LocationPage = () => {
         },
       },
       {
+        key: "isVisibleInOrder",
+        node: (row: any) => {
+          const isUpdateDisabled = isActionDisabled(
+            locationsDisabledCondition,
+            ActionEnum.UPDATE,
+            user
+          );
+          const isVisible = row?.isVisibleInOrder ?? true;
+          return (
+            <div
+              className={
+                isUpdateDisabled ? "opacity-50 cursor-not-allowed" : ""
+              }
+            >
+              <SwitchButton
+                checked={isVisible}
+                onChange={() => {
+                  if (isUpdateDisabled) return;
+                  updateLocation({
+                    id: row._id,
+                    updates: { isVisibleInOrder: !isVisible },
+                  });
+                }}
+              />
+            </div>
+          );
+        },
+      },
+      {
+        key: "isVisibleInStockByLocation",
+        node: (row: any) => {
+          const isUpdateDisabled = isActionDisabled(
+            locationsDisabledCondition,
+            ActionEnum.UPDATE,
+            user
+          );
+          const isVisible = row?.isVisibleInStockByLocation ?? true;
+          return (
+            <div
+              className={
+                isUpdateDisabled ? "opacity-50 cursor-not-allowed" : ""
+              }
+            >
+              <SwitchButton
+                checked={isVisible}
+                onChange={() => {
+                  if (isUpdateDisabled) return;
+                  updateLocation({
+                    id: row._id,
+                    updates: { isVisibleInStockByLocation: !isVisible },
+                  });
+                }}
+              />
+            </div>
+          );
+        },
+      },
+      {
         key: "seenInOrdersSummaryPage",
         node: (row: any) => {
           const isUpdateDisabled = isActionDisabled(
@@ -376,6 +440,36 @@ const LocationPage = () => {
                     updates: {
                       active: !row?.active,
                     },
+                  });
+                }}
+              />
+            </div>
+          );
+        },
+      },
+      {
+        key: "isArchived",
+        node: (row: Location) => {
+          // Only plain stock locations can be archived, not stores or online.
+          if (row.type?.some((type) => type !== 2)) return null;
+          const isUpdateDisabled = isActionDisabled(
+            locationsDisabledCondition,
+            ActionEnum.UPDATE,
+            user
+          );
+          return (
+            <div
+              className={
+                isUpdateDisabled ? "opacity-50 cursor-not-allowed" : ""
+              }
+            >
+              <SwitchButton
+                checked={row.isArchived ?? false}
+                onChange={() => {
+                  if (isUpdateDisabled) return;
+                  updateLocation({
+                    id: row._id,
+                    updates: { isArchived: !row.isArchived },
                   });
                 }}
               />
@@ -582,10 +676,12 @@ const LocationPage = () => {
         required: false,
         options: [
           { value: null, label: t("No Fallback Location") },
-          ...locations.map((loc) => ({
-            value: loc._id,
-            label: loc.name,
-          })),
+          ...getActiveLocations(locations, form?.fallbackStockLocation).map(
+            (loc) => ({
+              value: loc._id,
+              label: loc.name,
+            })
+          ),
         ],
       },
     ],
@@ -688,12 +784,26 @@ const LocationPage = () => {
     ]
   );
 
+  const filters = useMemo(
+    () => [
+      {
+        label: t("Show Archived Locations"),
+        isUpperSide: false,
+        node: (
+          <SwitchButton checked={showArchived} onChange={setShowArchived} />
+        ),
+      },
+    ],
+    [t, showArchived]
+  );
+
   return (
     <>
       <div className="w-[95%] mx-auto ">
         <GenericTable
           rowKeys={rowKeys}
           actions={actions}
+          filters={filters}
           columns={columns}
           rows={localRows}
           title={t("Locations")}

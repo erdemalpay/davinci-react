@@ -24,6 +24,7 @@ import {
 import { useGetStockLocations } from "../../utils/api/location";
 import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledCondition";
 import { getItem } from "../../utils/getItem";
+import { getActiveLocations } from "../../utils/locationVisibility";
 import { NameInput } from "../../utils/panelInputs";
 import { CheckSwitch } from "../common/CheckSwitch";
 import { ConfirmationDialog } from "../common/ConfirmationDialog";
@@ -108,10 +109,10 @@ const ExpirationLists = () => {
       formKey: "location",
       label: t("Location"),
       options: (rowToAction
-        ? locations.filter((lctn) => {
+        ? getActiveLocations(locations).filter((lctn) => {
             return rowToAction?.locations?.includes(lctn._id);
           })
-        : locations
+        : getActiveLocations(locations)
       )?.map((input) => {
         return {
           value: input._id,

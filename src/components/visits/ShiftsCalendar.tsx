@@ -38,6 +38,7 @@ import ButtonFilter from "../panelComponents/common/ButtonFilter";
 import SwitchButton from "../panelComponents/common/SwitchButton";
 import FilterPanel from "../panelComponents/Tables/FilterPanel";
 import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
+import { getLabelStyle } from "../../utils/labelColor";
 
 type ShiftCalendarEvent = Shift & { date: string };
 
@@ -471,10 +472,10 @@ export default function ShiftsCalendar() {
                                     <span
                                       key={`${userId}-${idx}`}
                                       className="flex items-center gap-0.5 text-xs px-1 py-0.5 rounded text-white leading-tight"
-                                      style={{
-                                        backgroundColor:
-                                          foundUser.role?.color || DEFAULT_FALLBACK_COLOR,
-                                      }}
+                                      style={getLabelStyle(
+                                        foundUser.role?.color ||
+                                          DEFAULT_FALLBACK_COLOR
+                                      )}
                                     >
                                       {foundUser.name}
                                       <span

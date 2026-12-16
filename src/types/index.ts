@@ -179,6 +179,9 @@ export type Location = {
   tableNames?: string[];
   isShelfInfoRequired?: boolean;
   isVisibleInBaseQuantity?: boolean;
+  isVisibleInOrder?: boolean;
+  isArchived?: boolean;
+  isVisibleInStockByLocation?: boolean;
   seenInOrdersSummaryPage?: boolean;
   phoneNumber?: string;
   fallbackStockLocation?: number;
@@ -488,6 +491,10 @@ export type AccountStock = {
   location: number;
   quantity: number;
   revision?: number;
+  // Set while quantity <= 0: when it dropped to 0. A lower bound when the
+  // stock history does not show the drop.
+  outOfStockSince?: string;
+  outOfStockSinceIsLowerBound?: boolean;
 };
 export type AccountProductStockHistory = {
   _id: number;
@@ -666,6 +673,13 @@ export const buttonCallTypes = [
   },
 ];
 
+export enum TableNoticeAction {
+  SHOWN = "SHOWN",
+  CLOSED = "CLOSED",
+  CANCELLED = "CANCELLED",
+  CHANGED = "CHANGED",
+}
+
 export type ButtonCall = {
   _id: string;
   tableName: string;
@@ -686,6 +700,9 @@ export type ButtonCall = {
   assignedHour?: string;
   declinedBy?: string[];
   explainerUnavailable?: boolean;
+  // What the table's screen did with the "nobody can explain this game"
+  // message (shown, closed, cancelled, changed the request).
+  tableNotices?: { action: TableNoticeAction; hour: string }[];
   // The bar's order ready call: the ready orders it is for (at most 4
   // tables waiting per person) and whether they go upstairs.
   orders?: number[];
@@ -3379,7 +3396,12 @@ export type InventoryBox = {
   createdAt: string;
 };
 
-export type InventoryMovementType = "CREATE" | "MOVE" | "DEACTIVATE" | "CANCEL";
+export type InventoryMovementType =
+  | "CREATE"
+  | "MOVE"
+  | "DEACTIVATE"
+  | "CANCEL"
+  | "UPDATE";
 
 export type InventoryMovement = {
   _id: number;
@@ -3389,6 +3411,10 @@ export type InventoryMovement = {
   fromLocation?: number;
   toLocation?: number;
   note?: string;
+  // UPDATE: kısaltma değiştiyse kutunun eski kodu
+  fromBox?: string;
+  // UPDATE: ek paketli işaretinin yeni değeri
+  hasExpansion?: boolean;
   user: string;
   createdAt: string;
 };

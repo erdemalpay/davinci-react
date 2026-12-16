@@ -33,6 +33,7 @@ import {
 } from "../utils/api/expiration/expirationList";
 import { useGetStockLocations } from "../utils/api/location";
 import { getItem } from "../utils/getItem";
+import { getActiveLocations } from "../utils/locationVisibility";
 import { isDisabledConditionExpirationList } from "../utils/isDisabledConditions";
 import { StockLocationInput } from "../utils/panelInputs";
 
@@ -81,7 +82,7 @@ const ExpirationList = () => {
   const countLocationInputs = [
     StockLocationInput({
       locations:
-        locations?.filter((l) =>
+        getActiveLocations(locations).filter((l) =>
           expirationLists
             ?.find((row) => row._id === expirationListId)
             ?.locations?.includes(l._id)
@@ -189,7 +190,7 @@ const ExpirationList = () => {
   const addProductFormKeys = [{ key: "product", type: FormKeyTypeEnum.STRING }];
   const columns = [{ key: t("Name"), isSortable: true }];
   const rowKeys: RowKeyType<any>[] = [{ key: "product" }];
-  locations?.forEach((item) => {
+  getActiveLocations(locations).forEach((item) => {
     columns?.push({ key: item.name, isSortable: true });
     rowKeys?.push({
       key: String(item._id),

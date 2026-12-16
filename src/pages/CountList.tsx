@@ -33,6 +33,7 @@ import {
 import { useGetAccountProducts } from "../utils/api/account/product";
 import { useGetStockLocations } from "../utils/api/location";
 import { getItem } from "../utils/getItem";
+import { getActiveLocations } from "../utils/locationVisibility";
 import { isDisabledConditionCountList } from "../utils/isDisabledConditions";
 import { StockLocationInput } from "../utils/panelInputs";
 interface LocationEntries {
@@ -84,7 +85,7 @@ const CountList = () => {
   const countLocationInputs = [
     StockLocationInput({
       locations:
-        locations?.filter((l) =>
+        getActiveLocations(locations).filter((l) =>
           countLists
             ?.find((row) => row._id === countListId)
             ?.locations?.includes(l._id)
@@ -186,7 +187,7 @@ const CountList = () => {
   const addProductFormKeys = [{ key: "product", type: FormKeyTypeEnum.STRING }];
   const columns = [{ key: t("Name"), isSortable: true }];
   const rowKeys: RowKeyType<any>[] = [{ key: "product" }];
-  locations?.forEach((item) => {
+  getActiveLocations(locations).forEach((item) => {
     columns?.push({ key: item.name, isSortable: true });
     rowKeys?.push({
       key: String(item._id),

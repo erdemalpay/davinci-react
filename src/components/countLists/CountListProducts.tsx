@@ -17,6 +17,7 @@ import { useGetAccountProducts } from "../../utils/api/account/product";
 import { useGetStockLocations } from "../../utils/api/location";
 import { useGetDisabledConditions } from "../../utils/api/panelControl/disabledCondition";
 import { getItem } from "../../utils/getItem";
+import { getActiveLocations } from "../../utils/locationVisibility";
 import { CheckSwitch } from "../common/CheckSwitch";
 import GenericTable from "../panelComponents/Tables/GenericTable";
 import SwitchButton from "../panelComponents/common/SwitchButton";
@@ -93,7 +94,9 @@ const CountListProducts = () => {
       const newProducts = countList.products || [];
       newProducts.push({
         product: row._id,
-        locations: locations.map((location) => location._id),
+        locations: getActiveLocations(locations).map(
+          (location) => location._id
+        ),
       });
       updateAccountCountList({
         id: countList._id,
