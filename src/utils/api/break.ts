@@ -100,6 +100,22 @@ export const useGetStaffStateSummary = (date: string, location?: number) => {
   );
 };
 
+// The signed-in person's daily break allowance and the minutes used of it
+// with breaks already ended on `date`; the break in progress is not counted.
+export interface BreakDailyAllowance {
+  limitMinutes: number;
+  usedMinutes: number;
+}
+
+export const useGetBreakDailyAllowance = (date: string, enabled: boolean) => {
+  return useGet<BreakDailyAllowance>(
+    `${breakBaseUrl}/daily-allowance?date=${date}`,
+    [breakBaseUrl, "daily-allowance", date],
+    true,
+    { enabled }
+  );
+};
+
 // Break mutations
 // Starting a break or busy state. When the API asks for the break warning
 // to be confirmed, no error is shown: the caller asks (see

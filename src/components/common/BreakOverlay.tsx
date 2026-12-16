@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MdCoffee, MdStop, MdVisibilityOff } from "react-icons/md";
 import { toast } from "react-toastify";
@@ -11,12 +11,16 @@ import {
   breakTypeOf,
   busyStateLabels,
 } from "../../types";
-import { useBreakMutations, useGetBreaksByDate } from "../../utils/api/break";
+import {
+  useBreakMutations,
+  useGetBreakDailyAllowance,
+  useGetBreaksByDate,
+} from "../../utils/api/break";
+import { getBreakAllowance } from "./breakAllowance";
 
 export const BreakOverlay = () => {
   const { t } = useTranslation();
   const { user } = useUserContext();
-  if (!user) return null;
   const { updateBreak } = useBreakMutations();
   const [currentBreak, setCurrentBreak] = useState<Break | null>(null);
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -89,7 +93,47 @@ export const BreakOverlay = () => {
     return diffMinutes.toString();
   };
 
-  if (!currentBreak) {
+  // The daily break allowance, for real breaks only.
+  const isBreak = !!currentBreak && breakType === BreakTypeEnum.BREAK;
+  const dailyAllowance = useGetBreakDailyAllowance(
+    currentBreak?.date ?? todayDate,
+    isBreak
+  );
+  const allowance =
+    isBreak && dailyAllowance
+      ? getBreakAllowance(
+          dailyAllowance.limitMinutes,
+          dailyAllowance.usedMinutes,
+          Number(getBreakDuration())
+        )
+      : null;
+  const usedUpText = t("Your daily break allowance is used up");
+  const allowanceText = !allowance?.warning
+    ? null
+    : allowance.remainingMinutes > 0
+    ? t("{{minutes}} minutes of your daily break left", {
+        minutes: allowance.remainingMinutes,
+      })
+    : allowance.remainingMinutes === 0
+    ? usedUpText
+    : t(
+        "You have gone over your daily break allowance by {{minutes}} minutes",
+        {
+          minutes: -allowance.remainingMinutes,
+        }
+      );
+
+  // Each warning pops up once per break.
+  const warnedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!currentBreak || !allowance?.warning) return;
+    const key = `${currentBreak._id}-${allowance.warning}`;
+    if (warnedRef.current === key) return;
+    warnedRef.current = key;
+    toast.warning(allowance.warning === "usedUp" ? usedUpText : allowanceText);
+  }, [currentBreak, allowance?.warning, allowanceText, usedUpText]);
+
+  if (!user || !currentBreak) {
     return null;
   }
 
@@ -107,6 +151,11 @@ export const BreakOverlay = () => {
                 <span className="text-white text-sm font-medium">
                   {stateTitle} - {getBreakDuration()} {t("minutes")}
                 </span>
+                {allowanceText && (
+                  <span className="text-white text-sm font-bold">
+                    · {allowanceText}
+                  </span>
+                )}
                 <span className="text-white/70 text-xs">
                   ({t("Click to open")})
                 </span>
@@ -138,6 +187,9 @@ export const BreakOverlay = () => {
             {getBreakDuration()}
           </div>
           <p className="text-gray-500">{t("minutes")}</p>
+          {allowanceText && (
+            <p className="mt-3 text-red-600 font-semibold">{allowanceText}</p>
+          )}
         </div>
 
         <div className="flex gap-3">
