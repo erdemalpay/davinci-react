@@ -1737,14 +1737,12 @@ const Tables = () => {
       onClick: () => {
         setIsLossProductModalOpen(true);
       },
-      hideOnMobile: true,
     },
     {
       label: t("Product Consumption"),
       onClick: () => {
         setIsConsumptModalOpen(true);
       },
-      hideOnMobile: true,
     },
     {
       label: `${t(
