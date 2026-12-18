@@ -12,9 +12,8 @@ const ROBOTO_URL =
   "https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.66/fonts/Roboto";
 
 /**
- * Erdem'in 26 Kasım çıktısının düzeninde listeyi indirir: yeni siparişler,
- * kendi numarasından gidecekler ve gel-al. pdfmake GenericTable'daki gibi
- * yalnızca indirirken yüklenir.
+ * Erdem'in 26 Kasım çıktısının düzeninde listeyi indirir: yeni siparişler
+ * ve gel-al. pdfmake GenericTable'daki gibi yalnızca indirirken yüklenir.
  */
 export async function downloadShipmentList(
   plan: ShipmentPlan,
@@ -64,18 +63,6 @@ export async function downloadShipmentList(
               ]),
             ],
           },
-        },
-        {
-          text: `${t("Open orders shipping under their own number")} (${
-            plan.ownNumber.length
-          })`,
-          style: "section",
-        },
-        {
-          ul: plan.ownNumber.map(
-            (preview) =>
-              `#${preview.shopifyOrderNumber}: ${preview.sendNames.join(", ")}`
-          ),
         },
         {
           text: `${t("Pick-up – customer will be notified")} (${

@@ -51,7 +51,7 @@ const PreOrderShipmentModal = ({
   });
 
   const plan = useMemo(
-    () => buildShipmentPlan(orders, items, form.itemIds ?? [], new Date()),
+    () => buildShipmentPlan(orders, items, form.itemIds ?? []),
     [orders, items, form.itemIds]
   );
 
@@ -89,10 +89,6 @@ const PreOrderShipmentModal = ({
       count: plan.copies.length,
     }),
     ...plan.copies.map(formatPreview),
-    `${t("Open orders shipping under their own number")} (${
-      plan.ownNumber.length
-    })`,
-    ...plan.ownNumber.map(formatPreview),
     `${t("Pick-up – customer will be notified")} (${
       plan.pickupOrderNumbers.length
     }): ${plan.pickupOrderNumbers.map((number) => `#${number}`).join(", ")}`,
