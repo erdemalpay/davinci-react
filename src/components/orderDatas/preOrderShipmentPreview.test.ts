@@ -11,7 +11,6 @@ const BEYAZ_KALE = 1757;
 const HOT_STREAK = 1751;
 const FLASH_10 = 900;
 const SLEEVE = 901;
-const NOW = new Date("2026-12-01T10:00:00Z");
 
 // Switch'ler bilerek karışık: seçim switch'e bakmaz.
 const items = [
@@ -51,8 +50,7 @@ describe("buildShipmentPlan", () => {
     const plan = buildShipmentPlan(
       [flip7, flash10, dnup, shippedSleeve],
       items,
-      [FLIP7_DA],
-      NOW
+      [FLIP7_DA]
     );
 
     expect(plan.copies).toEqual([
@@ -65,41 +63,19 @@ describe("buildShipmentPlan", () => {
         waitingNames: ["dnup"],
       },
     ]);
-    expect(plan.ownNumber).toEqual([]);
   });
 
-  it("#6999: hic gonderilmemis siparis kendi numarasindan gider", () => {
+  it("#6999: hic gonderilmemis, bekleyeni olmayan siparise de kopya", () => {
     const plan = buildShipmentPlan(
       [line("6999", HOT_STREAK, { isPreOrder: true }), line("6999", SLEEVE)],
       items,
-      [HOT_STREAK],
-      NOW
+      [HOT_STREAK]
     );
 
-    expect(plan.copies).toEqual([]);
-    expect(plan.ownNumber[0].sendNames).toEqual([
+    expect(plan.copies[0].sendNames).toEqual([
       "Hot Streak",
       "Sleeve Kings Mini Euro",
     ]);
-  });
-
-  it("#5684: hic gonderilmemis ama Pax'ta gorunmeyecek kadar eski siparise kopya", () => {
-    const plan = buildShipmentPlan(
-      [
-        line("5684", FLIP7_DA, {
-          isPreOrder: true,
-          createdAt: new Date("2026-09-02T10:00:00Z"),
-        }),
-      ],
-      items,
-      [FLIP7_DA],
-      NOW
-    );
-
-    expect(plan.copies.map((preview) => preview.shopifyOrderNumber)).toEqual([
-      "5684",
-    ]);
-    expect(plan.ownNumber).toEqual([]);
   });
 
   it("#7242: bekleyen on siparis urunu olan siparise kopya; dnup kutuya girmez", () => {
@@ -107,14 +83,8 @@ describe("buildShipmentPlan", () => {
     const sleeve = line("7242", SLEEVE);
     const dnup = line("7242", DNUP, { isPreOrder: true });
 
-    const plan = buildShipmentPlan(
-      [kanliAy, sleeve, dnup],
-      items,
-      [FLIP7_DA],
-      NOW
-    );
+    const plan = buildShipmentPlan([kanliAy, sleeve, dnup], items, [FLIP7_DA]);
 
-    expect(plan.ownNumber).toEqual([]);
     expect(plan.copies).toEqual([
       {
         shopifyOrderId: "id-7242",
@@ -127,36 +97,14 @@ describe("buildShipmentPlan", () => {
     ]);
   });
 
-  it("#6577: siparise sonradan eklenen satir yasi kucultmez, en eski satir sayilir", () => {
-    // Liste canlıdaki gibi en yeni satır başta (createdAt: -1).
-    const plan = buildShipmentPlan(
-      [
-        line("6577", SLEEVE, { createdAt: new Date("2026-11-28T10:00:00Z") }),
-        line("6577", FLIP7_DA, {
-          isPreOrder: true,
-          createdAt: new Date("2026-09-25T10:00:00Z"),
-        }),
-      ],
-      items,
-      [FLIP7_DA],
-      NOW
-    );
-
-    expect(plan.copies.map((preview) => preview.shopifyOrderNumber)).toEqual([
-      "6577",
-    ]);
-    expect(plan.ownNumber).toEqual([]);
-  });
-
   it("#8418: Beyaz Kale secilmedikce sleeve tek basina gitmez", () => {
     const orders = [
       line("8418", BEYAZ_KALE, { isPreOrder: true }),
       line("8418", SLEEVE),
     ];
 
-    expect(buildShipmentPlan(orders, items, [FLIP7_DA], NOW)).toEqual({
+    expect(buildShipmentPlan(orders, items, [FLIP7_DA])).toEqual({
       copies: [],
-      ownNumber: [],
       pickupOrderNumbers: [],
       createdCopies: [],
     });
@@ -169,11 +117,9 @@ describe("buildShipmentPlan", () => {
       line("8529", HOT_STREAK, { isPreOrder: true }),
     ];
 
-    expect(buildShipmentPlan(orders, items, [FLIP7_DA], NOW).ownNumber).toEqual(
-      []
-    );
+    expect(buildShipmentPlan(orders, items, [FLIP7_DA]).copies).toEqual([]);
     expect(
-      buildShipmentPlan(orders, items, [HOT_STREAK], NOW).ownNumber[0].sendNames
+      buildShipmentPlan(orders, items, [HOT_STREAK]).copies[0].sendNames
     ).toEqual(["Flip7 Daha Acımasız", "Sleeve Kings Mini Euro", "Hot Streak"]);
   });
 
@@ -188,12 +134,10 @@ describe("buildShipmentPlan", () => {
         }),
       ],
       items,
-      [FLIP7_DA],
-      NOW
+      [FLIP7_DA]
     );
 
     expect(plan.copies).toEqual([]);
-    expect(plan.ownNumber).toEqual([]);
     expect(plan.pickupOrderNumbers).toEqual(["5571"]);
   });
 
@@ -208,8 +152,7 @@ describe("buildShipmentPlan", () => {
         line("1335", SLEEVE, { isShipped: true }),
       ],
       items,
-      [FLIP7_DA],
-      NOW
+      [FLIP7_DA]
     );
 
     expect(plan.copies).toEqual([]);
@@ -231,11 +174,10 @@ describe("buildShipmentPlan", () => {
         line("5580", 4242),
       ],
       items,
-      [FLIP7_DA],
-      NOW
+      [FLIP7_DA]
     );
 
-    // Menüde bulunamayan ürün bekler, bu yüzden sipariş kopyaya gider.
+    // Menüde bulunamayan ürün kutuya girmez, bekler.
     expect(plan.copies[0].sendNames).toEqual(["Flip7 Daha Acımasız"]);
   });
 });

@@ -1,4 +1,3 @@
-import { differenceInDays } from "date-fns";
 import { groupBy, uniq } from "lodash";
 import { MenuItem, Order, OrderStatus } from "../../types";
 import { getItem } from "../../utils/getItem";
@@ -14,12 +13,11 @@ export type ShipmentPreview = {
 
 export type ShipmentPlan = {
   /**
-   * 0 TL kopya açılır: bir kısmı daha önce gönderilmiş (Pax etiket basamıyor),
-   * bekleyen ön sipariş ürünü var ya da Pax'ın göstermediği kadar eski.
+   * Her kargo siparişine 0 TL kopya açılır. Pax asıl siparişten basınca
+   * bekleyen ürünü de etikete yazıp "gönderildi" yapıyordu (14 Aralık #7242 dnup);
+   * kopyada yalnızca kutuya girenler olur.
    */
   copies: ShipmentPreview[];
-  /** Hiçbir şeyi gönderilmemiş, bekleyeni yok ve Pax'ta görünüyor: etiket asıl siparişten basılır. */
-  ownNumber: ShipmentPreview[];
   /** Gel-al: kopya yok, müşteriye haber verilir. */
   pickupOrderNumbers: string[];
   /** Daha önce açılmış, henüz kargolanmamış kopyalar: listede numarasıyla kalır. */
@@ -32,10 +30,6 @@ export type CreatedCopy = {
   customerName: string;
   sendNames: string[];
 };
-
-// Pax yalnızca son 60 günün siparişlerini gösteriyor (1 Aralık'ta en eski #6609,
-// 2 Ekim). Daha eski siparişin etiketi ancak kopyadan basılabiliyor.
-const PAX_VISIBLE_DAYS = 60;
 
 export type PreOrderProduct = { itemId: number; name: string; count: number };
 
@@ -97,25 +91,15 @@ export function listPreOrderProducts(
  * - stok ürünü: seçilen ürünle birlikte gider (Flash 10, sleeve)
  * - diğer ön sipariş ürünleri: orijinalde bekler (dnup, Hot Streak)
  * Seçilen ürünü içermeyen sipariş listeye girmez (#8418: sleeve Beyaz Kale'yi bekler).
- * Kopya, bir kısmı daha önce gönderilmiş, bekleyen ön sipariş ürünü olan ya da
- * Pax'ta görünmeyecek kadar eski siparişe açılır; diğerleri Erdem'in 26 Kasım listesindeki gibi kendi
- * numarasından gider.
+ * Her siparişe kopya açılır; kopya orijinalde yalnızca kutuya girenleri kapatır.
  */
 export function buildShipmentPlan(
   orders: Order[],
   items: MenuItem[],
-  arrivedItemIds: number[],
-  now: Date
+  arrivedItemIds: number[]
 ): ShipmentPlan {
   const isArrivedPreOrderLine = (order: Order) =>
     isPreOrderLine(order, items) && arrivedItemIds.includes(order.item);
-  const partlyShipped = new Set(
-    orders
-      .filter(
-        (order) => order.isShipped && order.status !== OrderStatus.CANCELLED
-      )
-      .map((order) => order.shopifyOrderId)
-  );
   const groups = groupBy(
     orders.filter(isShippableForShipment),
     (order) => order.shopifyOrderId
@@ -123,7 +107,6 @@ export function buildShipmentPlan(
 
   const plan: ShipmentPlan = {
     copies: [],
-    ownNumber: [],
     pickupOrderNumbers: [],
     createdCopies: [],
   };
@@ -135,25 +118,14 @@ export function buildShipmentPlan(
       (order) => isPreOrderLine(order, items) && !isArrivedPreOrderLine(order)
     );
     const send = group.filter((order) => !waiting.includes(order));
-    const preview: ShipmentPreview = {
+    plan.copies.push({
       shopifyOrderId,
       shopifyOrderNumber: group[0].shopifyOrderNumber ?? "",
       orderIds: send.map((order) => order._id),
       customerName: customerNameOf(group[0]),
       sendNames: send.map((order) => formatLine(order, items)),
       waitingNames: waiting.map((order) => formatLine(order, items)),
-    };
-    // Siparişe sonradan satır eklenebiliyor (#6577); yaş en eski satırdan.
-    const orderedAt = Math.min(
-      ...group.map((order) => new Date(order.createdAt).getTime())
-    );
-    // Bekleyen ön sipariş ürünü varsa Pax siparişin tamamını kapatıp onu da
-    // "gönderildi" yapıyor (14 Aralık #7242 dnup); kopya yalnızca gidenleri kapatır.
-    const needsCopy =
-      partlyShipped.has(shopifyOrderId) ||
-      waiting.length > 0 ||
-      differenceInDays(now, orderedAt) >= PAX_VISIBLE_DAYS;
-    (needsCopy ? plan.copies : plan.ownNumber).push(preview);
+    });
   }
 
   plan.pickupOrderNumbers = uniq(
