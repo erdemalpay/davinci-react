@@ -24,7 +24,7 @@ import GenericTable from "../panelComponents/Tables/GenericTable";
 import SwitchButton from "../panelComponents/common/SwitchButton";
 import {
   DEFAULT_FORM_VALUES,
-  RULE_KEYS,
+  lockedRuleKeys,
   toFormValues,
   toPayload,
   TOURNAMENT_FORM_KEYS,
@@ -49,8 +49,7 @@ const TournamentTable = ({ onSelectTournament }: Props) => {
   const [addForm, setAddForm] = useState<object>(DEFAULT_FORM_VALUES);
   const [editForm, setEditForm] = useState<object>();
 
-  const isRuleLocked =
-    isEditModalOpen && rowToAction?.status !== TournamentStatus.NOT_STARTED;
+  const lockedKeys = lockedRuleKeys(rowToAction);
 
   const formatLabels: Record<TournamentFormat, string> = {
     [TournamentFormat.LEAGUE_THEN_ELIMINATION]: t("Point Rounds + Final"),
@@ -63,10 +62,10 @@ const TournamentTable = ({ onSelectTournament }: Props) => {
     [TournamentStatus.FINISHED]: t("Finished"),
   };
 
-  const addInputs = useTournamentFormInputs(addForm, false);
+  const addInputs = useTournamentFormInputs(addForm);
   const editInputs = useTournamentFormInputs(
     editForm ?? (rowToAction ? toFormValues(rowToAction) : DEFAULT_FORM_VALUES),
-    isRuleLocked
+    lockedKeys
   );
 
   const copyLink = (slug: string, source: RegistrationSource) => {
@@ -189,7 +188,7 @@ const TournamentTable = ({ onSelectTournament }: Props) => {
   const handleUpdate = (item: Tournament | UpdatePayload<Tournament>) => {
     const { id, updates } = item as UpdatePayload<Tournament>;
     const payload = toPayload(updates, null);
-    if (isRuleLocked) RULE_KEYS.forEach((key) => delete payload[key]);
+    lockedKeys.forEach((key) => delete payload[key]);
     updateTournament({ id, updates: payload as Partial<Tournament> });
   };
 
