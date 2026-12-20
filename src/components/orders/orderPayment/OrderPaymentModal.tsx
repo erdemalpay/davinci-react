@@ -23,6 +23,7 @@ import {
 } from "../../../types";
 import { useGetAllAccountProducts } from "../../../utils/api/account/product";
 import { useGetAccountStocks } from "../../../utils/api/account/stock";
+import { useGetActiveButtonCalls } from "../../../utils/api/buttonCall";
 import { useGetStockLocations } from "../../../utils/api/location";
 import { useGetMemberships } from "../../../utils/api/membership";
 import { useGetAllCategories } from "../../../utils/api/menu/category";
@@ -62,6 +63,7 @@ import {
   FormKeyTypeEnum,
   InputTypes,
 } from "../../panelComponents/shared/types";
+import { getActivityTableWithOrderCall } from "../../tables/gameplayDefaults";
 import OrderListForPanel from "../../tables/OrderListForPanel";
 import CollectionModal from "./CollectionModal";
 import OrderPaymentTypes from "./OrderPaymentTypes";
@@ -156,6 +158,15 @@ const OrderPaymentModal = ({
     }
   };
   const table = getTable(tableId) as Table;
+  const activeButtonCalls = useGetActiveButtonCalls();
+  const orderCallTableName =
+    table?.type === TableTypes.ACTIVITY
+      ? getActivityTableWithOrderCall(
+          activeButtonCalls,
+          table.tables ?? [],
+          user?._id
+        )
+      : undefined;
   const categories = useGetAllCategories();
   const collections = tableCollectionsProp ?? useGetTableCollections(tableId);
   const { mutate: reopenTable } = useReopenTableMutation();
@@ -1007,6 +1018,7 @@ const OrderPaymentModal = ({
           quantity: 1,
           stockLocation: selectedLocationId,
           location: getOrderLocation(table, selectedLocationId),
+          ...(orderCallTableName && { activityTableName: orderCallTableName }),
         }}
         isConfirmationDialogRequired={() => {
           const menuItem = items?.find((item) => item?._id === orderForm.item);
