@@ -314,6 +314,27 @@ const ParticipantsTab = ({ tournament }: Props) => {
     closeFilters: () => setShowFilters(false),
   };
 
+  const promoteButton = (
+    <GenericButton
+      variant="success"
+      size="sm"
+      disabled={promotable.length === 0}
+      onClick={() => setIsPromoteModalOpen(true)}
+    >
+      {t("Take Participants From Registrations")}
+    </GenericButton>
+  );
+
+  const checkInButton = (
+    <GenericButton
+      variant="primary"
+      size="sm"
+      onClick={() => setIsScannerOpen(true)}
+    >
+      {t("Check In With QR")}
+    </GenericButton>
+  );
+
   const filters = [
     {
       label: t("Show Filters"),
@@ -327,30 +348,15 @@ const ParticipantsTab = ({ tournament }: Props) => {
     },
     {
       isUpperSide: true,
+      isHiddenInMobileMenu: true,
       isDisabled: isFinished,
-      node: (
-        <GenericButton
-          variant="success"
-          size="sm"
-          disabled={promotable.length === 0}
-          onClick={() => setIsPromoteModalOpen(true)}
-        >
-          {t("Take Participants From Registrations")}
-        </GenericButton>
-      ),
+      node: promoteButton,
     },
     {
       isUpperSide: true,
+      isHiddenInMobileMenu: true,
       isDisabled: isFinished,
-      node: (
-        <GenericButton
-          variant="primary"
-          size="sm"
-          onClick={() => setIsScannerOpen(true)}
-        >
-          {t("Check In With QR")}
-        </GenericButton>
-      ),
+      node: checkInButton,
     },
   ];
 
@@ -409,6 +415,13 @@ const ParticipantsTab = ({ tournament }: Props) => {
 
   return (
     <div className="w-[95%] mx-auto my-4">
+      {/* Tablo üst düğmeleri dar ekranda menüye alır; kapıda hep görünsünler */}
+      {!isFinished && (
+        <div className="mb-4 grid grid-cols-2 gap-2 sm:hidden [&>button]:w-full">
+          {checkInButton}
+          {promoteButton}
+        </div>
+      )}
       <GenericTable
         rowKeys={rowKeys}
         columns={columns}
