@@ -1199,7 +1199,9 @@ const GenericTable = <T,>({
                   {filters &&
                     filters.some(
                       (f) =>
-                        (f.isUpperSide || f.isInMobileMenu) && !f.isDisabled
+                        (f.isUpperSide || f.isInMobileMenu) &&
+                        !f.isHiddenInMobileMenu &&
+                        !f.isDisabled
                     ) && (
                       <>
                         <Tooltip content={t("Filters")} placement="top">
@@ -1219,6 +1221,7 @@ const GenericTable = <T,>({
                                 (filter) =>
                                   (filter.isUpperSide ||
                                     filter.isInMobileMenu) &&
+                                  !filter.isHiddenInMobileMenu &&
                                   !filter.isDisabled
                               )
                               .map((filter, index) => (
