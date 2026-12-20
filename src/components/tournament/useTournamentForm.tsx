@@ -5,6 +5,7 @@ import {
   Tiebreaker,
   Tournament,
   TournamentFormat,
+  TournamentStatus,
 } from "../../types/tournament";
 import { useGetStoreLocations } from "../../utils/api/location";
 import { formatDateInTurkey } from "../../utils/format";
@@ -57,8 +58,8 @@ const canHaveThirdPlace = (values: FormValues) =>
   values.format !== TournamentFormat.LEAGUE &&
   eliminationStageSize(values) === 2;
 
-// Turnuva başladıktan sonra backend bu alanların değişmesine izin vermez
-export const RULE_KEYS = [
+// Formda biçime göre ayrıca işlenen kural alanları
+const RULE_KEYS = [
   "format",
   "tableSize",
   "eliminationTableSize",
@@ -74,6 +75,20 @@ export const RULE_KEYS = [
   "tiebreaker",
   "scoreCap",
 ];
+// Sadece puanı eşit olanların sırasını değiştirir; eleme kurulana kadar düzenlenebilir
+const TIEBREAK_KEYS = ["tiebreaker", "scoreCap"];
+
+// Turnuvanın durumuna göre backend'in değişmesine izin vermediği alanlar
+export const lockedRuleKeys = (
+  tournament?: Pick<Tournament, "status" | "hasElimination">
+) => {
+  if (!tournament || tournament.status === TournamentStatus.NOT_STARTED)
+    return [];
+  return tournament.status === TournamentStatus.FINISHED ||
+    tournament.hasElimination
+    ? RULE_KEYS
+    : RULE_KEYS.filter((key) => !TIEBREAK_KEYS.includes(key));
+};
 const ADVANCED_KEYS = [
   "pairingMode",
   "minTableSize",
@@ -82,9 +97,11 @@ const ADVANCED_KEYS = [
 ];
 const FORM_ONLY_KEYS = ["customizeRules"];
 // Sunucunun yönettiği sayaçlar; form açılırken kopyalanan eski değer kayıtların üstüne yazılmasın
-const SERVER_MANAGED_KEYS = ["registrationCount", "waitlistAnchor"];
-// Turnuva başladıktan sonra da değişebilir (oyunlar uzarsa süre uzatılır)
-const ALWAYS_EDITABLE_KEYS = ["customizeRules", "roundDuration"];
+const SERVER_MANAGED_KEYS = [
+  "registrationCount",
+  "waitlistAnchor",
+  "hasElimination",
+];
 
 export const DEFAULT_FORM_VALUES = {
   format: TournamentFormat.LEAGUE_THEN_ELIMINATION,
@@ -160,7 +177,10 @@ export const toFormValues = (tournament: Tournament) => {
         ([size, points]) => [sizePointsKey(Number(size)), pointsText(points)]
       )
     ),
-    customizeRules: isCustomized,
+    // Başlamış turnuvada puanlar sabit; eşitlik kuralı değişince form otomatik puanları değil
+    // kayıtlı olanları göstersin
+    customizeRules:
+      isCustomized || tournament.status !== TournamentStatus.NOT_STARTED,
   };
 };
 
@@ -435,7 +455,7 @@ const PlanSummary = ({ values }: { values: FormValues }) => {
 // Seçilen biçime göre sadece gereken soruları döner; gelişmiş ayarlar isteğe bağlı açılır.
 export const useTournamentFormInputs = (
   form: object,
-  isRuleLocked: boolean
+  lockedKeys: string[] = []
 ) => {
   const values = form as FormValues;
   const { t } = useTranslation();
@@ -655,7 +675,9 @@ export const useTournamentFormInputs = (
       : []),
   ].map((input) => ({
     ...input,
-    isReadOnly: isRuleLocked && !ALWAYS_EDITABLE_KEYS.includes(input.formKey),
+    isReadOnly:
+      lockedKeys.includes(input.formKey) ||
+      (lockedKeys.length > 0 && input.formKey.startsWith(SIZE_POINTS_PREFIX)),
   }));
 
   return [
