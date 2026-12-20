@@ -89,6 +89,7 @@ export interface Tournament {
   // only on the panel list (GET /tournaments)
   registrationCount?: number;
   participantCount?: number;
+  hasElimination?: boolean; // eleme turu kuruldu mu
 }
 
 // Yedek listesinde kişiye bildirilen yer (backend ListStatus)

@@ -2,9 +2,16 @@ import { describe, expect, it } from "vitest";
 import {
   PairingMode,
   Tiebreaker,
+  Tournament,
   TournamentFormat,
+  TournamentStatus,
 } from "../../types/tournament";
-import { autoRules, toPayload } from "./useTournamentForm";
+import {
+  autoRules,
+  lockedRuleKeys,
+  toFormValues,
+  toPayload,
+} from "./useTournamentForm";
 
 const catanForm = {
   format: TournamentFormat.LEAGUE_THEN_ELIMINATION,
@@ -47,6 +54,51 @@ describe("oyun skoruyla eşitlik bozma (Catan)", () => {
       tiebreaker: Tiebreaker.OPPONENTS,
       scoreCap: null,
       placementPoints: [4, 2, 1, 0],
+    });
+  });
+});
+
+describe("başlamış turnuvada eşitlik kuralı", () => {
+  it("eleme kurulana kadar açık kalır", () => {
+    expect(lockedRuleKeys({ status: TournamentStatus.NOT_STARTED })).toEqual(
+      []
+    );
+    const ongoing = lockedRuleKeys({ status: TournamentStatus.ONGOING });
+    expect(ongoing).toContain("placementPoints");
+    expect(ongoing).not.toContain("tiebreaker");
+    expect(ongoing).not.toContain("scoreCap");
+    expect(
+      lockedRuleKeys({ status: TournamentStatus.ONGOING, hasElimination: true })
+    ).toContain("tiebreaker");
+    expect(lockedRuleKeys({ status: TournamentStatus.FINISHED })).toContain(
+      "tiebreaker"
+    );
+  });
+
+  it("değişince puanlar, eşleşme ve masadan çıkan aynı kalır", () => {
+    const started = {
+      format: TournamentFormat.LEAGUE_THEN_ELIMINATION,
+      status: TournamentStatus.ONGOING,
+      tableSize: 4,
+      minTableSize: 3,
+      leagueRounds: 3,
+      advanceCount: 8,
+      advancePerTable: 2,
+      pairingMode: PairingMode.SWISS,
+      placementPoints: [4, 2, 1, 0],
+      byePoints: 4,
+      tiebreaker: Tiebreaker.OPPONENTS,
+    } as unknown as Tournament;
+    expect(
+      toPayload(
+        { ...toFormValues(started), tiebreaker: Tiebreaker.SCORE },
+        null
+      )
+    ).toMatchObject({
+      tiebreaker: Tiebreaker.SCORE,
+      placementPoints: [4, 2, 1, 0],
+      pairingMode: PairingMode.SWISS,
+      advancePerTable: 2,
     });
   });
 });
