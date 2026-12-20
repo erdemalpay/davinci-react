@@ -42,6 +42,8 @@ export interface FilterType<T> {
   isDisabled?: boolean;
   // Telefonda alt taraftaki filtre de filtre menüsünün içinde gösterilir
   isInMobileMenu?: boolean;
+  // Sayfa bunu telefonda kendisi gösteriyorsa filtre menüsüne konmaz
+  isHiddenInMobileMenu?: boolean;
 }
 
 export interface RowKeyType<T> {
