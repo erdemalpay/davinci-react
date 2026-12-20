@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ButtonCall, ButtonCallTypeEnum } from "../../types";
 import {
   getActivityTableWithGmCall,
+  getActivityTableWithOrderCall,
   getGameplayDefaultsFromCall,
 } from "./gameplayDefaults";
 
@@ -68,6 +69,39 @@ describe("getActivityTableWithGmCall", () => {
         [call({ tableName: "12" }), call({ tableName: "13" })],
         ["12", "13"]
       )
+    ).toBeUndefined();
+  });
+});
+
+describe("getActivityTableWithOrderCall", () => {
+  const orderCall = (overrides: Partial<ButtonCall>) =>
+    call({ type: ButtonCallTypeEnum.ORDERCALL, ...overrides });
+
+  it("picks the only activity table with an open service call", () => {
+    expect(
+      getActivityTableWithOrderCall(
+        [
+          orderCall({ tableName: "36", assignedTo: "sarp" }),
+          orderCall({ tableName: "25", finishHour: "12:05:00" }),
+          orderCall({ tableName: "7" }),
+          call({ tableName: "25" }),
+        ],
+        ["25", "36"],
+        "kemal"
+      )
+    ).toBe("36");
+  });
+
+  it("prefers the user's own call when several tables are calling", () => {
+    const calls = [
+      orderCall({ tableName: "25", assignedTo: "kemal" }),
+      orderCall({ tableName: "36", assignedTo: "sarp" }),
+    ];
+    expect(getActivityTableWithOrderCall(calls, ["25", "36"], "sarp")).toBe(
+      "36"
+    );
+    expect(
+      getActivityTableWithOrderCall(calls, ["25", "36"], "kadir")
     ).toBeUndefined();
   });
 });

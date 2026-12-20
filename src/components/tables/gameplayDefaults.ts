@@ -35,3 +35,28 @@ export function getActivityTableWithGmCall(
   );
   return withCall.length === 1 ? withCall[0] : undefined;
 }
+
+// An order taken at an activity table closes only the service call of the
+// table it names, so the calling table is preselected. When several are
+// calling, it's the one whose call is assigned to whoever takes the order;
+// otherwise staff choose.
+export function getActivityTableWithOrderCall(
+  calls: ButtonCall[],
+  tableNames: string[],
+  userId?: string
+): string | undefined {
+  const openCalls = calls.filter(
+    (call) =>
+      tableNames.includes(call.tableName) &&
+      call.type === ButtonCallTypeEnum.ORDERCALL &&
+      !call.finishHour
+  );
+  const onlyTable = (candidates: ButtonCall[]) => {
+    const names = new Set(candidates.map((call) => call.tableName));
+    return names.size === 1 ? candidates[0].tableName : undefined;
+  };
+  return (
+    onlyTable(openCalls) ??
+    onlyTable(openCalls.filter((call) => call.assignedTo === userId))
+  );
+}
