@@ -13,7 +13,10 @@ import { useTranslation } from "react-i18next";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 import { ActionMeta, MultiValue, SingleValue } from "react-select";
 import SummaryCard from "../components/common/SummaryCard";
-import { SessionTimeline } from "../components/dailySummary/SessionTimeline";
+import {
+  buildUserColors,
+  SessionTimeline,
+} from "../components/dailySummary/SessionTimeline";
 import { Header } from "../components/header/Header";
 import SelectInput from "../components/panelComponents/FormElements/SelectInput";
 import TextInput from "../components/panelComponents/FormElements/TextInput";
@@ -67,6 +70,11 @@ const DailySummary = () => {
   const upstairsDuties = useGetUpstairsDuties(
     Number(filterDailySummaryPanelFormElements.location) || selectedLocationId,
     selectedDate || ""
+  );
+  // One colour per person on both timelines.
+  const timelineColors = buildUserColors(
+    middlemanSessions ?? [],
+    upstairsDuties ?? []
   );
 
   const summary = useGetDailySummary(
@@ -506,6 +514,7 @@ const DailySummary = () => {
                 title={t("Middleman Timeline")}
                 emptyText={t("No middleman sessions")}
                 sessions={middlemanSessions}
+                userColors={timelineColors}
                 date={selectedDate}
                 users={usersMinimal}
               />
@@ -513,6 +522,7 @@ const DailySummary = () => {
                 title={t("Upstairs Duty Timeline")}
                 emptyText={t("No upstairs duty")}
                 sessions={upstairsDuties}
+                userColors={timelineColors}
                 date={selectedDate}
                 users={usersMinimal}
               />
