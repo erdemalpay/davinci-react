@@ -417,7 +417,7 @@ const ParticipantsTab = ({ tournament }: Props) => {
     <div className="w-[95%] mx-auto my-4">
       {/* Tablo üst düğmeleri dar ekranda menüye alır; kapıda hep görünsünler */}
       {!isFinished && (
-        <div className="mb-4 grid grid-cols-2 gap-2 sm:hidden">
+        <div className="mb-4 grid grid-cols-2 gap-2 sm:hidden [&>button]:w-full">
           {checkInButton}
           {promoteButton}
         </div>
