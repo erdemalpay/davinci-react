@@ -31,6 +31,16 @@ import { useGetDisabledConditions } from "../utils/api/panelControl/disabledCond
 import { getItem } from "../utils/getItem";
 import { isActionDisabled } from "../utils/permissions";
 import { getLabelTextColor } from "../utils/labelColor";
+// Monday first; day as in Date.getDay (0 = Sunday).
+const WEEKDAYS = [
+  { day: 1, label: "Mon" },
+  { day: 2, label: "Tue" },
+  { day: 3, label: "Wed" },
+  { day: 4, label: "Thu" },
+  { day: 5, label: "Fri" },
+  { day: 6, label: "Sat" },
+  { day: 0, label: "Sun" },
+];
 interface TableUser {
   _id: string;
   name: string;
@@ -50,6 +60,7 @@ interface TableUser {
   cafeId?: string;
   isVisitDisabled?: boolean;
   noUpstairsDuty?: boolean;
+  upstairsDutyWeekdays?: number[];
   userGames: [
     {
       game: number;
@@ -180,7 +191,10 @@ export default function Users() {
         ? [{ key: t("Visit Disabled"), isSortable: true }]
         : []),
       ...(showNoUpstairsDutyColumn
-        ? [{ key: t("No Upstairs Duty"), isSortable: true }]
+        ? [
+            { key: t("No Upstairs Duty"), isSortable: true },
+            { key: t("Fixed Upstairs Duty Days"), isSortable: false },
+          ]
         : []),
       { key: t("Action"), isSortable: false },
     ],
@@ -259,10 +273,54 @@ export default function Users() {
                 />
               ),
             },
+            // Made the upstairs duty all day on these weekdays.
+            {
+              key: "upstairsDutyWeekdays",
+              node: (row: TableUser) => {
+                const selected = row.upstairsDutyWeekdays ?? [];
+                const disabled = isActionDisabled(
+                  usersPageDisabledCondition,
+                  ActionEnum.UPDATE,
+                  user
+                );
+                return (
+                  <div className="flex gap-1">
+                    {WEEKDAYS.map(({ day, label }) => {
+                      const isOn = selected.includes(day);
+                      return (
+                        <button
+                          key={day}
+                          type="button"
+                          disabled={disabled}
+                          className={`px-1.5 py-0.5 rounded text-xs border ${
+                            isOn
+                              ? "bg-blue-500 text-white border-blue-500"
+                              : "bg-white text-gray-600 border-gray-300"
+                          } ${disabled ? "opacity-50" : ""}`}
+                          onClick={() => {
+                            updateUser({
+                              id: row._id,
+                              updates: {
+                                upstairsDutyWeekdays: isOn
+                                  ? selected.filter((d) => d !== day)
+                                  : [...selected, day].sort((a, b) => a - b),
+                              },
+                            });
+                          }}
+                        >
+                          {t(label)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                );
+              },
+            },
           ]
         : []),
     ],
     [
+      t,
       resetGeneralContext,
       navigate,
       roleOptions,
