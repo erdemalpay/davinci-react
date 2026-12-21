@@ -1198,6 +1198,7 @@ export type PanelSettings = {
   isHoliday: boolean;
   isVisitEntryDisabled: boolean;
   isAssistantEnabled: boolean;
+  isAppOrderingEnabled?: boolean;
 };
 
 export type StyleDto = {
@@ -1321,6 +1322,8 @@ export type Order = {
   tableDate?: Date;
   activityTableName?: string;
   activityPlayer?: string;
+  // Mobil uygulamadan müşterinin kendisi verdiyse adı.
+  customerName?: string;
   isPaymentMade?: boolean;
   ikasCustomer?: IkasCustomer;
   isIkasCustomerPicked?: boolean;
