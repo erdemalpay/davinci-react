@@ -259,6 +259,7 @@ export type User = {
   language?: string;
   isVisitDisabled?: boolean;
   noUpstairsDuty?: boolean;
+  upstairsDutyWeekdays?: number[];
   userGames: [
     {
       game: number;
