@@ -249,7 +249,13 @@ export function useWebSocket(shouldConnect = false) {
         tableName?: string;
         type?: string;
       }) => {
-        const { user, audioReadyRef, audioRef } = latestValuesRef.current;
+        const { queryClient, user, audioReadyRef, audioRef } =
+          latestValuesRef.current;
+        // Calls go to people who are free: if a break list couldn't be
+        // refreshed when the break ended, it's corrected here.
+        if (action === "assign") {
+          queryClient.invalidateQueries({ queryKey: [Paths.Breaks] });
+        }
         if (action !== "assign" || !user || assignedTo !== user._id) return;
         toast.info(
           i18n.t(

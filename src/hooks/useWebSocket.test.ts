@@ -141,6 +141,26 @@ describe("useWebSocket", () => {
     mocks.socket.connected = true;
   });
 
+  it("reloads the breaks when a call is assigned", () => {
+    connect();
+    const breaks = { queryKey: ["/breaks"] };
+
+    act(() => {
+      mocks.socket.emit("buttonCallChanged", { action: "close" });
+    });
+    expect(mocks.queryClient.invalidateQueries).not.toHaveBeenCalledWith(
+      breaks
+    );
+
+    act(() => {
+      mocks.socket.emit("buttonCallChanged", {
+        action: "assign",
+        assignedTo: "kemal",
+      });
+    });
+    expect(mocks.queryClient.invalidateQueries).toHaveBeenCalledWith(breaks);
+  });
+
   it("adds orders created at another table without reloading the day's orders", () => {
     connect();
     let today = [{ _id: 1, table: { _id: 3 } }];

@@ -63,12 +63,16 @@ export const useGetBreak = (id: string) => {
   return useGet<Break>(`${breakBaseUrl}/${id}`, [breakBaseUrl, id], true);
 };
 
+// A missed refresh would show someone on a break until the next break change.
+const ACTIVE_BREAKS_RETRY = 4;
+
 // Get breaks by location (active breaks only)
 export const useGetBreaksByLocation = (location: number) => {
   return useGet<Break[]>(
     `${breakBaseUrl}/location/${location}`,
     [breakBaseUrl, "location", location],
-    true
+    true,
+    { retry: ACTIVE_BREAKS_RETRY }
   );
 };
 
@@ -78,7 +82,10 @@ export const useGetBreaksByDate = (date: string, enabled?: boolean) => {
     `${breakBaseUrl}/date/${date}`,
     [breakBaseUrl, "date", date],
     true,
-    enabled !== undefined ? { enabled } : undefined
+    {
+      retry: ACTIVE_BREAKS_RETRY,
+      ...(enabled !== undefined && { enabled }),
+    }
   );
 };
 

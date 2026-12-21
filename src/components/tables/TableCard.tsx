@@ -75,6 +75,7 @@ import { CreateGameplayDialog } from "./CreateGameplayDialog";
 import { EditGameplayDialog } from "./EditGameplayDialog";
 import {
   getActivityTableWithGmCall,
+  getActivityTableWithOrderCall,
   getGameplayDefaultsFromCall,
 } from "./gameplayDefaults";
 import GameplayCard from "./GameplayCard";
@@ -793,6 +794,15 @@ function TableCardComponent({
         : undefined,
     [activeButtonCalls, table.type, table.tables]
   );
+  // The order dialogs read it when they open; staff can still change it.
+  const orderCallTableName =
+    table.type === TableTypes.ACTIVITY
+      ? getActivityTableWithOrderCall(
+          activeButtonCalls,
+          table.tables ?? [],
+          user?._id
+        )
+      : undefined;
   const callDefaults = useMemo(
     () =>
       getGameplayDefaultsFromCall(
@@ -1363,6 +1373,9 @@ function TableCardComponent({
             location: getOrderLocation(table, selectedLocationId),
             table: table._id,
             isOnlineSale: table.isOnlineSale,
+            ...(orderCallTableName && {
+              activityTableName: orderCallTableName,
+            }),
           }}
           cancelButtonLabel="Close"
           anotherPanelTopClassName="h-full sm:h-auto flex flex-col   sm:grid grid-cols-1 md:grid-cols-2  w-[98%] md:w-[90%] md:h-[90%] overflow-scroll no-scrollbar sm:overflow-visible  "
@@ -1473,6 +1486,9 @@ function TableCardComponent({
             location: getOrderLocation(table, selectedLocationId),
             isOnlinePrice: false,
             isOnlineSale: table.isOnlineSale,
+            ...(orderCallTableName && {
+              activityTableName: orderCallTableName,
+            }),
           }}
           topClassName="flex flex-col gap-0 "
           cancelButtonLabel="Cancel"

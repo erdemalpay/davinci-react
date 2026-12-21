@@ -16,7 +16,26 @@ type Props = {
   sessions?: TimelineSession[];
   date: string;
   users?: { _id: string; name: string }[];
+  // Shared by the day's timelines so a person has one colour on all of them.
+  userColors?: Record<string, string>;
 };
+
+// Tableau 10: colours told apart easily, also side by side.
+const PALETTE = [
+  "#4E79A7",
+  "#F28E2B",
+  "#59A14F",
+  "#E15759",
+  "#B07AA1",
+  "#EDC948",
+  "#76B7B2",
+  "#FF9DA7",
+  "#9C755F",
+  "#BAB0AC",
+];
+
+const sessionUserId = (session: TimelineSession) =>
+  typeof session.user === "string" ? session.user : session.user?._id;
 
 // Fixed range: 12:00 (720 min) to 00:20 (1460 min).
 const BAR_START_MINUTES = 12 * 60;
@@ -36,33 +55,31 @@ const TIMELINE_TICKS = [
 ];
 const TICK_LABELS = TIMELINE_TICKS.slice(0, -1);
 
-const PALETTE = [
-  "#6366F1",
-  "#EC4899",
-  "#F59E0B",
-  "#10B981",
-  "#3B82F6",
-  "#EF4444",
-  "#8B5CF6",
-  "#06B6D4",
-];
-
-const hashUserId = (id: string) => {
-  let hash = 0;
-  for (let i = 0; i < id.length; i++) {
-    hash = (hash * 31 + id.charCodeAt(i)) & 0x7fffffff;
-  }
-  return hash;
-};
-
-const getUserColor = (userId: string) =>
-  PALETTE[hashUserId(userId) % PALETTE.length];
-
 // Hours past midnight (before 06:00) belong to the night: +1440.
 const timeToMinutes = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number);
   const total = h * 60 + m;
   return total < 6 * 60 ? total + 24 * 60 : total;
+};
+
+// A colour per person of the day, in the order they first took a role, so
+// that up to PALETTE.length people never share one.
+export const buildUserColors = (...sessionLists: TimelineSession[][]) => {
+  const firstStart = new Map<string, number>();
+  sessionLists.flat().forEach((session) => {
+    const userId = sessionUserId(session);
+    if (!userId) return;
+    const start = session.startHour
+      ? timeToMinutes(session.startHour)
+      : Infinity;
+    firstStart.set(userId, Math.min(firstStart.get(userId) ?? Infinity, start));
+  });
+  const ordered = [...firstStart.entries()]
+    .sort(([a, x], [b, y]) => x - y || a.localeCompare(b))
+    .map(([userId]) => userId);
+  return Object.fromEntries(
+    ordered.map((userId, i) => [userId, PALETTE[i % PALETTE.length]])
+  );
 };
 
 const strToDate = (s?: string) => {
@@ -79,19 +96,20 @@ export function SessionTimeline({
   sessions,
   date,
   users = [],
+  userColors,
 }: Props) {
+  const colors = userColors ?? buildUserColors(sessions ?? []);
   const { t } = useTranslation();
   const [hoveredSegmentText, setHoveredSegmentText] = useState<string | null>(
     null
   );
 
   const getSessionDisplayInfo = (session: TimelineSession) => {
-    const userId =
-      typeof session.user === "string" ? session.user : session.user?._id;
+    const userId = sessionUserId(session);
     const userName =
       getItem(userId, users)?.name ||
       (typeof session.user === "object" ? session.user?.name : userId);
-    const color = getUserColor(userId ?? "");
+    const color = (userId && colors[userId]) || PALETTE[PALETTE.length - 1];
     const tooltipText = session.startHour
       ? session.finishHour
         ? `${userName}: ${session.startHour} – ${session.finishHour}`
