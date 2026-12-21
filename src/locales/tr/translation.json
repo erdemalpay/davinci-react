@@ -2892,5 +2892,13 @@
   "Press spin to draw": "İsim çekmek için Çevir'e bas",
   "Remove winner from the wheel": "Kazananı çarktan çıkar",
   "No participants left to draw from": "Çekilecek katılımcı kalmadı",
-  "Sound": "Ses"
+  "Sound": "Ses",
+  "Fixed Upstairs Duty Days": "Sabit Üstçü Günleri",
+  "Mon": "Pzt",
+  "Tue": "Sal",
+  "Wed": "Çar",
+  "Thu": "Per",
+  "Fri": "Cum",
+  "Sat": "Cmt",
+  "Sun": "Paz"
 }
