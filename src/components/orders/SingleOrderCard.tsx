@@ -138,7 +138,11 @@ const SingleOrderCard = ({ order, user, actionUser }: Props) => {
         {/* created by */}
         <div className="flex flex-col gap-1">
           <p className="text-xs text-gray-500">
-            {t("Created By")}: {getItem(order?.createdBy, users)?.name}
+            {order?.customerName
+              ? `${t("Mobile App")}: ${order.customerName}`
+              : `${t("Created By")}: ${
+                  getItem(order?.createdBy, users)?.name ?? ""
+                }`}
           </p>
           {(order?.activityTableName || order?.activityPlayer) && (
             <p className="text-gray-600 text-xs ml-aut flex flex-row gap-1">

@@ -185,6 +185,11 @@ const OrderListForPanelTab = ({
                   }}
                 />
               )}
+              {order?.customerName && (
+                <span className="text-xs text-gray-700">
+                  {t("Mobile App")}: {order.customerName}
+                </span>
+              )}
               {order?.stockLocation && (
                 <span className="text-xs text-gray-500">
                   ({getItem(order.stockLocation, stockLocations)?.name})

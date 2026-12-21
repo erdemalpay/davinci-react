@@ -47,6 +47,16 @@ const PanelSettings = () => {
           createPanelSettings({ isAssistantEnabled: value });
         }}
       />
+      <TextInput
+        type={InputTypes.CHECKBOX}
+        label={t("Accept Orders From Mobile App")}
+        placeholder={t("Accept Orders From Mobile App")}
+        isTopFlexRow={true}
+        value={panelSettigns?.isAppOrderingEnabled ?? false}
+        onChange={(value) => {
+          createPanelSettings({ isAppOrderingEnabled: value });
+        }}
+      />
       <GenericButton
         variant={isConnected ? "secondary" : "primary"}
         size="sm"
