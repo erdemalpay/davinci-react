@@ -1,9 +1,11 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import GenericAddEditPanel from "../components/panelComponents/FormElements/GenericAddEditPanel";
 import GenericTable from "../components/panelComponents/Tables/GenericTable";
 import SwitchButton from "../components/panelComponents/common/SwitchButton";
 import {
   ColumnType,
+  FormKeyTypeEnum,
   InputTypes,
 } from "../components/panelComponents/shared/types";
 import { useGeneralContext } from "../context/General.context";
@@ -12,6 +14,7 @@ import {
   useGetAccountStocks,
   useNotifyBackInStockSubscribersBulkMutation,
   useNotifyBackInStockSubscribersMutation,
+  useSendBackInStockTestMailMutation,
 } from "../utils/api/account/stock";
 import {
   BackInStockQueryParams,
@@ -52,6 +55,11 @@ export default function BackInStock() {
     useNotifyBackInStockSubscribersMutation();
   const { mutate: notifyBackInStockSubscribersBulk } =
     useNotifyBackInStockSubscribersBulkMutation();
+  const { mutate: sendBackInStockTestMail } =
+    useSendBackInStockTestMailMutation();
+  // Row whose mail is being tested; the last address is kept for the next test.
+  const [testMailRow, setTestMailRow] = useState<BackInStockRow | null>(null);
+  const [lastTestEmail, setLastTestEmail] = useState("");
   const items = useGetMenuItems();
   const shopifyMenuItems = useMemo(() => {
     if (!items) return [];
@@ -291,6 +299,21 @@ export default function BackInStock() {
           </button>
         ),
       },
+      {
+        name: t("Send Test Mail"),
+        isModal: false,
+        isPath: false,
+        icon: null,
+        node: (row: BackInStockRow) =>
+          row.menuItemId ? (
+            <button
+              onClick={() => setTestMailRow(row)}
+              className="px-3 py-1 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors text-sm font-medium"
+            >
+              {t("Test Mail")}
+            </button>
+          ) : null,
+      },
     ],
     [t, notifyBackInStockSubscribers]
   );
@@ -423,6 +446,43 @@ export default function BackInStock() {
         selectionActions={selectionActions}
         isCollapsible={true}
       />
+      {testMailRow && (
+        <GenericAddEditPanel<{ email: string }>
+          isOpen={true}
+          close={() => setTestMailRow(null)}
+          header={t("Send Test Mail")}
+          upperMessage={[
+            t(
+              "The back in stock mail for {{name}} is sent only to this address. Subscribers are not notified.",
+              { name: testMailRow.productTitle }
+            ),
+          ]}
+          inputs={[
+            {
+              type: InputTypes.TEXT,
+              formKey: "email",
+              label: t("Email"),
+              placeholder: t("Email"),
+              required: true,
+            },
+          ]}
+          formKeys={[{ key: "email", type: FormKeyTypeEnum.STRING }]}
+          constantValues={{ email: lastTestEmail }}
+          submitItem={(form) => {
+            if ("updates" in form) return;
+            const email = String(form.email ?? "").trim();
+            const menuItemId =
+              typeof testMailRow.menuItemId === "object"
+                ? (testMailRow.menuItemId as MenuItem)._id
+                : (testMailRow.menuItemId as number);
+            if (!email || !menuItemId) return;
+            setLastTestEmail(email);
+            sendBackInStockTestMail({ menuItemId, email });
+          }}
+          buttonName={t("Send")}
+          topClassName="flex flex-col gap-2"
+        />
+      )}
     </div>
   );
 }
