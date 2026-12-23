@@ -107,13 +107,7 @@ export function GameWhereaboutsModal({ isOpen, close }: Props) {
                       .join(" · ")}
                   </p>
                 )}
-                {!whereabouts.fromInventory && (
-                  <p className="text-xs text-gray-500">
-                    {t(
-                      "Not in the inventory yet, counted as one copy in the library."
-                    )}
-                  </p>
-                )}
+
                 {whereabouts.playing.length > 0 ? (
                   <ul className="flex flex-col divide-y rounded-lg border">
                     {whereabouts.playing.map((play, index) => (
