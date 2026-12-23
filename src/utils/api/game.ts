@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { get, patch, UpdatePayload } from ".";
 import { Game } from "../../types";
-import { Paths, useGetList, useMutationApi } from "./factory";
+import { Paths, useGet, useGetList, useMutationApi } from "./factory";
 
 const BASE_URL = `/games`;
 
@@ -130,4 +130,31 @@ export function useGetRequestedGames(status?: RequestedGameStatus) {
     "requested",
     status ?? "all",
   ]);
+}
+
+export type GameWhereabouts = {
+  game: Pick<Game, "_id" | "name" | "thumbnail">;
+  // Active inventory boxes; a library game without boxes counts as one.
+  copies: number;
+  fromInventory: boolean;
+  boxesByLocation: { name: string; count: number }[];
+  playing: {
+    tableName?: string;
+    activityTableName?: string;
+    startHour: string;
+    mentor?: string;
+    playerCount?: number;
+  }[];
+  free: number;
+};
+
+// How many copies of the game the cafe has and which tables play them.
+export function useGetGameWhereabouts(gameId?: number, location?: number) {
+  const path = `${Paths.Games}/${gameId}/whereabouts?location=${location}`;
+  return useGet<GameWhereabouts>(
+    path,
+    [Paths.Games, "whereabouts", gameId, location],
+    true,
+    { enabled: !!gameId && !!location }
+  );
 }

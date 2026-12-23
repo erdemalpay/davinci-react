@@ -2892,5 +2892,11 @@
   "Thu": "Thu",
   "Fri": "Fri",
   "Sat": "Sat",
-  "Sun": "Sun"
+  "Sun": "Sun",
+  "Where is the game?": "Where is the game?",
+  "Select a game": "Select a game",
+  "Copies": "Copies",
+  "On tables": "On tables",
+  "Free copies": "Free copies",
+  "No table is playing it right now.": "No table is playing it right now."
 }
