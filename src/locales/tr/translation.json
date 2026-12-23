@@ -2901,5 +2901,11 @@
   "Thu": "Per",
   "Fri": "Cum",
   "Sat": "Cmt",
-  "Sun": "Paz"
+  "Sun": "Paz",
+  "Where is the game?": "Oyun Nerede?",
+  "Select a game": "Oyun seçin",
+  "Copies": "Kopya",
+  "On tables": "Masada",
+  "Free copies": "Boşta",
+  "No table is playing it right now.": "Şu an hiçbir masada oynanmıyor."
 }
