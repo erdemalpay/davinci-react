@@ -28,6 +28,7 @@ import { TableCard } from "../components/tables/TableCard";
 import { useDataContext } from "../context/Data.context";
 import { useDateContext } from "../context/Date.context";
 import { useGeneralContext } from "../context/General.context";
+import { GameWhereaboutsModal } from "../components/tables/GameWhereaboutsModal";
 import { useLocationContext } from "../context/Location.context";
 import { useOrderContext } from "../context/Order.context";
 import { useIsLgScreen } from "../hooks/useMediaQuery";
@@ -163,6 +164,7 @@ const Tables = () => {
     () => localStorage.getItem("davinci_auto_print") !== "false"
   );
   const { selectedLocationId } = useLocationContext();
+  const [isGameWhereaboutsOpen, setIsGameWhereaboutsOpen] = useState(false);
   const { isCounterUser, orderTakerInputs, orderTakerFormKeys } =
     useOrderTaker();
   const todayActivePopups = useGetActiveCustomerPopups(
@@ -337,93 +339,95 @@ const Tables = () => {
   const inventoryLinkableGames = useGetInventoryLinkableGames();
   const inventoryLocations = useGetInventoryLocations();
   const consumptionGame = consumptForm.product
-    ? inventoryLinkableGames.find((game) => game.product === consumptForm.product)
+    ? inventoryLinkableGames.find(
+        (game) => game.product === consumptForm.product
+      )
     : undefined;
   const isAddingConsumptionToInventory =
     !!consumptionGame && !!consumptForm.addToInventory;
   const needsConsumptionShortCode =
     isAddingConsumptionToInventory && !consumptionGame?.shortCode;
   const consumptInputs = [
-      {
-        type: InputTypes.TAB,
-        formKey: "product",
-        label: t("Product"),
-        options: products?.map((product) => {
-          const matchedItem = menuItems?.find(
-            (item) => item.matchedProduct === product._id
-          );
-          return {
-            value: product._id,
-            label: product.name,
-            keywords: [matchedItem?.sku ?? "", matchedItem?.barcode ?? ""],
-          };
-        }),
-        placeholder: t("Product"),
-        required: true,
-        isTopFlexRow: true,
-        invalidateKeys: [
-          { key: "addToInventory", defaultValue: false },
-          { key: "inventoryShortCode", defaultValue: "" },
-        ],
-      },
-      {
-        type: InputTypes.NUMBER,
-        formKey: "quantity",
-        label: t("Quantity"),
-        placeholder: t("Quantity"),
-        minNumber: 0,
-        required: true,
-        isNumberButtonsActive: true,
-        isOnClearActive: false,
-      },
-      {
-        type: InputTypes.SELECT,
-        formKey: "location",
-        label: t("Location"),
-        options: getActiveLocations(allLocations).map((input) => {
-          const stockQuantity =
-            stocks?.find(
-              (stock) =>
-                stock.product === consumptForm.product &&
-                stock.location === input._id
-            )?.quantity ?? 0;
-          return {
-            value: input._id,
-            label: input.name + ` (${t("Stock")}: ${stockQuantity})`,
-          };
-        }),
-        isTopFlexRow: true,
-        required: true,
-      },
-      {
-        type: InputTypes.CHECKBOX,
-        formKey: "addToInventory",
-        label: t("Add to inventory"),
-        placeholder: t("Add to inventory"),
-        required: false,
-        isDisabled: !consumptionGame,
-      },
-      {
-        type: InputTypes.SELECT,
-        formKey: "inventoryLocation",
-        label: t("Inventory Location"),
-        options: inventoryLocations
-          .filter((location) => location.active)
-          .map((location) => ({ value: location._id, label: location.name })),
-        placeholder: t("Inventory Location"),
-        required: isAddingConsumptionToInventory,
-        isDisabled: !isAddingConsumptionToInventory,
-      },
-      {
-        type: InputTypes.TEXT,
-        formKey: "inventoryShortCode",
-        label: t("Game short code"),
-        placeholder: t("Game short code"),
-        required: needsConsumptionShortCode,
-        isDisabled: !needsConsumptionShortCode,
-      },
-    ]
-  
+    {
+      type: InputTypes.TAB,
+      formKey: "product",
+      label: t("Product"),
+      options: products?.map((product) => {
+        const matchedItem = menuItems?.find(
+          (item) => item.matchedProduct === product._id
+        );
+        return {
+          value: product._id,
+          label: product.name,
+          keywords: [matchedItem?.sku ?? "", matchedItem?.barcode ?? ""],
+        };
+      }),
+      placeholder: t("Product"),
+      required: true,
+      isTopFlexRow: true,
+      invalidateKeys: [
+        { key: "addToInventory", defaultValue: false },
+        { key: "inventoryShortCode", defaultValue: "" },
+      ],
+    },
+    {
+      type: InputTypes.NUMBER,
+      formKey: "quantity",
+      label: t("Quantity"),
+      placeholder: t("Quantity"),
+      minNumber: 0,
+      required: true,
+      isNumberButtonsActive: true,
+      isOnClearActive: false,
+    },
+    {
+      type: InputTypes.SELECT,
+      formKey: "location",
+      label: t("Location"),
+      options: getActiveLocations(allLocations).map((input) => {
+        const stockQuantity =
+          stocks?.find(
+            (stock) =>
+              stock.product === consumptForm.product &&
+              stock.location === input._id
+          )?.quantity ?? 0;
+        return {
+          value: input._id,
+          label: input.name + ` (${t("Stock")}: ${stockQuantity})`,
+        };
+      }),
+      isTopFlexRow: true,
+      required: true,
+    },
+    {
+      type: InputTypes.CHECKBOX,
+      formKey: "addToInventory",
+      label: t("Add to inventory"),
+      placeholder: t("Add to inventory"),
+      required: false,
+      isDisabled: !consumptionGame,
+    },
+    {
+      type: InputTypes.SELECT,
+      formKey: "inventoryLocation",
+      label: t("Inventory Location"),
+      options: inventoryLocations
+        .filter((location) => location.active)
+        .map((location) => ({ value: location._id, label: location.name })),
+      placeholder: t("Inventory Location"),
+      required: isAddingConsumptionToInventory,
+      isDisabled: !isAddingConsumptionToInventory,
+    },
+    {
+      type: InputTypes.TEXT,
+      formKey: "inventoryShortCode",
+      label: t("Game short code"),
+      placeholder: t("Game short code"),
+      required: needsConsumptionShortCode,
+      isDisabled: !needsConsumptionShortCode,
+    },
+  ];
+
   const consumptFormKeys = [
     { key: "product", type: FormKeyTypeEnum.STRING },
     { key: "quantity", type: FormKeyTypeEnum.NUMBER },
@@ -1764,6 +1768,10 @@ const Tables = () => {
         setIsCreateTableDialogOpen(true);
       },
     },
+    {
+      label: t("Where is the game?"),
+      onClick: () => setIsGameWhereaboutsOpen(true),
+    },
   ];
   const switchFilters: {
     label: string;
@@ -2397,8 +2405,12 @@ const Tables = () => {
           isOpen={isConsumptModalOpen}
           formKeys={consumptFormKeys}
           submitItem={(form) => {
-            const { addToInventory, inventoryLocation, inventoryShortCode, ...rest } =
-              "updates" in form ? form.updates : form;
+            const {
+              addToInventory,
+              inventoryLocation,
+              inventoryShortCode,
+              ...rest
+            } = "updates" in form ? form.updates : form;
             const payload = rest as ConsumptStockPayload;
             if (addToInventory && inventoryLocation !== undefined) {
               payload.inventory = {
@@ -2742,6 +2754,10 @@ const Tables = () => {
           )}
         />
       )}
+      <GameWhereaboutsModal
+        isOpen={isGameWhereaboutsOpen}
+        close={() => setIsGameWhereaboutsOpen(false)}
+      />
     </>
   );
 };
