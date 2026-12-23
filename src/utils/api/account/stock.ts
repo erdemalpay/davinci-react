@@ -201,6 +201,30 @@ export function useNotifyBackInStockSubscribersMutation() {
   });
 }
 
+export function sendBackInStockTestMail(payload: {
+  menuItemId: number;
+  email: string;
+}) {
+  return post<{ menuItemId: number; email: string }, any>({
+    path: `${Paths.Accounting}/stocks/notify-back-in-stock/test`,
+    payload,
+  });
+}
+
+export function useSendBackInStockTestMailMutation() {
+  return useMutation({
+    mutationFn: sendBackInStockTestMail,
+    onSuccess: (_data, variables) => {
+      toast.success(`Test maili gönderildi: ${variables.email}`);
+    },
+    onError: (_err: any) => {
+      const errorMessage =
+        _err?.response?.data?.message || "An unexpected error occurred";
+      setTimeout(() => toast.error(errorMessage), 200);
+    },
+  });
+}
+
 export function notifyBackInStockSubscribersBulk(menuItemIds: number[]) {
   return post<{ menuItemIds: number[] }, any>({
     path: `${Paths.Accounting}/stocks/notify-back-in-stock-bulk`,
