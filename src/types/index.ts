@@ -3248,6 +3248,7 @@ export type PaginatedResponse<T> = {
 };
 
 export const OnlineLocationId = 4; //TODO: bu moduler yapiya uygun degil
+export const FairLocationId = 100;
 
 export type WebhookLog = {
   _id: number;

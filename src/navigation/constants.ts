@@ -96,6 +96,7 @@ const Memberships = lazyWithReload(() => import("../pages/Memberships"));
 const Menu = lazyWithReload(() => import("../pages/Menu"));
 const MenuPrice = lazyWithReload(() => import("../pages/MenuPrice"));
 const OnlineSales = lazyWithReload(() => import("../pages/OnlineSales"));
+const FairSales = lazyWithReload(() => import("../pages/FairSales"));
 const OrderDatas = lazyWithReload(() => import("../pages/OrderDatas"));
 const Orders = lazyWithReload(() => import("../pages/Orders"));
 const OrdersSummary = lazyWithReload(() => import("../pages/OrdersSummary"));
@@ -164,6 +165,7 @@ export enum Routes {
   Tables = "/tables",
   NewTables = "/new-tables",
   OnlineSales = "/online-sales",
+  FairSales = "/fair-sales",
   Visits = "/visits",
   Education = "/education",
   Menu = "/menu",
@@ -281,6 +283,13 @@ export const allRoutes: {
         isOnSidebar: true,
       },
       {
+        name: "Fair Sales",
+        permissionsFrom: "Online Sales",
+        path: Routes.FairSales,
+        element: FairSales,
+        isOnSidebar: true,
+      },
+      {
         name: "Feedbacks",
         path: Routes.Feedback,
         element: Feedback,
@@ -298,6 +307,13 @@ export const allRoutes: {
     name: "Online Sales",
     path: Routes.OnlineSales,
     element: OnlineSales,
+    isOnSidebar: false,
+  },
+  {
+    name: "Fair Sales",
+    permissionsFrom: "Online Sales",
+    path: Routes.FairSales,
+    element: FairSales,
     isOnSidebar: false,
   },
   {

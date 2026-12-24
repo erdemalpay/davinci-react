@@ -44,4 +44,24 @@ export const LocationContextProvider = ({ children }: PropsWithChildren) => {
   );
 };
 
+// Seçili şubeyi değiştirmeden, içindeki sayfayı tek bir lokasyonda çalıştırır.
+export const FixedLocationProvider = ({
+  locationId,
+  children,
+}: PropsWithChildren<{ locationId: number }>) => {
+  const { locations } = useLocationContext();
+  return (
+    <LocationContext.Provider
+      value={{
+        selectedLocationId: locationId,
+        // eslint-disable-next-line @typescript-eslint/no-empty-function
+        setSelectedLocationId: () => {},
+        locations,
+      }}
+    >
+      {children}
+    </LocationContext.Provider>
+  );
+};
+
 export const useLocationContext = () => useContext(LocationContext);
