@@ -1,7 +1,23 @@
 import { SocketEventType } from "../types";
 import { Paths } from "../utils/api/factory";
 
+// Açık bir fuar sayfasının satış listesini tazeleyen olaylar
+const fairSaleEvents: SocketEventType[] = [
+  "createMultipleOrder",
+  "orderCreated",
+  "orderUpdated",
+  "orderDeleted",
+  "collectionChanged",
+  "tableChanged",
+  "tableClosed",
+  "tableDeleted",
+].map((event) => ({
+  event,
+  invalidateKeys: [`${Paths.Order}/fair`, `${Paths.Order}/collection/fair`],
+}));
+
 export const socketEventListeners: SocketEventType[] = [
+  ...fairSaleEvents,
   {
     event: "rewardChanged",
     invalidateKeys: [`${Paths.Rewards}`],
@@ -46,6 +62,10 @@ export const socketEventListeners: SocketEventType[] = [
     // Başvuru, katılımcı, maç ve puan tablosu sorguları [Paths.Tournaments, ...] ile başlar
     event: "tournamentChanged",
     invalidateKeys: [`${Paths.Tournaments}`],
+  },
+  {
+    event: "fairChanged",
+    invalidateKeys: [`${Paths.Fairs}`],
   },
   {
     event: "upperCategoryChanged",

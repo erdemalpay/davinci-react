@@ -1,12 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
-  FairLocationId,
+  AccountStock,
+  Fair,
   MenuCategory,
   MenuItem,
   Order,
   OrderStatus,
 } from "../types";
-import { buildFairOrder, getFairMenuItems, getSaleSummary } from "./fairSale";
+import {
+  buildFairOrder,
+  getFairMenuItems,
+  getOrderAmount,
+  getSellableStock,
+  isSoldOrder,
+} from "./fairSale";
 
 const now = new Date("2026-12-22T11:35:00.000Z");
 const category = (overrides: Partial<MenuCategory> = {}) =>
@@ -48,20 +55,57 @@ describe("getFairMenuItems", () => {
   });
 });
 
+describe("getSellableStock", () => {
+  const stocks = [
+    { product: "catan", location: 18, quantity: 9 },
+    { product: "catan", location: 6, quantity: 50 },
+    { product: "sleeve", location: 18, quantity: 5 },
+  ] as AccountStock[];
+  const production = (
+    product: string,
+    quantity = 1,
+    isDecrementStock = true
+  ) => ({
+    product,
+    quantity,
+    isDecrementStock,
+  });
+
+  it("reads the stock of the given location only", () => {
+    const catan = item({ itemProduction: [production("catan")] });
+    expect(getSellableStock(catan, stocks, 18)).toBe(9);
+    expect(getSellableStock(catan, stocks, 2)).toBe(0);
+  });
+
+  it("is limited by the scarcest part of a bundle", () => {
+    const bundle = item({
+      itemProduction: [
+        production("catan"),
+        production("sleeve", 2),
+        production("bag", 1, false),
+      ],
+    });
+    expect(getSellableStock(bundle, stocks, 18)).toBe(2);
+  });
+
+  it("is 0 for a product without stock tracking", () => {
+    expect(getSellableStock(item(), stocks, 18)).toBe(0);
+  });
+});
+
 describe("buildFairOrder", () => {
-  it("writes the order to the fair, already served, with the chosen stock", () => {
-    const form = {
-      item: 5,
-      quantity: 2,
-      discountNote: "",
-      stockLocation: 6,
-      note: "",
-    };
-    expect(buildFairOrder(form, item(), category(), "hilmi", now)).toEqual({
+  it("writes the order already served, with the fair's own price and stock", () => {
+    const fair = {
+      location: { _id: 18, name: "CerModern" },
+      items: [{ item: 5, price: 900, quantity: 3 }],
+    } as Fair;
+    const form = { item: 5, quantity: 2, discountNote: "", note: "" };
+    expect(buildFairOrder(form, fair, category(), "hilmi", now)).toEqual({
       ...form,
-      location: FairLocationId,
+      location: 18,
+      stockLocation: 18,
       status: OrderStatus.AUTOSERVED,
-      unitPrice: 1000,
+      unitPrice: 900,
       paidQuantity: 0,
       kitchen: "bar",
       createdAt: now,
@@ -73,30 +117,27 @@ describe("buildFairOrder", () => {
   });
 });
 
-describe("getSaleSummary", () => {
-  const items = [item(), item({ _id: 6, name: "Dixit" })];
-  const catan = order({});
-  const dixit = order({ item: 6, quantity: 2, unitPrice: 500 });
+describe("isSoldOrder", () => {
+  it("leaves out cancelled and returned orders", () => {
+    expect(isSoldOrder(order({ status: OrderStatus.AUTOSERVED }))).toBe(true);
+    expect(isSoldOrder(order({ status: OrderStatus.CANCELLED }))).toBe(false);
+    expect(isSoldOrder(order({ status: OrderStatus.RETURNED }))).toBe(false);
+  });
+});
 
-  it("lists the products and adds up the amount", () => {
-    expect(getSaleSummary([catan, dixit], items)).toEqual({
-      products: "Catan x1, Dixit x2",
-      total: 2000,
-    });
+describe("getOrderAmount", () => {
+  const dixit = order({ quantity: 2, unitPrice: 500 });
+
+  it("multiplies the price by the quantity", () => {
+    expect(getOrderAmount(dixit)).toBe(1000);
   });
 
   it("takes percentage and per unit discounts off", () => {
-    const percent = { ...dixit, discount: 1, discountPercentage: 10 };
-    const amount = { ...dixit, discount: 2, discountAmount: 50 };
-    expect(getSaleSummary([catan, percent], items).total).toBe(1900);
-    expect(getSaleSummary([catan, amount], items).total).toBe(1900);
-  });
-
-  it("leaves cancelled orders out", () => {
-    const cancelled = { ...dixit, status: OrderStatus.CANCELLED };
-    expect(getSaleSummary([catan, cancelled], items)).toEqual({
-      products: "Catan x1",
-      total: 1000,
-    });
+    expect(
+      getOrderAmount({ ...dixit, discount: 1, discountPercentage: 10 })
+    ).toBe(900);
+    expect(getOrderAmount({ ...dixit, discount: 2, discountAmount: 50 })).toBe(
+      900
+    );
   });
 });

@@ -1,12 +1,12 @@
 import {
-  FairLocationId,
+  AccountStock,
+  Fair,
   MenuCategory,
   MenuItem,
   Order,
   OrderStatus,
 } from "../types";
 import { getItem } from "./getItem";
-import { formatQuantity } from "./quantity";
 import { NEORAMA_LOCATION_ID } from "./shopifyPickUpDelivery";
 
 export type FairOrderForm = {
@@ -14,7 +14,6 @@ export type FairOrderForm = {
   quantity: number;
   discount?: number;
   discountNote: string | string[];
-  stockLocation: number;
   note: string;
   createdBy?: string;
 };
@@ -38,19 +37,41 @@ export function getFairMenuItems(
   });
 }
 
-// Ürün elden verildiği için sipariş mutfağa düşmeden servis edilmiş açılır.
+// Bir üründen o lokasyonda kaç tane satılabilir; pakette en az kalan parça belirler.
+export function getSellableStock(
+  item: MenuItem,
+  stocks: AccountStock[],
+  locationId: number
+): number {
+  const ingredients = (item.itemProduction ?? []).filter(
+    (ingredient) => ingredient.isDecrementStock
+  );
+  if (!ingredients.length) return 0;
+  return Math.min(
+    ...ingredients.map(({ product, quantity }) => {
+      const stock = stocks.find(
+        (row) => row.product === product && row.location === locationId
+      );
+      return Math.floor((stock?.quantity ?? 0) / quantity);
+    })
+  );
+}
+
+// Ürün elden verildiği için sipariş mutfağa düşmeden servis edilmiş açılır;
+// fuarın fiyatıyla yazılır ve fuarın stoğundan düşer.
 export function buildFairOrder(
   form: FairOrderForm,
-  item: MenuItem,
+  fair: Fair,
   category: MenuCategory | undefined,
   userId: string,
   now: Date
 ): Partial<Order> {
   return {
     ...form,
-    location: FairLocationId,
+    location: fair.location._id,
+    stockLocation: fair.location._id,
     status: OrderStatus.AUTOSERVED,
-    unitPrice: item.price,
+    unitPrice: fair.items.find(({ item }) => item === form.item)?.price,
     paidQuantity: 0,
     kitchen: category?.kitchen,
     createdAt: now,
@@ -61,32 +82,18 @@ export function buildFairOrder(
   };
 }
 
-// Satışın listede görünen ürünleri ve indirim düşülmüş tutarı.
-export function getSaleSummary(
-  orders: Order[],
-  items: MenuItem[]
-): { products: string; total: number } {
-  const activeOrders = orders.filter(
-    (order) => order.status !== OrderStatus.CANCELLED
+// İptal ve iade edilenler satılmış sayılmaz.
+export const isSoldOrder = (order: Order) =>
+  order.status !== OrderStatus.CANCELLED &&
+  order.status !== OrderStatus.RETURNED;
+
+// Siparişin indirim düşülmüş tutarı.
+export function getOrderAmount(order: Order): number {
+  const amount = order.unitPrice * order.quantity;
+  if (!order.discount) return amount;
+  return (
+    amount -
+    (amount * (order.discountPercentage ?? 0)) / 100 -
+    (order.discountAmount ?? 0) * order.quantity
   );
-  return {
-    products: activeOrders
-      .map(
-        (order) =>
-          `${getItem(order.item, items)?.name ?? ""} x${formatQuantity(
-            order.quantity
-          )}`
-      )
-      .join(", "),
-    total: activeOrders.reduce((total, order) => {
-      const amount = order.unitPrice * order.quantity;
-      if (!order.discount) return total + amount;
-      return (
-        total +
-        amount -
-        (amount * (order.discountPercentage ?? 0)) / 100 -
-        (order.discountAmount ?? 0) * order.quantity
-      );
-    }, 0),
-  };
 }

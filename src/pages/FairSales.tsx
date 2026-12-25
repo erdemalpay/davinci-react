@@ -1,31 +1,19 @@
-import { useTranslation } from "react-i18next";
-import FairSaleList from "../components/fair/FairSaleList";
+import { useNavigate } from "react-router-dom";
+import FairList from "../components/fair/FairList";
 import { Header } from "../components/header/Header";
-import { FixedLocationProvider } from "../context/Location.context";
-import { FairLocationId } from "../types";
-import { useGetSellLocations } from "../utils/api/location";
+import { Routes } from "../navigation/constants";
 
 const FairSales = () => {
-  const { t } = useTranslation();
-  const locations = useGetSellLocations();
-  const isFairActive = locations.some(
-    (location) => location._id === FairLocationId && location.active
-  );
+  const navigate = useNavigate();
 
   return (
     <>
       <Header showLocationSelector={false} />
-      {isFairActive ? (
-        <FixedLocationProvider locationId={FairLocationId}>
-          <FairSaleList />
-        </FixedLocationProvider>
-      ) : (
-        locations.length > 0 && (
-          <p className="mt-10 text-center">
-            {t("Fair location is not defined")}
-          </p>
-        )
-      )}
+      <div className="w-[95%] mx-auto mt-6">
+        <FairList
+          onSelectFair={(fairId) => navigate(`${Routes.FairSales}/${fairId}`)}
+        />
+      </div>
     </>
   );
 };

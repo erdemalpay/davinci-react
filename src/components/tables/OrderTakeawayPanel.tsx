@@ -62,6 +62,7 @@ const OrderTakeawayPanel = ({ setFormElements, setForm }: Props) => {
             setActiveTab={setActiveTab}
             topClassName="min-h-80 max-h-80 overflow-scroll no-scrollbar   "
             allowOrientationToggle={true}
+            isUrlSyncActive={false}
           />
         </div>
 
