@@ -493,9 +493,11 @@ export function selectedOrderTransfer(payload: SelectedOrderTransferPayload) {
   });
 }
 export function useSelectedOrderTransferMutation() {
+  const queryClient = useQueryClient();
   const { t } = useTranslation();
   return useMutation({
     mutationFn: selectedOrderTransfer,
+    onSettled: () => refreshPaymentScreenOrders(queryClient),
     onError: (_err: any) => {
       const errorMessage =
         _err?.response?.data?.message || t("An unexpected error occurred");
@@ -1079,8 +1081,9 @@ export function createOrderForDiscount(payload: CreateOrderForDiscountPayload) {
 }
 // Ödeme ekranı masanın siparişlerini masa kartından açılınca bugünün
 // siparişlerinden, Masalar sayfasından açılınca masanın kendi listesinden
-// okur. İndirim değişince ikisi de yenilenir; socket'e bel bağlanmaz.
-const refreshDiscountedOrders = (queryClient: QueryClient) => {
+// okur. İndirim değişince ya da sipariş başka masaya taşınınca ikisi de
+// yenilenir; socket'e bel bağlanmaz.
+const refreshPaymentScreenOrders = (queryClient: QueryClient) => {
   queryClient.invalidateQueries({ queryKey: [`${Paths.Order}/table`] });
   queryClient.invalidateQueries({ queryKey: [`${Paths.Order}/today`] });
 };
@@ -1089,7 +1092,7 @@ export function useCreateOrderForDiscountMutation() {
   const { t } = useTranslation();
   return useMutation({
     mutationFn: createOrderForDiscount,
-    onSettled: () => refreshDiscountedOrders(queryClient),
+    onSettled: () => refreshPaymentScreenOrders(queryClient),
     onError: (_err: any) => {
       const errorMessage =
         _err?.response?.data?.message || t("An unexpected error occurred");
@@ -1108,7 +1111,7 @@ export function useCancelOrderForDiscountMutation() {
   const { t } = useTranslation();
   return useMutation({
     mutationFn: cancelOrderForDiscount,
-    onSettled: () => refreshDiscountedOrders(queryClient),
+    onSettled: () => refreshPaymentScreenOrders(queryClient),
     onError: (_err: any) => {
       const errorMessage =
         _err?.response?.data?.message || t("An unexpected error occurred");
