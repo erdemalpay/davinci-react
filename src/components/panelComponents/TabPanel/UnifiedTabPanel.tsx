@@ -59,6 +59,9 @@ type Props = {
   allowOrientationToggle?: boolean;
   injectOrientationToggleToFilters?: boolean;
   disableLanguageChange?: boolean;
+  // Sekmeli bir sayfanın içinde açılan panelde kapatılır; ikisi de adresteki
+  // sekmeyi yazarsa birbirini sonsuza kadar ezer
+  isUrlSyncActive?: boolean;
 };
 
 const UnifiedTabPanel: React.FC<Props> = ({
@@ -66,6 +69,7 @@ const UnifiedTabPanel: React.FC<Props> = ({
   filters,
   injectOrientationToggleToFilters = false,
   disableLanguageChange = false,
+  isUrlSyncActive = true,
   activeTab,
   setActiveTab,
   ...props
@@ -91,6 +95,7 @@ const UnifiedTabPanel: React.FC<Props> = ({
     actualOrientation === "vertical" ? VerticalTabPanel : TabPanel;
 
   useEffect(() => {
+    if (!isUrlSyncActive) return;
     const searchParams = new URLSearchParams(location.search);
     const tabParam = searchParams.get(TAB_QUERY_PARAM);
     const currentTab = visibleTabs[currentTabIndex] ?? visibleTabs[0] ?? null;
@@ -136,6 +141,7 @@ const UnifiedTabPanel: React.FC<Props> = ({
   }, [
     activeTab,
     currentTabIndex,
+    isUrlSyncActive,
     location.pathname,
     location.search,
     navigate,
@@ -150,6 +156,7 @@ const UnifiedTabPanel: React.FC<Props> = ({
     }
 
     setActiveTab(nextTab.number ?? tab);
+    if (!isUrlSyncActive) return;
 
     const searchParams = new URLSearchParams(location.search);
     searchParams.set(TAB_QUERY_PARAM, getTabSlug(nextTab.label));

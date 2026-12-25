@@ -3248,7 +3248,26 @@ export type PaginatedResponse<T> = {
 };
 
 export const OnlineLocationId = 4; //TODO: bu moduler yapiya uygun degil
-export const FairLocationId = 100;
+
+export enum FairStatus {
+  ONGOING = "ongoing",
+  FINISHED = "finished",
+}
+
+export type FairItem = {
+  item: number;
+  price: number;
+  quantity: number;
+};
+
+// Fuarın adı lokasyonunun adıdır
+export type Fair = {
+  _id: number;
+  location: Pick<Location, "_id" | "name">;
+  status: FairStatus;
+  items: FairItem[];
+  createdAt: string;
+};
 
 export type WebhookLog = {
   _id: number;

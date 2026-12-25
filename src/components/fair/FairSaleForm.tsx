@@ -5,18 +5,16 @@ import { useDataContext } from "../../context/Data.context";
 import { useGeneralContext } from "../../context/General.context";
 import { useOrderContext } from "../../context/Order.context";
 import { useOrderTaker } from "../../hooks/useOrderTaker";
-import { MenuItem, Order, OrderDiscountStatus, TURKISHLIRA } from "../../types";
+import { Fair, Order, OrderDiscountStatus, TURKISHLIRA } from "../../types";
 import { useGetAccountStocks } from "../../utils/api/account/stock";
 import { useGetMemberships } from "../../utils/api/membership";
 import { formatDate } from "../../utils/dateUtil";
 import {
   buildFairOrder,
   FairOrderForm,
-  getFairMenuItems,
+  getSellableStock,
 } from "../../utils/fairSale";
 import { getItem, menuItemHasDecrementStock } from "../../utils/getItem";
-import { getOrderStockLocations } from "../../utils/locationVisibility";
-import { PICKUP_DEPOT_LOCATION_ID } from "../../utils/shopifyPickUpDelivery";
 import GenericAddEditPanel from "../panelComponents/FormElements/GenericAddEditPanel";
 import { FormKeyTypeEnum, InputTypes } from "../panelComponents/shared/types";
 import OrderTakeawayPanel from "../tables/OrderTakeawayPanel";
@@ -28,23 +26,22 @@ const initialOrderForm: FairOrderForm = {
   quantity: 0,
   discount: undefined,
   discountNote: "",
-  stockLocation: PICKUP_DEPOT_LOCATION_ID,
   note: "",
 };
 
 type Props = {
+  fair: Fair;
   close: () => void;
   onSubmit: (orders: Partial<Order>[]) => void;
 };
 
-// Tables sayfasındaki Gel Al formunun fuar hali: stok Neorama Depo'dan düşer.
-const FairSaleForm = ({ close, onSubmit }: Props) => {
+// Tables sayfasındaki Gel Al formunun fuar hali: fuarın ürünleri, fiyatı ve stoğu.
+const FairSaleForm = ({ fair, close, onSubmit }: Props) => {
   const { t } = useTranslation();
   const {
     menuItems = [],
     categories = [],
     discounts = [],
-    stockLocations = [],
     orderNotes = [],
     user,
   } = useDataContext();
@@ -65,36 +62,29 @@ const FairSaleForm = ({ close, onSubmit }: Props) => {
   const selectedCategory = getItem(selectedItem?.category, categories);
   const selectedDiscount = getItem(orderForm.discount, discounts);
   const isMemberDiscount = orderForm.discount === MEMBERDISCOUNTID;
-  const isStockTracked = (selectedItem?.itemProduction?.length ?? 0) > 0;
 
-  const getStockQuantity = (item: MenuItem, location: number) =>
-    Math.min(
-      ...(item.itemProduction ?? []).map(
-        (production) =>
-          stocks?.find(
-            (stock) =>
-              stock.product === production.product &&
-              stock.location === location
-          )?.quantity ?? 0
-      )
-    );
+  const productOptions = fair.items.flatMap(({ item, price }) => {
+    const menuItem = getItem(item, menuItems);
+    if (!menuItem) return [];
+    const remaining = getSellableStock(menuItem, stocks, fair.location._id);
+    return {
+      value: item,
+      label: `${menuItem.name} (${price}${TURKISHLIRA}, ${t(
+        "Remaining"
+      )}: ${remaining})`,
+      imageUrl: menuItem.imageUrl,
+    };
+  });
 
   const inputs = [
     ...orderTakerInputs,
     {
       type: InputTypes.TAB,
       formKey: "item",
-      options: getFairMenuItems(menuItems, categories, new Date()).map(
-        (item) => ({
-          value: item._id,
-          label: `${item.name} (${item.price}${TURKISHLIRA})`,
-          imageUrl: item.imageUrl,
-        })
-      ),
+      options: productOptions,
       invalidateKeys: [
         { key: "discount", defaultValue: undefined },
         { key: "discountNote", defaultValue: "" },
-        { key: "stockLocation", defaultValue: PICKUP_DEPOT_LOCATION_ID },
       ],
       placeholder: t("Product"),
       required: true,
@@ -153,26 +143,6 @@ const FairSaleForm = ({ close, onSubmit }: Props) => {
       isOnClearActive: true,
     },
     {
-      type: InputTypes.SELECT,
-      formKey: "stockLocation",
-      options: getOrderStockLocations(
-        stockLocations,
-        orderForm.stockLocation
-      ).map((location) => ({
-        value: location._id,
-        label:
-          selectedItem && isStockTracked
-            ? `${location.name} (${t("Stock")}: ${getStockQuantity(
-                selectedItem,
-                location._id
-              )})`
-            : location.name,
-      })),
-      placeholder: t("Stock Location"),
-      required: isStockTracked,
-      isDisabled: !isStockTracked,
-    },
-    {
       type: InputTypes.TEXTAREA,
       formKey: "note",
       label: t("Note"),
@@ -194,7 +164,6 @@ const FairSaleForm = ({ close, onSubmit }: Props) => {
     { key: "quantity", type: FormKeyTypeEnum.NUMBER },
     { key: "discount", type: FormKeyTypeEnum.NUMBER },
     { key: "discountNote", type: FormKeyTypeEnum.STRING },
-    { key: "stockLocation", type: FormKeyTypeEnum.NUMBER },
     { key: "note", type: FormKeyTypeEnum.STRING },
   ];
 
@@ -203,7 +172,7 @@ const FairSaleForm = ({ close, onSubmit }: Props) => {
       ? [
           buildFairOrder(
             orderForm,
-            selectedItem,
+            fair,
             selectedCategory,
             user._id,
             new Date()
@@ -228,7 +197,7 @@ const FairSaleForm = ({ close, onSubmit }: Props) => {
       isCreateCloseActive={false}
       optionalCreateButtonActive={orderCreateBulk.length > 0}
       allowOptionalSubmitForActivityTable={isCounterUser}
-      constantValues={{ quantity: 1, stockLocation: PICKUP_DEPOT_LOCATION_ID }}
+      constantValues={{ quantity: 1 }}
       onOpenTriggerTabInputFormKey="item"
       buttonName={t("Payment")}
       cancelButtonLabel="Close"
@@ -237,7 +206,7 @@ const FairSaleForm = ({ close, onSubmit }: Props) => {
       isConfirmationDialogRequired={() =>
         !!selectedItem &&
         menuItemHasDecrementStock(selectedItem) &&
-        getStockQuantity(selectedItem, orderForm.stockLocation) <
+        getSellableStock(selectedItem, stocks, fair.location._id) <
           orderForm.quantity
       }
       confirmationDialogHeader={t("Stock Quantity Warning")}

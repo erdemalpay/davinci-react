@@ -77,6 +77,7 @@ export const Paths = {
   CustomerPopup: "/menu/customer-popup",
   EventSurvey: "/event-survey",
   Tournaments: "/tournaments",
+  Fairs: "/fairs",
   EventQr: "/event-qr",
   EventCalendar: "/event-calendar",
   GroupEvents: "/group-events",
